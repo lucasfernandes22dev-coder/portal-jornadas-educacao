@@ -1,0 +1,226 @@
+.account-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.account-menu {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--canvas);
+  padding: 22px;
+  position: sticky;
+  top: 20px;
+}
+.account-menu nav {
+  display: grid;
+  gap: 5px;
+  margin-block: 18px;
+}
+.account-menu nav a {
+  font-size: 0.875rem;
+  padding: 10px 12px;
+  border-radius: 8px;
+  line-height: 1.5;
+}
+.account-menu nav a[aria-current="page"] {
+  background: var(--purple);
+  color: white;
+  font-weight: 700;
+}
+.account-menu nav a:hover:not([aria-current]) {
+  background: #eae5f2;
+}
+.account-content {
+  min-width: 0;
+}
+.account-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 30px;
+}
+.account-summary > div {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  display: grid;
+  gap: 8px;
+  background: var(--canvas);
+}
+.account-summary strong {
+  font-size: 1.8rem;
+  color: var(--purple);
+}
+.account-summary span {
+  font-size: 0.875rem;
+}
+@media (max-width: 580px) {
+  .account-summary {
+    grid-template-columns: 1fr;
+  }
+}
+.account-content .form-card {
+  margin-block: 0 24px;
+}
+.account-content form {
+  margin-top: 20px;
+}
+.account-content form > label,
+.auth-card form > label {
+  display: grid;
+  gap: 8px;
+  margin-block: 16px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.account-content .checkbox-row {
+  display: flex;
+  font-weight: 400;
+}
+.auth-card {
+  max-width: 520px;
+  margin: 20px auto;
+  padding: 36px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: white;
+  box-shadow: 0 16px 40px #2525350a;
+}
+.auth-card h1 {
+  font-size: 2.4rem;
+  margin-block: 16px;
+}
+.auth-card p {
+  margin-block: 18px;
+}
+.auth-card form {
+  margin-block: 22px;
+}
+.auth-card .button {
+  width: 100%;
+}
+.demo-credentials {
+  padding: 16px;
+  background: var(--canvas);
+  border-radius: 10px;
+  font-size: 0.875rem;
+}
+.demo-credentials summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.account-content .notice {
+  margin-block: 24px;
+}
+.account-content .notice p {
+  margin-block: 10px;
+}
+.link-editor {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-block: 18px;
+  padding: 20px;
+}
+.link-editor h3 {
+  margin-bottom: 16px;
+}
+.account-definition dt {
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin-top: 14px;
+}
+.account-definition dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.account-detail {
+  margin-top: 28px !important;
+}
+.account-detail > h3 {
+  margin-top: 26px;
+}
+.audit-list {
+  list-style: none;
+  padding: 0;
+}
+.audit-list li {
+  padding-block: 16px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.account-filters {
+  margin-bottom: 26px;
+}
+.registration-filter {
+  display: block;
+  max-width: 320px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.registration-filter select {
+  display: block;
+  width: 100%;
+  margin-block: 8px 20px;
+}
+.account-page .page-heading {
+  padding-bottom: 28px;
+}
+.account-content .section-heading {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.account-content .stats-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.account-content h2 {
+  font-size: 1.65rem;
+}
+.account-content code,
+.auth-card code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.account-content p {
+  overflow-wrap: anywhere;
+}
+.account-content .form-grid label {
+  min-width: 0;
+}
+@media (max-width: 1000px) {
+  .account-layout {
+    grid-template-columns: 1fr;
+  }
+  .account-menu {
+    position: static;
+    padding: 18px;
+  }
+  .account-menu nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .account-menu nav a {
+    padding: 8px 10px;
+  }
+  .account-menu > .text-link {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 580px) {
+  .auth-card {
+    padding: 24px 20px;
+  }
+  .auth-card h1 {
+    font-size: 2rem;
+  }
+  .account-layout {
+    gap: 24px;
+  }
+  .link-editor {
+    padding: 16px;
+  }
+  .account-content .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,232 @@
+.hero {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 72px;
+  padding-block: 68px 72px;
+  align-items: center;
+}
+.hero h1 {
+  font-size: clamp(3.4rem, 5.5vw, 5.2rem);
+  line-height: 1.08;
+  margin-top: 23px;
+}
+.tiny-line {
+  display: inline-block;
+  background: var(--purple);
+  width: 20px;
+  height: 2px;
+  vertical-align: middle;
+  margin-right: 10px;
+}
+.hero-highlight {
+  color: var(--purple);
+}
+.hero-copy > p {
+  color: var(--muted);
+  max-width: 470px;
+  font-size: 1.06rem;
+  line-height: 1.75;
+  margin-top: 25px;
+}
+.hero-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 35px;
+}
+.avatar-stack {
+  display: flex;
+  padding-left: 4px;
+}
+.avatar-stack svg {
+  width: 31px;
+  height: 31px;
+  padding: 6px;
+  margin-left: -4px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #eee8f6;
+  color: var(--purple);
+}
+.avatar-stack svg:nth-child(2) {
+  background: #fce3d9;
+  color: var(--ink);
+}
+.avatar-stack svg:nth-child(3) {
+  background: #d5f4ee;
+  color: var(--ink);
+}
+.hero-visual {
+  background: #533a91;
+  color: white;
+  border-radius: 24px;
+  padding: 32px;
+  overflow: hidden;
+  box-shadow: inset 0 -10px #7974b5;
+}
+.visual-kicker {
+  border-bottom: 1px solid #ffffff66;
+  padding-bottom: 24px;
+  margin-bottom: 20px;
+}
+.symbol-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.symbol-tile {
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+.symbol-tile span {
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.visual-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  padding-top: 24px;
+  gap: 12px;
+}
+.institutional {
+  border-block: 1px solid var(--line);
+}
+.institutional-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 36px;
+  padding-block: 26px;
+  font-size: 0.81rem;
+  color: var(--muted);
+}
+.institution-name {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.institution-name > span {
+  border-left: 1px solid #d3d1dd;
+  padding-left: 16px;
+  font-size: 0.72rem;
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: normal;
+}
+.institutional-brand {
+  width: 360px;
+  max-width: 100%;
+  min-width: 0;
+}
+.institutional-label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+@media (max-width: 1100px) {
+  .hero {
+    gap: 40px;
+  }
+  .hero-visual {
+    padding: 24px;
+  }
+  .symbol-tile {
+    min-height: 150px;
+  }
+  .symbol-tile > .theme-seal {
+    width: 136px;
+  }
+  .institution-name {
+    font-size: 1.4rem;
+  }
+}
+@media (max-width: 800px) {
+  .hero {
+    gap: 30px;
+    padding-block: 44px 48px;
+  }
+  .hero h1 {
+    font-size: 3.4rem;
+  }
+  .hero-copy > p {
+    font-size: 0.95rem;
+  }
+  .hero-visual {
+    padding: 20px;
+  }
+  .symbol-tile {
+    min-height: 125px;
+  }
+  .symbol-tile > .theme-seal {
+    width: 112px;
+  }
+  .hero-note {
+    margin-top: 24px;
+  }
+  .hero-note span:last-child {
+    max-width: 160px;
+  }
+  .institutional-inner {
+    justify-content: start;
+    gap: 25px;
+  }
+  .institutional-inner > span:first-child {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 580px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding-block: 32px 44px;
+    gap: 36px;
+  }
+  .hero h1 {
+    font-size: clamp(2.7rem, 15vw, 3.7rem);
+  }
+  .hero-copy > p {
+    font-size: 1rem;
+  }
+  .hero-visual {
+    max-width: 390px;
+    width: 96%;
+    margin-inline: auto;
+    padding: 22px;
+  }
+  .symbol-tile {
+    min-height: 138px;
+  }
+  .symbol-tile > .theme-seal {
+    width: 132px;
+  }
+  .hero-note span:last-child {
+    max-width: none;
+  }
+  .institutional-inner {
+    padding-block: 22px;
+    gap: 20px;
+  }
+  .institution-name {
+    flex-basis: 100%;
+  }
+  .institution-name > span {
+    font-size: 0.75rem;
+  }
+}

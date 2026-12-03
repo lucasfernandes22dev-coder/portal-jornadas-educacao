@@ -1,0 +1,70 @@
+# Dependências e saídas geradas
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+*.log
+
+# Ambiente, autenticação de ferramentas e chaves privadas
+.env*
+.npmrc
+.netrc
+.git-credentials
+.gitconfig
+.ssh/
+.aws/
+.azure/
+.config/gh/
+credentials*.json
+credentials*.yml
+credentials*.yaml
+secrets.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+
+# Bases locais, importações, exportações e cópias de segurança
+.local/
+/data/
+/database/
+/databases/
+/imports/
+/exports/
+/backups/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.db3
+*.sql
+*.dump
+*.csv
+*.xls
+*.xlsx
+*.xlsm
+*.bak
+*.backup
+*.zip
+*.7z
+
+# Referências privadas e originais; ativos web autorizados ficam em src/assets/
+referencias/
+Artes das Jornadas/
+
+# Capturas, rastros de teste e estado pessoal do editor
+tmp/
+temp/
+test-results/
+playwright-report/
+.vscode/
+.idea/
+*.lnk
+Thumbs.db
+.DS_Store

@@ -1,0 +1,71 @@
+# Implementação da etapa 1 — 01/12/2026
+
+## Estado atual — V1.1 local, 03/12/2026
+
+Implementada a especificação ESPECIFICACAO_V1_1.md sem reconstruir os módulos de eventos. A abertura original foi restaurada por solicitação explícita anterior. Autenticação e dados agora ficam no servidor SQLite local, com múltiplos vínculos e sessões; as descrições de estado somente em memória a seguir são históricas e não descrevem a versão atual.
+
+Guia de operação, rotas, credenciais, importação e limites em AUTENTICACAO.md; inventário dos arquivos criados/modificados em ARQUIVOS_V1_1.md; resultados reais em VALIDACAO.md. Node 24 nativo, ExcelJS para leitura local de XLSX, Zod para validação e server-only para delimitar autenticação. Override de uuid 11.1.1 na árvore ExcelJS elimina o alerta de dependência identificado; leitura/importação cobertas pelo E2E.
+
+
+## Base e organização
+
+Home simplificada em 03/12/2026: `src/app/page.tsx` renderiza apenas `HomeIntro`, com limite de largura aumentado de 1200 para 1600 px. Seções anteriores extraídas sem alteração de conteúdo para `HomeSections`, não importado pela rota atual. `Shell` omite o rodapé somente em `/` e deixa de oferecer o link para a seção “Sobre” temporariamente ausente. `JourneyArtwork` centraliza as cinco novas importações JPG, usadas no catálogo e em `ThemeCards`, com dimensões intrínsecas e `sizes`. Cartões preservam títulos HTML e dados separados. Não há persistência ou módulo novo.
+
+Refinamento posterior de 03/12/2026: atualizada a cópia de `Logo das formações.png` para o arquivo revisado pelo usuário (1640 × 811; SHA-256 em `src/assets/branding/README.md`). `HomeIntro` usa grade com imagem e ações à direita, sem fundo adicional e sem sobreposição; abaixo de 801 px, ações passam para a linha seguinte. Cantos e sombra aplicados somente por CSS. Mantidas dimensões intrínsecas via importação estática e `sizes` adequado à nova grade. Estilos da marca no cabeçalho foram reduzidos e limitados a `.site-header`; o menu móvel acompanha a nova altura. Marca do rodapé preservada. Esta revisão substitui o banner descrito a seguir.
+
+Revisão de 03/12/2026: `HomeIntro` passou a exibir somente a composição das formações como banner central, ações posicionadas em sua base e GEFDP abaixo. Removido o bloco lateral de apresentação e seus estilos. Em até 768 px, o banner recebe uma base de 148 px para acomodar ações empilhadas sem cobrir o conteúdo da arte. `FormationIdentity` aceita `sizes` para que a abertura carregue imagem adequada a até 1200 px, preservando o catálogo existente. PNGs sem alteração, título principal acessível em `sr-only`, links reais e foco visível sobre o fundo roxo.
+
+Nova abertura de 02/12/2026: `HomeIntro` reúne arte original, apresentação, botões e assinatura GEFDP abaixo do painel. Composição em duas colunas acima de 800 px e uma coluna nas larguras menores. `FormationIdentity` aceita legenda opcional e carregamento imediato; na abertura, a imagem usa `eager` e texto alternativo sem legenda repetida. Removidos a antiga composição de quatro selos da abertura, a faixa textual institucional e seus estilos exclusivos, além da repetição do banner na seção de formações da home. Catálogo, rodapé e regras permanecem. Aplicado o estilo do print fornecido pelo usuário, usando as cores aprovadas.
+
+Atualização de 02/12/2026: os dois novos PNGs explicitamente fornecidos para uso foram incorporados a `src/assets/branding/`, com SHA-256 idêntico aos originais. `brand-assets.tsx` oferece `GefdpLogo` (faixa institucional/rodapé) e `FormationIdentity` (home/catálogo). Importações estáticas via `next/image` reservam dimensões e permitem otimização local responsiva. Uma janela CSS oculta somente as grandes margens transparentes da logo GEFDP; a composição das formações é exibida inteira. O PDF da caneca é referência local, sem inclusão na aplicação. Esta atualização substitui a identificação exclusivamente textual descrita no registro inicial abaixo. Mantidas as regras, fontes locais e paleta aprovadas.
+
+Pasta original inspecionada antes das alterações: sem código de aplicação. Lidos AGENTS.md, README.md, PROMPT_INICIAL.md e todos os documentos iniciais de docs/. Analisadas visualmente as quatro capturas PNG, a captura longa em PDF e a visualização PDF compatível do arquivo Illustrator. O PDF não contém texto extraível; a leitura foi visual. PyMuPDF foi usado localmente para renderizar o PDF e o AI em `tmp/pdfs/`, sem conversão para ativos públicos.
+
+Preservada a paleta de DESIGN.md, com base branca/neutra e cores próprias por temática. Símbolos vetoriais genéricos e composição própria substituem qualquer necessidade de publicar artes privadas. Nenhum brasão ou logotipo foi apresentado como oficial; a identificação institucional é textual. Tipografia do sistema, sem baixar fontes em execução.
+
+Escolhida a stack proposta, compatível com o ambiente após preparar Node.js portátil: Next.js App Router, React, TypeScript e Tailwind CSS. Dados ficam em `src/data/demo.ts`, tipos em `src/lib/types.ts`, regras em `src/lib/domain.ts`. Contexto/reducer no layout mantém estado entre navegações internas. Componentes reutilizados para cartões, símbolos, títulos e vínculos institucionais. Não há servidor de dados ou persistência de inscrições.
+
+## Etapas implementadas
+
+1. Base técnica e visual, navegação, início, catálogo e eventos fictícios.
+2. Detalhes e inscrições, eventos independentes/com oficinas, validações, estados e perfil demonstrativo.
+3. Administração com criação/edição, atividades opcionais, gestão e exportação de inscrições fictícias.
+4. Testes de regras e navegador, verificação visual/responsiva, documentação operacional e registro dos resultados.
+
+## Decisões de prototipação
+
+- Datas de referência fixadas em 01/12/2026. Isso preserva os exemplos aberto, lotado e encerrado sem depender do relógio do computador.
+- Campos pessoais fixos impedem cadastro de pessoas reais; CPF explicitamente inválido. Confirmação do e-mail exercita validação e não é persistida no estado de inscrições.
+- Nacionalidade opcional, conforme ausência de obrigatoriedade explícita na fonte documentada. Gênero opcional; demais campos exigidos representados no fluxo demonstrativo. Perfil fixo dispensa digitação dos campos pessoais obrigatórios.
+- Formação acadêmica e representante escolar são listas provisórias de exemplo. A instituição é escolhida em cascata, e mudanças no nível superior limpam os dependentes.
+- Vínculo profissional é copiado na inscrição. Não é recuperado automaticamente a partir de CPF.
+- Oficinas são opcionais. A inscrição não exige oficina em eventos independentes. Capacidade, duplicidade e disponibilidade são verificadas localmente; não há reserva temporária inventada.
+- Edição não reduz capacidade abaixo das inscrições ativas; oficinas com inscritos ativos não podem ser removidas ou ter capacidade reduzida abaixo de sua ocupação.
+- CSV é gerado no navegador, com dados fictícios e proteção contra fórmulas. Não há envio ou integração.
+- Sem banco, autenticação, coleta de presença ou qualquer módulo das etapas 2 a 7. Materiais e galeria aparecem somente como espaços reservados.
+
+Essas são escolhas técnicas para permitir a validação local, não aprovações de novas regras institucionais. As pendências e decisões previamente documentadas permanecem válidas.
+
+## Revisão incremental — 02/12/2026
+
+A pasta já continha a aplicação da etapa 1. A revisão preservou componentes, rotas, dados fictícios e decisões documentadas. As referências PDF e AI foram novamente renderizadas localmente com Poppler em `tmp/pdfs/`, e os quatro PNGs foram inspecionados, sem uso como ativos públicos.
+
+Extraída a validação administrativa para `eventError` em `src/lib/domain.ts`, reutilizada pelo editor e pelo reducer. A regra de preservação das oficinas com inscritos ativos passa a ser aplicada também na alteração do estado; antes existia apenas no formulário. Datas inexistentes, horários inválidos, texto obrigatório composto apenas por espaços, capacidades fracionárias/não positivas, oficinas duplicadas e vínculo institucional inconsistente são rejeitados. Os limites de capacidade de 1 a 10000 já presentes no formulário foram mantidos.
+
+Incluídos testes de regressão de domínio e navegador para preservar oficinas ocupadas e permitir a remoção após cancelamento. Essa validação é apenas local e demonstrativa; não fornece autenticação, controle de concorrência ou segurança de produção. Nenhum módulo futuro foi adicionado.
+
+## Identidade das jornadas — 02/12/2026
+
+Analisadas as oito páginas dos quatro novos PDFs em `Artes das Jornadas/Capa - Artes das Jornadas/`, renderizadas localmente com Poppler em `tmp/artes-jornadas/`. A leitura de vetores com pdfplumber permitiu normalizar o monograma F com capelo, a bandeira e o punho em `src/data/journey-art.ts`. Folhas, símbolo feminino e motivos de fundo receberam desenhos SVG próprios a partir da análise visual. Os arquivos originais não foram copiados para ativos públicos, nem enviados a serviços externos.
+
+Criados `JourneyBrand`, `ThemeSeal` e `JourneyPattern`, com reaproveitamento de `ThemeSymbol`. O selo usa `useId` para identificar cada trajetória circular, evitando IDs duplicados em páginas com vários selos. As marcas decorativas ficam fora da árvore de acessibilidade, enquanto os nomes completos permanecem em títulos e links. O nome acessível da marca principal acompanha o texto visível.
+
+Aplicada a identidade em cabeçalho, rodapé, composição inicial, catálogo, cartões e detalhes de eventos, além de `src/app/icon.svg` para a aba do navegador. Preservadas as cores aprovadas e a base neutra. Cartões em uma coluna nos celulares estreitos acomodam os títulos completos; selos e legendas dos eventos se adaptam à largura disponível. Não foram alteradas regras de inscrição, dados fictícios, módulos ou serviços. O estilo geral do site aguarda a referência específica indicada pelo usuário.
+
+## Anton e Montserrat locais — 02/12/2026
+
+Incluídos os arquivos originais `Anton-Regular.ttf` e `Montserrat-Variable.ttf`, obtidos de Google Fonts, acompanhados das licenças OFL e de README com procedência e SHA-256. Configurado `next/font/local` no layout com variáveis `--font-anton` e `--font-montserrat`, `display: swap`, Anton 400 e Montserrat nos pesos 400/700. Sem pacote novo, instalação global ou serviço de fontes em execução.
+
+Títulos principais e de seções usam Anton Regular; os destaques dos cartões temáticos também. Texto, navegação, formulários, marca e selos usam Montserrat Regular/Bold. Removidos os pesos CSS intermediários anteriores e desabilitada síntese de fonte, evitando simular Anton Bold. A fonte Anton oficial oferece apenas Regular.
+
+Ajustadas legendas e distribuição dos cartões de eventos para a largura da Montserrat em celulares e tablets. Os nomes completos dos eventos continuam em texto acessível. As regras de domínio, fluxos demonstrativos, cores e símbolos foram preservados.
