@@ -1,5 +1,31 @@
 # Implementação da etapa 1 — 01/12/2026
 
+## Revisão: inscrições e certificados separados — 04/12/2026
+
+`account-frame.tsx` tem três links principais do participante, incluindo ícone para certificados; menu administrativo inalterado. Nova rota protegida `participante/certificados/page.tsx` com título/ícone/estado vazio, sem consultar documentos. Perfil e destino de autenticação permanecem. `participante/inscricoes/page.tsx` passa a usar o título Minhas Inscrições.
+
+`participant-registrations.tsx` retira certificação, opção Canceladas e cartões cancelados, e remove o registro local logo após sucesso do cancelamento, sem depender de GET adicional. `server/participant-records.ts` também exclui da projeção inscrições canceladas e históricos associados, mantendo os dados armazenados; não consulta metadados para disponibilizar certificados. API antiga de download conserva verificação de sessão/perfil/senha e devolve 404, sem leitura de arquivo; auxiliares/modelos internos anteriores preservados.
+
+`events-list.tsx` elimina controles, estados e filtro de URL, mantendo ordenação por data, grade, EventCard e vazio sem referência a filtros. Não modificados reducer, transação, validação de inscrição ou consulta administrativa. Testes verificam também ciclo completo e duas requisições concorrentes para uma única inscrição ativa. Requisitos/decisões e validação descrevem o escopo vigente, substituindo a central unificada abaixo.
+
+## Revisão: central do participante — 04/12/2026
+
+`account-frame.tsx` reduz a navegação principal a perfil/central; senha e sair ficam abaixo. `destination()` aponta o participante liberado para `/participante/perfil`; raiz e rotas antigas redirecionam mantendo as proteções. Dados e múltiplos vínculos permanecem no componente de consulta do perfil.
+
+`lib/participant-records.ts` centraliza DTO e regras de anos (2025/26/27 mais anos dos registros, data não informada separada). `server/participant-records.ts` projeta inscrições próprias e históricos, elimina duplicação por inscrição associada e verifica documento/titularidade/caminho privado. Duas tabelas aditivas em `store.ts` preservam as existentes; sem sementes de histórico/certificado na base de uso local.
+
+`participant-registrations.tsx` reúne abas acessíveis por teclado, cartões temáticos, situação da inscrição/participação/documento, consulta do snapshot/atividades e cancelamento existente. CSS novo restrito à área da conta. As duas chamadas “Ver minhas inscrições” no formulário existente apontam para a central, já que a raiz agora abre o perfil. Regras e demais interfaces públicas/administrativas permanecem.
+
+APIs GET protegidas para registros e download em `app/api/participante/`; PDFs não públicos, verificação de sessão/perfil/titularidade, resposta sem cache e auditoria do download. Não implementados importador histórico administrativo, upload ou emissão de certificados. Testes em `participant-records.test.ts` e `e2e/participant-center.spec.ts`; o script de preparação de registros/download técnico só executa em `.local/e2e.sqlite` com modo de teste explícito. Resultados em VALIDACAO.md.
+
+## Revisão: cadastro institucional somente para leitura — 03/12/2026
+
+`participant-profile.tsx` reúne cartões/listas de consulta e avisos informativos. As páginas de perfil/vínculos usam esse componente; retiradas as interfaces de edição do participante de `auth-forms.tsx` e `professional-links.tsx`, preservando `LinksFields`/`blankLink` para a administração. O painel apresenta privacidade sem novo bloqueio. A rota antiga de conferência redireciona.
+
+`server/store.ts`, `server/auth.ts` e `account-frame.tsx` passam a depender somente da troca obrigatória de senha para liberar a conta; `confirmed` fica documentado como legado no tipo, sem alteração de coluna/valores. `/api/acesso` recusa mutações cadastrais antigas; a API administrativa permanece responsável por elas. `participant-manager.tsx` deixa de indicar uma pendência cadastral inexistente, preservando a exibição de logs antigos. Não foram modificados formulários/regras de inscrição, estilos ou interfaces públicas nesta etapa.
+
+Atualizados `tests/account.test.ts`, `tests/e2e/fixtures.ts` e `tests/e2e/auth.spec.ts`, com negativas de API, legado, dados/auditoria preservados e vínculo próprio selecionado. Detalhes operacionais e limites em AUTENTICACAO.md; resultados reais em VALIDACAO.md. Esta revisão substitui as referências históricas a edição pelo participante e confirmação obrigatória a seguir.
+
 ## Estado atual — V1.1 local, 03/12/2026
 
 Implementada a especificação ESPECIFICACAO_V1_1.md sem reconstruir os módulos de eventos. A abertura original foi restaurada por solicitação explícita anterior. Autenticação e dados agora ficam no servidor SQLite local, com múltiplos vínculos e sessões; as descrições de estado somente em memória a seguir são históricas e não descrevem a versão atual.

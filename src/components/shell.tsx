@@ -10,9 +10,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const links = [
     { href: "/", label: "Início" },
-    { href: "/formacoes", label: "Formações" },
-    { href: "/eventos", label: "Eventos" },
     { href: "/#sobre", label: "Sobre o portal" },
+    { href: "/eventos", label: "Eventos" },
   ];
   return (
     <>
@@ -22,7 +21,8 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="demo-bar">
         PROTÓTIPO LOCAL{" "}
         <span>
-          Dados fictícios · contas locais de teste · sem publicação institucional
+          Dados fictícios · contas locais de teste · sem publicação
+          institucional
         </span>
       </div>
       <header className="site-header">
@@ -89,7 +89,6 @@ export function Shell({ children }: { children: ReactNode }) {
             </p>
           </div>
           <nav aria-label="Navegação do rodapé">
-            <Link href="/formacoes">Nossas formações</Link>
             <Link href="/eventos">Agenda de eventos</Link>
             <Link href="/participante">Participante · demonstração</Link>
             <Link href="/admin">Administração · demonstração</Link>

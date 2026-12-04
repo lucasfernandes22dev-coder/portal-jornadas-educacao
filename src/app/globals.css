@@ -8,8 +8,8 @@
   --color-line: #eae9ef;
   --color-canvas: #f5f5f8;
   --color-purple: #533a91;
-  --font-sans: var(--font-montserrat), Arial, sans-serif;
-  --font-display: var(--font-anton), Impact, sans-serif;
+  --font-sans: var(--font-montserrat), sans-serif;
+  --font-display: var(--font-anton), sans-serif;
 }
 
 :root {
@@ -18,6 +18,8 @@
   --line: #eae9ef;
   --canvas: #f5f5f8;
   --purple: #533a91;
+  --weight-regular: 400;
+  --weight-bold: 700;
 }
 * {
   box-sizing: border-box;
@@ -27,11 +29,13 @@ html {
   scroll-padding-top: 24px;
 }
 body {
+  --font-text: var(--font-montserrat), sans-serif;
+  --font-title: var(--font-anton), sans-serif;
   margin: 0;
   background: #fff;
   color: var(--ink);
-  font-family: var(--font-montserrat), Arial, sans-serif;
-  font-weight: 400;
+  font-family: var(--font-text);
+  font-weight: var(--weight-regular);
   font-synthesis: none;
   font-size: 16px;
   line-height: 1.6;
@@ -39,8 +43,73 @@ body {
 button,
 input,
 select,
-textarea {
+textarea,
+code,
+kbd,
+pre,
+samp {
   font: inherit;
+}
+
+/* Política tipográfica única para o portal e os dois ambientes autenticados. */
+h3,
+h4,
+h5,
+h6,
+button,
+nav a,
+summary,
+legend,
+.button,
+.text-link,
+.eyebrow,
+.demo-bar,
+.brand,
+.theme-card-link,
+.status,
+.symbol-tile span,
+.institution-name,
+.institutional-label {
+  font-family: var(--font-text);
+  font-weight: var(--weight-bold);
+}
+strong,
+b,
+th,
+td a,
+.theme-seal tspan {
+  font-weight: var(--weight-bold);
+}
+h1,
+h2,
+.theme-card h3 > strong,
+.art-caption strong,
+.overview-grid strong,
+.stats-grid strong,
+.account-summary strong {
+  font-family: var(--font-title);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0.01em;
+}
+h1 :is(strong, b),
+h2 :is(strong, b) {
+  font-family: inherit;
+  font-weight: inherit;
+}
+label,
+input,
+select,
+textarea,
+.theme-seal text,
+.demo-bar span,
+.journey-wordmark > span,
+.journey-wordmark > small,
+.theme-card h3 > span,
+.theme-card-link > span,
+.field-help,
+.institution-name > span {
+  font-family: var(--font-text);
+  font-weight: var(--weight-regular);
 }
 button,
 a,
@@ -87,20 +156,16 @@ h3 {
 }
 h1,
 h2 {
-  font-family: var(--font-anton), Impact, sans-serif;
   letter-spacing: 0.01em;
 }
 h1 {
   font-size: clamp(2.3rem, 4.4vw, 4.2rem);
-  font-weight: 400;
 }
 h2 {
   font-size: clamp(1.7rem, 2.6vw, 2.5rem);
-  font-weight: 400;
 }
 h3 {
   font-size: 1.24rem;
-  font-weight: 700;
   letter-spacing: -0.025em;
 }
 p {
@@ -125,7 +190,6 @@ svg {
 }
 .eyebrow {
   font-size: 0.75rem;
-  font-weight: 700;
   letter-spacing: 0.16em;
   line-height: 1.6;
 }
@@ -141,7 +205,6 @@ svg {
   min-height: 48px;
   border-radius: 8px;
   font-size: 0.875rem;
-  font-weight: 700;
   line-height: 1.4;
   transition:
     background 0.18s,
@@ -184,7 +247,6 @@ svg {
   display: inline-flex;
   align-items: center;
   font-size: 0.875rem;
-  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 4px;
   color: var(--purple);
@@ -217,14 +279,12 @@ svg {
   background: var(--ink);
   color: white;
   font-size: 0.75rem;
-  font-weight: 700;
   letter-spacing: 0.06em;
 }
 .demo-bar span {
   color: #e3dfed;
   margin-left: 12px;
   letter-spacing: 0;
-  font-weight: 400;
 }
 .site-header {
   background: #fff;
@@ -242,7 +302,6 @@ svg {
   align-items: center;
   gap: 12px;
   font-size: 1.6rem;
-  font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.06em;
 }
@@ -261,25 +320,22 @@ svg {
   display: flex;
   flex-direction: column;
   line-height: 1;
-  letter-spacing: -.035em;
+  letter-spacing: -0.035em;
   text-transform: uppercase;
   white-space: nowrap;
 }
 .journey-wordmark > span {
   font-size: 1.12rem;
-  font-weight: 400;
-  letter-spacing: .025em;
+  letter-spacing: 0.025em;
 }
 .journey-wordmark > strong {
   font-size: 1.4rem;
-  font-weight: 700;
   margin-top: 2px;
 }
 .journey-wordmark > small {
-  font-size: .68rem;
+  font-size: 0.68rem;
   text-transform: none;
-  font-weight: 400;
-  letter-spacing: .015em;
+  letter-spacing: 0.015em;
   margin-top: 6px;
 }
 .site-header .journey-brand {
@@ -525,18 +581,15 @@ svg {
   margin-top: 9px;
   font-size: 1.35rem;
   line-height: 1.12;
-  letter-spacing: -.02em;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 .theme-card h3 > span {
   display: block;
   font-size: 1.05rem;
-  font-weight: 400;
   margin-bottom: 4px;
 }
 .theme-card h3 > strong {
-  font-family: var(--font-anton), Impact, sans-serif;
-  font-weight: 400;
   letter-spacing: 0.01em;
 }
 .theme-card p {
@@ -552,15 +605,9 @@ svg {
   border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   padding-top: 15px;
   font-size: 0.875rem;
-  font-weight: 700;
 }
 .theme-card-link > span {
   font-size: 1.35rem;
-  font-weight: 400;
-}
-.events-section {
-  background: var(--canvas);
-  border-block: 1px solid var(--line);
 }
 .event-grid {
   display: grid;
@@ -614,7 +661,6 @@ svg {
 }
 .status {
   font-size: 0.875rem;
-  font-weight: 700;
   background: var(--canvas);
   border: 1px solid var(--line);
   color: var(--ink);
@@ -720,7 +766,6 @@ svg {
 }
 .faq summary {
   cursor: pointer;
-  font-weight: 700;
   font-size: 0.93rem;
   padding-right: 20px;
 }
@@ -799,15 +844,16 @@ svg {
   gap: 16px;
   align-items: end;
 }
-.institution-filters {
-  margin-top: 18px;
+.filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
 }
 label {
   display: flex;
   flex-direction: column;
   gap: 8px;
   font-size: 0.875rem;
-  font-weight: 700;
   min-width: 0;
 }
 input,
@@ -821,7 +867,6 @@ textarea {
   color: var(--ink);
   background: white;
   line-height: 1.5;
-  font-weight: 400;
 }
 input[readonly],
 select:disabled {
@@ -887,7 +932,7 @@ textarea {
 .detail-banner > .journey-pattern {
   left: auto;
   width: 190px;
-  opacity: .5;
+  opacity: 0.5;
 }
 .detail-banner h1 {
   margin-top: 16px;
@@ -1004,7 +1049,6 @@ fieldset {
   margin: 24px 0 0;
 }
 legend {
-  font-weight: 700;
   font-size: 1.15rem;
   padding-right: 16px;
 }
@@ -1014,7 +1058,6 @@ fieldset > p {
 .field-help {
   display: block;
   font-size: 0.75rem;
-  font-weight: 400;
   color: var(--muted);
   line-height: 1.6;
   margin-top: 3px;
@@ -1024,7 +1067,6 @@ fieldset > p {
   flex-direction: row;
   align-items: start;
   gap: 12px;
-  font-weight: 400;
   margin-block: 22px;
 }
 .checkbox-row input {
@@ -1164,7 +1206,6 @@ table {
 }
 th {
   background: var(--canvas);
-  font-weight: 700;
   color: var(--muted);
 }
 th,
@@ -1177,7 +1218,6 @@ tr:last-child td {
   border-bottom: 0;
 }
 td a {
-  font-weight: 700;
 }
 td a:hover {
   text-decoration: underline;
@@ -1398,7 +1438,8 @@ td a:hover {
   .form-grid {
     grid-template-columns: 1fr;
   }
-  .filter-grid .button {
+  .filter-grid .button,
+  .filter-actions .button {
     width: 100%;
   }
   .span-2 {

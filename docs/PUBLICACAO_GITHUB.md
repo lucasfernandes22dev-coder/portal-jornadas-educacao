@@ -1,5 +1,11 @@
 # Repositório privado no GitHub
 
+## Nova publicação autorizada — 04/12/2026
+
+Após a revisão das entregas locais, o usuário autorizou o envio de todas as alterações pendentes com “chat manda tudo pro git”. Isso autoriza o commit e push das revisões de navegação/tipografia, remoção pontual na home, consulta institucional, páginas do participante, cancelamento, certificados visuais e menu/quatro jornadas, incluindo testes e documentação. Não é necessário solicitar novamente a confirmação já recebida.
+
+Permanecem as exclusões descritas abaixo e a autorização somente para exemplos fictícios. O destino continua privado e a branch é main; não há implantação do site. Antes do commit são conferidos índice real, diferenças remotas e segredos; após o commit, histórico completo e exclusões; após o push, SHA local/remoto e árvore limpa. Não usar force push. Resultados de lint/tipos/build e testes das revisões estão registrados em VALIDACAO.md; o código validado não muda neste envio.
+
 Solicitação de 03/12/2026: versionar o Portal das Jornadas de Educação para acompanhamento e revisão de código. A autorização refere-se ao código em repositório **privado**; não é implantação do site, publicação de dados ou autorização de serviços externos de produção. O usuário exige confirmação da lista de arquivos antes de commit e push.
 
 ## Preparação e autorização

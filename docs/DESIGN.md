@@ -1,5 +1,45 @@
 # Direção visual — paleta inicial aprovada em 01/12/2026
 
+## Páginas separadas e agenda direta — 04/12/2026
+
+Menu do participante com três entradas, mantendo perfil primeiro e as ações de conta abaixo. Meus Certificados usa ícone de certificado (Award), título e estado vazio; sem grade, abas, filtros, indicadores ou ações adicionais. Minhas Inscrições reutiliza o layout/anos/cartões existentes, retirando a certificação e os cartões cancelados integralmente. O vazio indica que não há inscrições/participações para o ano/situação selecionados. Nenhuma mudança nos cartões de dados de Meu Perfil.
+
+Na agenda pública, removido o contêiner inteiro dos filtros e seu espaço; título/contagem seguem diretamente para a grade existente de todos os eventos. Cartões, botão Conhecer o evento e detalhes intactos. CSS global, fontes, paleta e home não mudam nesta revisão; acrescentada somente classe de alinhamento do ícone do menu da conta. Comportamento responsivo já existente preservado.
+
+## Central anual e menu simplificado — 04/12/2026
+
+Meu Perfil abre a área e mantém seus cartões institucionais de consulta, inclusive todos os vínculos. A navegação do participante fica com duas abas, mantendo senha/saída abaixo; a navegação administrativa não muda. Inscrições/histórico/certificados ficam na mesma página com abas de ano acessíveis por clique e teclado (setas, Home, End).
+
+Cartões privados reutilizam selos, padrões, cores e classes dos eventos, com dados da edição, realização e três situações separadas: inscrição, participação e certificado. Documentos disponíveis recebem botão de download; ausência de registro não simula presença nem documento. Estados vazios são por ano/situação. Grid em duas colunas no computador e uma no celular; abas podem quebrar linha. Regras novas em `account.css` são restritas a esses componentes. Fontes/pesos globais, home, eventos públicos e seus detalhes permanecem intocados nesta revisão.
+
+## Consulta institucional do participante — 03/12/2026
+
+Meu perfil passa a apresentar dados pessoais e profissionais em cartões com listas de definição (`dt`/`dd`), sem simular consulta por inputs desabilitados. Vínculos múltiplos usam cartões informativos, com matrícula textual preservada e “Não informado” para ausência de valor. Aviso discreto da gestão pela Secretaria e privacidade informativa, sem formulário de confirmação. Reutilizados `form-card`, `link-editor`, `account-definition` e `notice`; CSS global, fontes/pesos, paleta e layout dos ambientes preservados. Nenhuma mudança na home ou nas páginas públicas nesta revisão. O menu e o layout administrativo permanecem; status de acesso não exige mais conferência cadastral.
+
+## Ajuste pontual da home — 03/12/2026
+
+Retirado exclusivamente o bloco da página inicial intitulado “Agenda formativa · Exemplos”: chamada, três cartões de próximos eventos, botão “Ver todos os eventos” e aviso demonstrativo. No código, os dois nomes solicitados identificavam esse mesmo bloco. Removido também seu contêiner com fundo/divisores e a regra CSS exclusiva `.events-section`.
+
+Jornadas e Sobre o portal passam a ser seções adjacentes, sem contêiner ou espaçador intermediário. Preservados os paddings próprios dessas seções e todos os textos, imagens, selos, cores, fontes, animações e componentes restantes, inclusive indicadores, materiais, memórias, suporte e rodapé. O acesso geral a Eventos continua no menu e na abertura. A página de Eventos, seus detalhes e os ambientes de participante/administração permanecem como estavam antes deste ajuste.
+
+Esta orientação substitui somente as descrições históricas de agenda/próximos eventos dentro da home. A navegação e tipografia abaixo continuam vigentes.
+
+## Navegação e tipografia vigentes — 03/12/2026
+
+Menu principal em desktop e celular: Início, Eventos, Sobre o portal e Área do participante. Retirado o acesso ao catálogo de Formações também do rodapé. Na abertura original, a ação secundária agora é “Conhecer as jornadas” e leva a `#jornadas`, a seção existente com as quatro identidades. A abertura “Aprender juntos”, seus quatro selos, composição e paleta permanecem; não houve reconstrução da home. Rota, componentes, dados e ativos do catálogo continuam preservados para reutilização, sem atalhos na navegação pública.
+
+Agenda pública com uma grade compacta de busca, temática, modalidade e período, seguida da ação Limpar filtros e dos cartões. Removidos somente controles, estados e condições de GRE/município/escola dessa página, sem espaços vazios correspondentes. Mantidas identidades dos cartões, “Conhecer o evento” e estados sem resultados. A página individual conserva estrutura, programação, oficinas, vagas e inscrições; recebe apenas a padronização de fonte global. Filtros administrativos e dos cadastros/vínculos continuam.
+
+| Papel tipográfico | Família local | Peso |
+|---|---|---|
+| Títulos principais e de seção (`h1`, `h2`), destaques temáticos dos banners/cartões e números dos painéis | Anton | 400, nativo |
+| Subtítulos (`h3`–`h6`), botões, menus, legendas de grupos e informações em destaque | Montserrat Bold | 700 |
+| Textos, descrições, rótulos/campos dos formulários, células de dados das tabelas e informações complementares | Montserrat Regular | 400 |
+
+Cabeçalhos de tabelas e links de ação usam 700 por seu papel de destaque. A marca e os textos circulares dos selos mantêm Montserrat 400/700 e seus desenhos aprovados. Política centralizada em `src/app/globals.css`, com tokens de família/peso e seletores por função. Retiradas declarações de família/peso dos componentes SVG e dos arquivos de layout `account.css`/`home-intro.css`; tamanhos e regras responsivas permanecem próximos aos componentes. `code` e elementos semelhantes também herdam a fonte local, sem família monoespaçada adicional. `font-synthesis: none` impede negrito artificial; não se usam pesos intermediários nem Anton Bold.
+
+Arquivos TTF, licenças e carregamento por `next/font/local` reutilizados, sem novas fontes ou requisições externas. Os registros abaixo preservam a evolução anterior; esta seção prevalece sobre descrições antigas de menus, filtros públicos e aplicação dos pesos.
+
 ## Estado vigente — restauração solicitada, 03/12/2026
 
 Restaurada a abertura original com texto “Aprender juntos. Transformar a escola.” e quadro roxo com os quatro selos vetoriais, faixa institucional/GEFDP, seções inferiores e rodapé. Catálogo com a composição PNG anterior e cartões vetoriais. A home não usa mais a imagem JPG ampliada. Os registros visuais abaixo são históricos e foram substituídos por esta escolha explícita do usuário.

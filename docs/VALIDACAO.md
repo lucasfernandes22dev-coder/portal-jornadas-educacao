@@ -1,5 +1,149 @@
 # Validação local
 
+## Ícone, ordem do cabeçalho e quatro jornadas — 04/12/2026
+
+| Verificação | Resultado real |
+|---|---|
+| Lint, tipos e build | `npm.cmd run lint`, `npm.cmd run build` e `npm.cmd run typecheck`: aprovados, sem erros/avisos de código |
+| Unidades | `npm.cmd test`: 15 aprovados em 1,58 s |
+| E2E pertinente | `npm.cmd run test:e2e -- --grep 'home, navegação pública\|perfil é a entrada'`: quatro aprovados em 20,2 s, desktop/celular |
+| Menu | Ordem DOM/visível Início, Sobre o portal, Eventos, Área do participante; desktop e menu móvel abertos conferidos; botão da conta preservado ao final |
+| Meus Certificados | Conteúdo sem SVG, textos intactos, entrada/ícone do menu mantidos; comparação compilada em 390/1280 px com mesmas coordenadas e dimensões do conteúdo, bloco e mensagem |
+| Agenda | Quatro cartões e quatro links Conhecer o evento; uma ocorrência de cada tema paz/antirracista/sustentavel/mulher; cartão `encontro-de-saberes` ausente mesmo com parâmetros legados e recarga |
+| Preservação histórica | API autenticada de teste ainda contém evento e inscrição históricos; SHA-256 das sete tabelas relevantes da base de uso local idêntico ao início da solicitação |
+| Reinício local | Atalho reaberto; em 127.0.0.1:3000/eventos, quatro cartões e menu na nova ordem confirmados em navegador |
+| Escopo | Somente certificados/page.tsx, shell.tsx, events-list.tsx e data/demo.ts alterados nesta etapa; sem mudança em CSS, home, EventCard, detalhes, autenticação, inscrições, esquema ou APIs |
+
+Origem do adicional: o título literal informado não consta no seed nem no banco. Existe um quinto evento, a edição histórica fictícia “Encontro de saberes e convivência”, ID `encontro-de-saberes`, com temática paz e uma inscrição. O selo do cartão contém a identidade da jornada, distinta do título do evento. O atual `dialogos-para-a-paz` é a formação de paz preservada. A regra de visibilidade usa somente o ID histórico, sem excluir dados, impedir acesso a detalhes ou mexer em inscrições. O mesmo ID permanece no seed e é sempre omitido da agenda, inclusive ao restaurar a base.
+
+No conteúdo de certificados, um elemento vazio neutro conserva os 44 × 44 px anteriormente ocupados pelo desenho. Sem conteúdo acessível adicional. Mensagem, tamanho do contêiner e posição do texto coincidem exatamente no antes/depois do código compilado, em ambas as larguras. O menu ainda possui seu ícone e as três páginas. Inspecionadas capturas do conteúdo sem desenho e da listagem final.
+
+Testes mutáveis somente em `.local/e2e.sqlite`. A primeira tentativa do roteiro temporário de medição em desenvolvimento foi interrompida por recarregamentos do contexto; a comparação foi executada com sucesso em `next start`, antes e depois, sem modificar o produto para contornar isso. Não se repete a suíte inteira porque as regras e demais módulos não mudaram. Avisos NO_COLOR/FORCE_COLOR são do ambiente. Limites: Chromium e celular emulado, sem dispositivo físico ou leitor de tela humano.
+
+Relatórios/capturas ignorados pelo Git: `tmp/interface-antes-{codigo,banco}.json`, `tmp/interface-integridade.json`, `tmp/interface-espacos-{antes,depois}.json`, `tmp/certificado-icone-{before,after}-{390,1280}.png`, `tmp/interface-reinicio.{json,png}` e logs `tmp/interface-{e2e,unit,lint,build,types}.log`. Alterações anteriores preservadas. Commit/push somente após aprovação.
+
+## Ajustes pontuais do participante e Eventos — 04/12/2026
+
+| Verificação | Resultado real |
+|---|---|
+| Lint final | `npm.cmd run lint`: aprovado, zero erros/avisos |
+| Tipos finais | `npm.cmd run typecheck`: aprovado após o build |
+| Build final | `npm.cmd run build`: aprovado com Next.js 16.4.6, sem alertas |
+| Unidades | `npm.cmd test`: 15 aprovados, 2,09 s |
+| E2E completo | `npm.cmd run test:e2e`: 30 aprovados em 3,0 min, desktop/celular |
+| E2E após ajuste da última aba anual | `npm.cmd run test:e2e -- tests/e2e/participant-center.spec.ts`: seis aprovados em 28,1 s, incluindo os dois cenários novos de ano adicional |
+| Acessibilidade/tipografia | axe nos critérios WCAG 2/2.1 A/AA examinados, fontes/pesos e largura nas 18 rotas principais aprovados em desktop/celular; axe adicional no estado vazio após cancelar o último registro |
+| Integridade dos dados de uso local | Contagens/SHA-256 de people, accounts, links, audit, portal, participant_history e participant_certificates idênticos ao estado anterior |
+| Integridade de escopo | Sete arquivos de aplicação existentes alterados e uma rota visual criada; hashes de home, perfil, fontes, ativos, EventCard, detalhes públicos, autenticação, regras de domínio, esquema e administração preservados |
+
+Ao todo, **32 cenários distintos de navegador foram validados**: 30 na rodada completa e seis na execução direcionada final, dos quais quatro repetem cenários anteriores e dois são novos. Na revisão final, identificado que derivar abas do estado após cancelar o último registro de um ano adicional poderia deixar `aria-labelledby` sem aba correspondente. Corrigido para preservar as abas derivadas dos registros iniciais durante a visita. Os dois testes novos confirmam cartão removido, aba 2028 selecionada e estado vazio acessível; após recarregar, a aba adicional sem registros deixa de ser oferecida. A suíte completa não é apresentada como uma execução de 32 cenários.
+
+Fluxo de inscrição/cancelamento/reinscrição: formulário com oficina e confirmação de e-mail, inscrição ativa única, redução de 80 para 79 vagas; cancelamento confirmado remove cartão inteiro imediatamente, API de registros o omite e recarga não o reapresenta. Vagas do evento retornam a 80 e da oficina a 30. Reinscrição cria outro identificador e reapresenta um cartão, com 79 vagas. Registro cancelado anterior continua na consulta administrativa. Teste unitário confirma também a auditoria `portal_cancel` e o registro original preservados. Duas tentativas simultâneas para uma pessoa/evento sem inscrição ativa geram uma resposta 200 e outra 400; há somente uma ativa. Tentativas duplicadas posteriores também são recusadas. Regras anteriores de lotação, período, vínculo, oficinas e acesso passam nos demais testes.
+
+Navegação: perfil permanece como entrada, menu tem as três páginas e ícone de certificado, senha/saída disponíveis. Perfil segue sem formulário e rotas antigas continuam redirecionando. Inscrições conservam anos 2025/26/27 e expansão dinâmica, isolamento de titulares e históricos independentes; não exibem informações de certificado ou opção Canceladas. Histórico associado a inscrição cancelada é omitido sem apagar seu snapshot. Meus Certificados mostra exclusivamente o estado vazio mesmo com metadados técnicos antigos na base E2E, sem filtro, formulário, abas, documento ou contador. API legada de download responde 404 ao titular/outro participante, 401 sem sessão; não abre arquivo.
+
+Eventos: cinco cartões da base inicial exibidos diretamente, inclusive o anterior, sem input/select/painel ou botões de filtro. Parâmetros legados de temática/período na URL não restringem a listagem. Conferidos os cinco links Conhecer o evento, HTTP 200 dos detalhes e navegação de ida/volta, inclusive menu mobile. Cartões e detalhes não sofreram mudanças de código. Capturas de Eventos, Minhas Inscrições e Meus Certificados inspecionadas; sem rolagem horizontal ou erros JavaScript nos fluxos examinados.
+
+Todos os testes mutáveis usaram bases isoladas. Nenhum fluxo de inscrição, cancelamento, senha ou administração foi executado contra a base de uso local. Relatórios em `tmp/ajustes-antes-{codigo,banco}.json` e `tmp/ajustes-integridade.json`; logs `tmp/ajustes-e2e.log`, `tmp/ajustes-e2e-central-final.log`, `tmp/ajustes-{lint,build,types}.log`; capturas `tmp/inscricoes-separadas-{desktop,mobile}.png`, `tmp/certificados-vazios-{desktop,mobile}.png` e `tmp/eventos-{desktop,mobile}.png`. Artefatos ignorados pelo Git.
+
+Limites: Chromium desktop e emulação de celular, sem aparelho físico/leitor de tela humano. Certificados permanecem somente visuais; a infraestrutura anterior é conservada, com download desativado, sem importação, geração ou emissão. Listas/datas continuam demonstrativas. Avisos NO_COLOR/FORCE_COLOR do ambiente não impediram os testes. Nenhuma alteração em esquema/base externa, publicação, commit ou push; aprovação do usuário pendente.
+
+## Central do participante — 04/12/2026
+
+| Verificação | Resultado real |
+|---|---|
+| Lint | `npm.cmd run lint`: aprovado, zero erros/avisos |
+| Tipos | `npm.cmd run typecheck`: aprovado após o build |
+| Unidades | `npm.cmd test`: 14 aprovados, rodada final 1,62 s |
+| E2E completo | `npm.cmd run test:e2e`: 28 aprovados em 3,0 min, desktop e celular emulado |
+| Reexecução final da central | `npm.cmd run test:e2e -- tests/e2e/participant-center.spec.ts`: quatro aprovados em 21,4 s após preservar atividades/snapshot na projeção de inscrição associada ao histórico |
+| Build | `npm.cmd run build`: aprovado com Next.js 16.4.6/Turbopack, sem alertas |
+| Código compilado | `next start` em 127.0.0.1:3200, base E2E isolada: troca → perfil, menu de duas opções, perfil sem formulário, abas móveis, API própria e download privado aprovados, sem erros JavaScript observados |
+| Acessibilidade e apresentação | axe sem violações nos critérios WCAG 2/2.1 A/AA examinados na central; abas por teclado, estados vazios, download e ausência de rolagem horizontal em desktop/celular; capturas inspecionadas |
+| Dados de uso local | Contagens e SHA-256 das linhas ordenadas de people/accounts/links/audit/portal idênticos ao estado anterior; testes não alteraram senhas, cadastros ou inscrições locais |
+| Escopo preservado | Comparação SHA-256 do código anterior: nenhuma mudança nesta etapa em home, agenda/detalhes públicos, fontes, ativos, dados de exemplo, APIs de cadastro/autenticação/inscrição ou código administrativo |
+
+Cobertura nova: login e senha obrigatória levam ao perfil; duas abas principais, senha/saída fora da navegação principal; perfil institucional e múltiplos vínculos em consulta; rotas antigas compatíveis. Central seleciona ano atual, oferece 2025/2026/2027, inclui dinamicamente 2028 e tem estado vazio. Unitários cobrem também virada de ano em America/Fortaleza, data inválida/ausente e ano adicional 2029. Histórico independente de inscrição é consultado por CPF; titular explicitamente alheio prevalece e não é exposto. Metadados/snapshot originais permanecem e inscrições associadas não duplicam nem perdem atividades/contexto profissional.
+
+Download coberto com arquivo técnico identificado como **“SEM VALIDADE INSTITUCIONAL. NAO E UM CERTIFICADO”**, apenas em `.local/certificados-e2e` e `.local/e2e.sqlite`. O teste verifica arquivo baixado/nome, resposta sem cache, ausência de chaves/caminhos no DTO, isolamento entre dois titulares, 401 anônimo/após logout e 404 alheio/ausente/revogado/chave com tentativa de travessia. A verificação compilada também confirmou 403 antes de trocar a senha. Nenhum certificado fictício válido foi gerado ou inserido na base de uso local.
+
+Todas as alterações mutáveis dos testes usaram bancos isolados. O seed técnico é restrito ao modo de teste e caminho E2E exato; a restauração apaga apenas essa base. Ao final, o atalho existente reabriu o desenvolvimento em 127.0.0.1:3000; a API respondeu 200 e criou as duas tabelas novas vazias. Reconfirmados os mesmos hashes de todos os registros anteriores após essa abertura. Comparação anterior/final em `tmp/central-antes-{banco,codigo}.json` e `tmp/central-integridade-final.json`; logs finais em `tmp/central-{unit,lint,build,types,e2e}-final.log`. Capturas `tmp/central-participante-{desktop,mobile}.png`. Esses artefatos não são enviados ao Git.
+
+Durante a implementação, a primeira checagem de tipos encontrou uma cópia temporária TSX com imports relativos em tmp; a cópia foi renomeada para extensão de referência, mantendo tsconfig e produto intactos. Checagens finais passaram. No roteiro temporário de inspeção do build foi retirada uma expectativa de HTTP 404 para URL pública inexistente: a página existente usa renderização transmitida e respondeu 200 nesse acesso. Essa verificação não integra o escopo nem foi usada para alterar a página pública; o roteiro foi corrigido e reexecutado. Avisos NO_COLOR/FORCE_COLOR são do ambiente de testes e não impediram os cenários.
+
+Limites: Chromium desktop e emulação móvel, sem aparelho físico ou leitor de tela humano; testes automáticos não certificam produção. A base corrente não recebe históricos/documentos de demonstração, e o modelo de eventos atual não tem edição (exibida como “Não informado”). Novas tabelas são criadas vazias no primeiro acesso ao servidor atualizado. Não há importação histórica administrativa, upload, geração, assinatura ou validação pública de autenticidade de certificados. Participação só aparece como confirmada quando explicitamente registrada. Mudanças anteriores preservadas; commit/push aguardam aprovação.
+
+## Cadastro institucional somente para leitura — 03/12/2026
+
+| Verificação | Resultado real |
+|---|---|
+| Lint | `npm.cmd run lint`: aprovado, zero erros/avisos |
+| Tipos | `npm.cmd run typecheck`: aprovado antes dos testes e após o build |
+| Unidades | `npm.cmd test`: 12 aprovados, 1,68 s |
+| E2E completo | 22 aprovados em 2,1 min; dois cenários de cadastro pararam em uma identificação incorreta de inscrição no teste |
+| Reexecução direcionada | `npm.cmd run test:e2e -- --grep 'cadastro institucional é só leitura'`: dois aprovados em 16,8 s, desktop e celular |
+| Build | `npm.cmd run build`: aprovado, sem alertas |
+| Acessibilidade/tipografia | Verificação existente nas 17 telas principais, desktop/celular: axe aprovado, fontes/pesos aprovados, sem rolagem horizontal; senha obrigatória/painel também verificados por axe no fluxo de acesso |
+| Código compilado | `next start` em loopback 3200 com `.local/e2e.sqlite`: primeiro acesso direto, legado sem confirmação, leitura móvel, edição API 403, reset/revogação e preservação de auditoria aprovados |
+| Integridade de dados locais | Pessoas, vínculos e auditoria em `.local/portal.sqlite`: contagens e SHA-256 do conteúdo ordenado idênticos ao estado anterior, verificados sem expor dados |
+| Integridade do escopo | Comparação com o estado local anterior: nenhuma alteração nesta etapa em home, páginas públicas de eventos, cartão/detalhe/inscrição, CSS, fontes, ativos ou dados de exemplo |
+
+Os 24 cenários distintos foram validados: 22 na rodada completa e dois na reexecução após corrigir o teste. A busca inicial selecionava a primeira inscrição da pessoa, que era um registro histórico anterior e não possuía snapshot de matrícula. Ajustada para selecionar também o evento inscrito; não houve correção de produto para esse caso. O próprio teste confirma que a inscrição histórica continua preservada. A suíte completa inicial não é apresentada como integralmente aprovada.
+
+Cobertura atualizada: CPF/senha inicial, proteção antes da troca, troca → painel sem confirmação, aviso informativo, rota legada redirecionada, `confirmed=false` sem bloquear perfil/inscrições, logout e senha temporária invalidada; dados pessoais/profissionais sem controles editáveis; múltiplos vínculos e zeros da matrícula; campos ausentes com “Não informado”; administração editando dados e vínculos; negativas HTTP 403 para edição do próprio perfil, confirmação antiga, inclusão/edição/exclusão de vínculos e acesso à API administrativa, inclusive com `role=admin` no corpo; dados e auditoria idênticos depois das negativas; escolha do segundo vínculo na inscrição e snapshot correto; alteração voluntária de senha, invalidação da anterior e reset administrativo exigindo nova troca.
+
+Os testes unitários de autorização incluem conta legada com `mustChange=false`/`confirmed=false`, destino direto ao painel, visibilidade das próprias inscrições e preservação do campo histórico; a senha obrigatória e o isolamento de dados alheios continuam aplicados. Os demais cenários de importação, limites de login, bloqueios, eventos, oficinas e cancelamento passaram na rodada completa. Não foram apagados logs ou registros para viabilizar a nova política.
+
+Todos os fluxos mutáveis de teste usaram bancos isolados; a checagem adicional do build restaurou somente `.local/e2e.sqlite` com o script de teste restrito já existente. Nenhum fluxo de teste alterou uma senha ou cadastro da base de uso local. Relatórios de integridade em `tmp/leitura-institucional-{antes-banco,antes-codigo,integridade}.json`, capturas em `tmp/perfil-institucional-{desktop,mobile}.png` e `tmp/painel-sem-conferencia-{desktop,mobile}.png`, fora do Git. Inspecionada a apresentação de consulta em desktop e celular.
+
+Limites: Chromium desktop e móvel emulado; sem aparelho físico ou teste humano com leitor de tela. Axe e testes não certificam acessibilidade/segurança de produção. INEP, função e componente curricular não existem no modelo atual e são informados como ausentes; não houve inferência de valores ou expansão do esquema. Avisos NO_COLOR/FORCE_COLOR não impediram as verificações aprovadas. Alterações anteriores preservadas; commit/push aguardam aprovação.
+
+## Remoção pontual da agenda na home — 03/12/2026
+
+O alvo no código era um bloco único, identificado por “AGENDA FORMATIVA · EXEMPLOS”. Retirados sua chamada, cartões, ação, aviso, wrapper e regra CSS exclusiva. Mantidas as demais seções, inclusive indicadores, materiais, memórias, suporte e rodapé. O acesso à agenda completa permanece.
+
+| Verificação | Resultado real |
+|---|---|
+| `npm.cmd run lint` | Aprovado, zero erros/avisos |
+| `npm.cmd run test:e2e -- --grep 'home, navegação pública'` | Dois cenários existentes aprovados em 13,0 s, desktop e celular |
+| `npm.cmd run build` | Aprovado, sem alertas |
+| `npm.cmd run typecheck` após build | Aprovado |
+| Comparação antes/depois em cinco larguras | Nove áreas restantes com mesmo conteúdo, classes, links, imagens, estilos computados, largura e altura |
+| Continuidade | `#jornadas` seguido imediatamente por `#sobre`, sem nó intermediário nem intervalo entre seus contêineres; paddings internos preservados |
+| Acessibilidade automática da home | axe sem violações nos critérios WCAG 2 A/AA e 2.1 A/AA examinados em 390/1440 px |
+| Escopo desta solicitação | Hashes anteriores do código rastreado comparados ao resultado: somente `src/components/home-sections.tsx` e `src/app/globals.css` alterados; testes e demais páginas/código preservados |
+
+As larguras comparadas foram 320, 390, 768, 1024 e 1440 px. As nove áreas: aviso local, cabeçalho, abertura, faixa institucional, jornadas, Sobre o portal, materiais/memórias, suporte e rodapé. Verificados ausência do bloco/ação removidos, quatro selos na abertura, quatro cartões de jornadas, responsividade sem rolagem horizontal e ausência de erros JavaScript. Inspeção das capturas `tmp/home-sem-agenda-{390,1440}.png`. Referência anterior, hashes e relatório em `tmp/home-remocao-antes.json`, `tmp/home-remocao-hashes.json` e `tmp/home-remocao-resultado.json`; todos ignorados pelo Git.
+
+O roteiro local de inspeção precisou de um contexto explícito de navegador para executar axe; ajustado somente o roteiro temporário e repetida a comparação com sucesso. Nenhum teste permanente foi criado ou modificado. A seleção E2E existente percorre ainda links públicos, agenda, cinco detalhes, botão Conhecer o evento e menu mobile, usando a base isolada de testes. Demais cenários e testes de domínio não foram repetidos por ausência de mudanças nessas regras. Avisos NO_COLOR/FORCE_COLOR não impediram os testes.
+
+Limites: Chromium e emulação móvel, sem aparelho físico ou leitor de tela; axe não substitui revisão humana de acessibilidade. Alterações anteriores pendentes preservadas. Atalho local reaberto para revisão após o build; commit/push desta revisão aguardam aprovação do usuário.
+
+## Navegação e padronização tipográfica — 03/12/2026
+
+| Verificação | Resultado observado |
+|---|---|
+| Lint final | `npm.cmd run lint`: aprovado, zero erros/avisos |
+| Build final | `npm.cmd run build`: aprovado, sem alertas |
+| Tipos após o build | `npm.cmd run typecheck`: aprovado |
+| Suíte E2E completa | 22 cenários aprovados; dois cenários de navegação falharam por seletor do próprio teste, em 4,4 min |
+| Navegação após corrigir o seletor | `npm.cmd run test:e2e -- --grep 'home, navegação pública'`: dois aprovados em 15,4 s; desktop e celular |
+| Tipografia e axe | Nas 17 telas da verificação existente em desktop/celular: famílias consistentes, somente 400/700, Anton 400 e `font-synthesis: none`; sem violações nos critérios automatizados examinados e sem rolagem horizontal |
+| Build em navegador | 35 combinações de sete páginas e cinco larguras: HTTP 200, Montserrat/Anton locais carregadas, títulos Anton 400 sem síntese, sem rolagem horizontal ou erro JavaScript observado |
+| Integridade do escopo | Diff sem mudanças em servidor, tipos/regras/dados, ativos, arquivos de fontes, cartão ou componente individual do evento; nenhuma dependência alterada |
+
+Os 24 cenários distintos foram exercitados: 22 passaram na rodada completa e os dois de navegação passaram após a correção e reexecução direcionada. Não se apresenta a rodada completa inicial como integralmente aprovada. `getByLabel` com correspondência exata não encontrou o select cuja associação inclui o conteúdo das opções; usado `getByRole('combobox', { name: 'Formação', exact: true })`. Nenhuma mudança do produto foi necessária para esse ajuste. Os outros cenários não foram repetidos porque o código de aplicação permaneceu igual.
+
+O cenário de navegação verifica ausência de links para `/formacoes` no menu e rodapé, quatro selos preservados na home e no catálogo acessível diretamente, âncora `#jornadas`, menu mobile e fechamento ao navegar. Verifica também ausência dos controles institucionais públicos, temática/modalidade/período, limpeza, vazio, HTTP 200 dos links públicos e dos cinco detalhes, clique em “Conhecer o evento”, programação e retorno à agenda. Primeiro acesso, autenticação, vínculos, importação, administração, inscrições/cancelamentos e oficinas foram exercitados pelos demais cenários existentes.
+
+A verificação tipográfica consulta estilos computados dos textos, títulos, números, formulários, botões, menus, código e tabelas. Abrange público, autenticação, participante e administração. A inspeção adicional usa `next start` em loopback 3200 com a base isolada `.local/e2e.sqlite`, sem credenciais de participantes na navegação pública. Confirma por `document.fonts` que Montserrat e Anton estão carregadas, e que os fallbacks permanecem sem uso. O roteiro adicional foi ajustado para contar três selects e uma busca e aguardar a conclusão da navegação antes de comparar a URL.
+
+Larguras adicionais: 320, 390, 768, 1024 e 1440 px. Em cada uma, home, agenda e os cinco detalhes. Menu móvel aberto por teclado nas larguras recolhidas, navegação para Eventos e fechamento conferidos. Capturas inspecionadas da home, agenda desktop/celular e gestão administrativa; os detalhes mantêm seus componentes e regras de layout, com a fonte global aplicada. Arquivos `tmp/navegacao-{home,eventos,detalhe}-{390,1440}.png`, `tmp/eventos-{desktop,mobile}.png` e relatório `tmp/validacao-navegacao-build.json`, todos ignorados.
+
+E2E usa somente o banco de testes configurado na porta 3100. Não houve migração ou alteração da estrutura do banco de uso local. Testes unitários não foram repetidos nesta revisão de navegação/CSS, pois as regras cobertas não mudaram. O servidor temporário de build é encerrado e o atalho local é reaberto para revisão. Nenhum commit/push desta revisão antes da aprovação solicitada pelo usuário.
+
+Limites: Chromium desktop e celular emulado; sem dispositivo físico, Safari ou teste humano com leitor de tela. Axe e inspeção automatizada não equivalem à homologação de acessibilidade. Avisos NO_COLOR/FORCE_COLOR apareceram durante o E2E sem impedir os cenários aprovados. Resultados anteriores abaixo são históricos.
+
 ## Preparação para GitHub privado — 03/12/2026
 
 Nenhuma lógica, componente ou identidade visual foi alterada nesta tarefa. Revisados Git/ignores e documentação; código preexistente preparado no índice sem commits. O histórico inicial é vazio. Remoto privado criado na conta autenticada, branch padrão `main`, sem conteúdo; acesso HTTPS de leitura confirmado.

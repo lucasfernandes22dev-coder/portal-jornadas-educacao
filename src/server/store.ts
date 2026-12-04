@@ -30,7 +30,8 @@ const globalDb = globalThis as typeof globalThis & {
 export function db() {
   if (!globalDb.portalDb) {
     // Base criada em execução; não incluir arquivos locais no rastreamento do build.
-    const file = path.resolve(/* turbopackIgnore: true */
+    const file = path.resolve(
+      /* turbopackIgnore: true */
       process.env.PORTAL_DB_PATH || ".local/portal.sqlite",
     );
     mkdirSync(path.dirname(file), { recursive: true });
@@ -42,7 +43,32 @@ export function db() {
       CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY, accountId TEXT NOT NULL REFERENCES accounts(id), expires INTEGER NOT NULL, touched INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS audit(id TEXT PRIMARY KEY, actor TEXT NOT NULL, action TEXT NOT NULL, target TEXT NOT NULL, details TEXT NOT NULL, createdAt TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS attempts(key TEXT PRIMARY KEY, count INTEGER NOT NULL, since INTEGER NOT NULL);
-      CREATE TABLE IF NOT EXISTS portal(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL);`);
+      CREATE TABLE IF NOT EXISTS portal(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS participant_history(
+        id TEXT PRIMARY KEY,
+        personId TEXT REFERENCES people(id),
+        cpf TEXT NOT NULL,
+        registrationId TEXT,
+        themeId TEXT NOT NULL,
+        journeyName TEXT NOT NULL,
+        eventTitle TEXT NOT NULL,
+        edition TEXT NOT NULL DEFAULT '',
+        eventDate TEXT NOT NULL,
+        location TEXT NOT NULL DEFAULT '',
+        participation TEXT NOT NULL CHECK(participation IN ('confirmada','nao_confirmada','nao_registrada')),
+        professionalSnapshot TEXT NOT NULL DEFAULT '{}',
+        createdAt TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS participant_history_owner ON participant_history(personId,cpf);
+      CREATE UNIQUE INDEX IF NOT EXISTS participant_history_registration ON participant_history(registrationId) WHERE registrationId IS NOT NULL;
+      CREATE TABLE IF NOT EXISTS participant_certificates(
+        id TEXT PRIMARY KEY,
+        historyId TEXT NOT NULL REFERENCES participant_history(id),
+        storageKey TEXT NOT NULL,
+        downloadName TEXT NOT NULL,
+        issuedAt TEXT NOT NULL,
+        revokedAt TEXT
+      );`);
     globalDb.portalDb = conn;
   }
   return globalDb.portalDb;
@@ -236,8 +262,6 @@ export function requireRole(
     throw new AccessError("Acesso não autorizado.", 403);
   if (!onboarding && account.mustChange)
     throw new AccessError("Altere sua senha para continuar.", 403);
-  if (!onboarding && account.role === "participante" && !account.confirmed)
-    throw new AccessError("Conclua a conferência cadastral.", 403);
   return account;
 }
 export function destination(account: AccountView) {
@@ -245,9 +269,7 @@ export function destination(account: AccountView) {
     return account.role === "admin"
       ? "/admin/alterar-senha"
       : "/participante/alterar-senha";
-  if (account.role === "participante" && !account.confirmed)
-    return "/participante/conferir-cadastro";
-  return account.role === "admin" ? "/admin" : "/participante";
+  return account.role === "admin" ? "/admin" : "/participante/perfil";
 }
 export async function login(cpf: string, password: string, role: Role) {
   await ready();
@@ -330,12 +352,7 @@ export function portalState(): PortalState {
   );
 }
 export function visibleState(account: AccountView | null): PortalState {
-  if (
-    account &&
-    (account.mustChange ||
-      (account.role === "participante" && !account.confirmed))
-  )
-    account = null;
+  if (account?.mustChange) account = null;
   const state = portalState();
   return {
     ...state,

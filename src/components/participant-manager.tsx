@@ -274,7 +274,7 @@ export function ParticipantManager({ initial }: { initial: AccountView[] }) {
       (!school || a.links.some((l) => l.school === school)) &&
       (!status ||
         (status === "primeiro"
-          ? a.status === "ativo" && (a.mustChange || !a.confirmed)
+          ? a.status === "ativo" && a.mustChange
           : a.status === status)),
   );
   const schools = institutions
@@ -394,9 +394,7 @@ export function ParticipantManager({ initial }: { initial: AccountView[] }) {
                       ? "Bloqueada"
                       : a.mustChange
                         ? "Troca de senha pendente"
-                        : !a.confirmed
-                          ? "Conferência pendente"
-                          : "Ativa"}
+                        : "Ativa"}
                   </td>
                   <td>
                     {a.lastAccess

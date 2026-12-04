@@ -2,18 +2,12 @@
 import Link from "next/link";
 import { BookOpen, Layers3 } from "lucide-react";
 import { ThemeCards } from "@/components/theme-cards";
-import { EventCard } from "@/components/event-card";
 import { usePortal } from "@/components/portal-provider";
-import { DEMO_TODAY } from "@/data/demo";
 export function HomeSections() {
   const { state } = usePortal();
-  const events = state.events
-    .filter((e) => e.date >= DEMO_TODAY)
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(0, 3);
   return (
     <>
-      <section className="container section" id="formacoes">
+      <section className="container section" id="jornadas">
         <div className="section-heading">
           <div>
             <div className="eyebrow">NOSSAS FORMAÇÕES</div>
@@ -30,32 +24,6 @@ export function HomeSections() {
           </p>
         </div>
         <ThemeCards />
-      </section>
-      <section className="events-section">
-        <div className="container section">
-          <div className="section-heading">
-            <div>
-              <div className="eyebrow">AGENDA FORMATIVA · EXEMPLOS</div>
-              <h2>
-                Seu próximo encontro
-                <br />
-                com a transformação.
-              </h2>
-            </div>
-            <Link href="/eventos" className="button button-outline">
-              Ver todos os eventos
-            </Link>
-          </div>
-          <div className="event-grid">
-            {events.map((e) => (
-              <EventCard key={e.id} event={e} />
-            ))}
-          </div>
-          <p className="small muted mt-5">
-            Agenda fictícia para conhecer o portal. Datas, locais, equipes e
-            vagas são demonstrativos.
-          </p>
-        </div>
       </section>
       <section className="container section about-section" id="sobre">
         <div>

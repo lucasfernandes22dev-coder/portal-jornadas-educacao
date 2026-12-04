@@ -35,8 +35,8 @@ export function HomeIntro() {
               <CalendarDays size={18} />
               Explorar eventos
             </Link>
-            <Link className="button button-outline" href="/formacoes">
-              Conhecer as formações
+            <Link className="button button-outline" href="#jornadas">
+              Conhecer as jornadas
             </Link>
           </div>
           <div className="hero-note">

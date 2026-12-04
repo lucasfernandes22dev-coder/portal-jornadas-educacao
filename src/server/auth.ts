@@ -13,11 +13,7 @@ export async function requirePage(role: Role, onboarding = false) {
   const account = await currentAccount();
   if (!account || account.role !== role)
     redirect(role === "admin" ? "/admin/entrar" : "/entrar");
-  if (
-    !onboarding &&
-    (account.mustChange || (role === "participante" && !account.confirmed))
-  )
-    redirect(destination(account));
+  if (!onboarding && account.mustChange) redirect(destination(account));
   return account;
 }
 export function checkOrigin(request: Request) {

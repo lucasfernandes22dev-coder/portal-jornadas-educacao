@@ -2,17 +2,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { Award } from "lucide-react";
 import type { AccountView } from "@/lib/account-types";
 import { postJson } from "@/lib/api-client";
 const participantLinks = [
-  ["/participante", "Visão geral"],
   ["/participante/perfil", "Meu perfil"],
-  ["/participante/vinculos", "Meus vínculos profissionais"],
-  ["/participante/eventos", "Eventos disponíveis"],
-  ["/participante/inscricoes", "Minhas inscrições"],
-  ["/participante/historico", "Histórico de participações"],
-  ["/participante/alterar-senha", "Alterar senha"],
-  ["/participante/suporte", "Suporte"],
+  ["/participante/inscricoes", "Minhas Inscrições"],
+  ["/participante/certificados", "Meus Certificados"],
 ];
 const adminLinks = [
   ["/admin", "Eventos e inscrições"],
@@ -49,13 +45,6 @@ export function AccountFrame({
             : "/participante/alterar-senha";
         if (current.mustChange && pathname !== password)
           window.location.replace(password);
-        else if (
-          !current.mustChange &&
-          current.role === "participante" &&
-          !current.confirmed &&
-          pathname !== "/participante/conferir-cadastro"
-        )
-          window.location.replace("/participante/conferir-cadastro");
       } catch {
         /* O servidor continua validando toda operação; não reutiliza sessões localmente. */
       }
@@ -83,9 +72,7 @@ export function AccountFrame({
       setLeaving(false);
     }
   }
-  const pending =
-    account.mustChange ||
-    (!account.confirmed && account.role === "participante");
+  const pending = account.mustChange;
   return (
     <div className="container page-content account-page">
       <div className="page-heading">
@@ -118,11 +105,33 @@ export function AccountFrame({
                     href={href}
                     aria-current={pathname === href ? "page" : undefined}
                   >
+                    {href === "/participante/certificados" && (
+                      <Award
+                        size={18}
+                        aria-hidden="true"
+                        className="account-link-icon"
+                      />
+                    )}
                     {label}
                   </Link>
                 ),
               )}
           </nav>
+          {account.role === "participante" && !pending && (
+            <div className="account-actions">
+              <Link
+                className="text-link"
+                href="/participante/alterar-senha"
+                aria-current={
+                  pathname === "/participante/alterar-senha"
+                    ? "page"
+                    : undefined
+                }
+              >
+                Alterar senha
+              </Link>
+            </div>
+          )}
           <button className="text-link" disabled={leaving} onClick={logout}>
             {leaving ? "Saindo…" : "Sair"}
           </button>

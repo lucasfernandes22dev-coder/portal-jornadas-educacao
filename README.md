@@ -40,23 +40,32 @@ Para produção **local**, encerre o desenvolvimento e use `npm.cmd run build` e
 | Outro participante | `/entrar` | `00000000001` | `Participante@2026!` |
 | Administração | `/admin/entrar` | `99999999999` | `AdminLocal@2026!` |
 
-Credenciais públicas exclusivas da base de exemplo; CPFs inválidos deliberadamente. Não use uma senha pessoal real. No primeiro acesso do participante, crie uma senha diferente com pelo menos 15 caracteres, confira o cadastro e leia o aviso local de privacidade. As demais páginas ficam bloqueadas até concluir essas etapas.
+Credenciais públicas exclusivas da base de exemplo; CPFs inválidos deliberadamente. Não use uma senha pessoal real. No primeiro acesso do participante, crie uma senha diferente com pelo menos 15 caracteres; após salvar, o sistema abre diretamente **Meu perfil** (`/participante/perfil`). Não há confirmação/complementação cadastral obrigatória. O aviso local de privacidade continua disponível no perfil, sem bloquear o acesso.
 
 Após trocar a senha inicial, use a nova senha. Se esquecê-la, entre na administração, abra Gestão de participantes e gere uma nova temporária. Senhas pessoais anteriores não podem ser consultadas. Para testar os dois perfis ao mesmo tempo, use navegadores/perfis separados.
 
 ## Funcionalidades
 
-- Público: início, catálogo das quatro formações, agenda com filtros dependentes GRE → município → escola, detalhes e estados aberto, lotado, encerrado e vazio.
-- Participante: login CPF/senha, troca obrigatória no primeiro acesso, conferência cadastral, visão geral, perfil, múltiplos vínculos, eventos disponíveis, inscrições próprias, cancelamento confirmado, histórico de inscrições em eventos anteriores, alteração de senha, orientações de suporte e sair.
+- Público: início “Aprender juntos”, quatro jornadas e agenda diretamente em cartões e sem filtros; detalhes e estados aberto, lotado, encerrado e vazio. A edição histórica fictícia adicional de paz permanece nos dados e nas inscrições, oculta da listagem pública por ID; a base inicial apresenta um cartão de cada uma das quatro temáticas oficiais, inclusive após reinício/restauração. Menu na ordem Início, Sobre o portal e Eventos, com acesso do participante ao final. Parâmetros antigos de filtro na URL não restringem a agenda. Formações saiu dos menus e atalhos públicos; catálogo, dados e identidades continuam preservados internamente. A chamada “Conhecer as jornadas” leva à seção existente da home. Filtros GRE/município/escola e demais filtros administrativos permanecem nos cadastros e na administração, conforme a função de cada tela.
+
+- Participante: três páginas principais, **Meu perfil** (entrada padrão, dados institucionais e múltiplos vínculos somente para consulta), **Minhas Inscrições** e **Meus Certificados**. Alterar senha e Sair ficam abaixo do menu. Inscrições e participações não canceladas mantêm a organização por ano: 2025/2026/2027 e outros anos encontrados nos registros, com ano atual selecionado quando disponível. Meus Certificados mantém o estado vazio e seus espaçamentos, sem ícone no conteúdo, filtros, indicadores ou downloads; a entrada no menu continua. Cadastro e vínculos são alterados exclusivamente pela administração; ações diretas de edição pelo participante são recusadas no servidor.
 - Administração: login/layout separados; gestão de eventos e oficinas preservada; inscrições e CSV; pesquisa de profissionais por nome/CPF/matrícula; filtros GRE/escola/situação; cadastro manual, edição, redefinição de senha, bloqueio/desbloqueio, último acesso e histórico de alterações.
 - Importação: prévia de CSV UTF-8 ou Excel `.xlsx`, validação e confirmação de lote local. Não sobrescreve contas existentes; suporta múltiplas matrículas por CPF. Limites e colunas em [AUTENTICACAO.md](docs/AUTENTICACAO.md).
 - Servidor: hashes de senha, sessão em cookie HttpOnly, etapas obrigatórias, verificação de perfil/titularidade, limite de tentativas, revogação de sessões e auditoria. Nenhuma autorização depende de localStorage ou de esconder botões.
 
+A home não exibe mais o bloco “Agenda formativa · Exemplos” com os cartões de próximos eventos. As jornadas são seguidas diretamente por Sobre o portal; as demais seções permanecem. A agenda completa continua em `/eventos`, acessível pelo menu e por “Explorar eventos”. Essa remoção não muda o gerenciamento dos eventos.
+
 As inscrições usam a pessoa autenticada e um vínculo dela, validado no servidor. A matrícula e o snapshot profissional são preservados na inscrição. Contas e inscrições **persistem ao recarregar e reiniciar**. A opção administrativa “Restaurar demonstração” restaura somente eventos e inscrições de exemplo.
+
+Minhas Inscrições admite registros históricos sem inscrição no portal, vinculados à pessoa ou ao CPF normalizado, sem substituir as informações originais pelo cadastro atual. Não se deduz participação a partir de inscrição ou data. Após cancelamento confirmado no servidor, o cartão desaparece imediatamente e continua oculto ao recarregar; o registro e a auditoria permanecem no banco e acessíveis à administração. A vaga e a oficina são liberadas. Uma nova inscrição gera outro registro e reapresenta o cartão se as regras de vagas, vínculo e período permitirem; somente uma inscrição ativa por pessoa/evento é aceita em transação.
+
+**Meus Certificados** (`/participante/certificados`) apresenta **“Nenhum certificado disponível”**. Certificação não aparece em Minhas Inscrições. Downloads, importação e emissão não estão disponíveis nesta etapa; o endpoint de download anterior está inativo, preservando a autenticação e retornando 404, sem ler arquivos. Modelos/metadados antigos permanecem preservados. Esta revisão substitui a central unificada descrita na [especificação anterior](docs/ESPECIFICACAO_CENTRAL_PARTICIPANTE.md).
 
 ## Base e estrutura
 
 `.local/portal.sqlite` é criada automaticamente e ignorada pelo Git. Contém somente exemplos. Tokens de sessão e senhas não são armazenados em texto puro. Dados de cadastro e vínculos não recebem criptografia de banco; produção não foi autorizada nem homologada.
+
+Históricos e metadados de certificados usam as duas tabelas existentes; contas, inscrições, vínculos e auditoria são preservados. Arquivos privados continuam fora de `public/` e do Git. Não existe interface de importação histórica, envio ou emissão, e nenhum documento é disponibilizado nesta etapa.
 
 ```text
 src/app/           páginas públicas, acessos, áreas protegidas e APIs
@@ -73,7 +82,9 @@ referencias/       referências privadas, somente análise
 Artes das Jornadas/ originais fornecidos; preservados e ignorados pelo Git
 ```
 
-As artes JPG novas permanecem preservadas para consulta, sem substituir a abertura original restaurada. PDFs/AI e referências privadas não foram publicados nem enviados a serviços externos. Nenhum push realizado.
+As artes JPG novas permanecem preservadas para consulta, sem substituir a abertura original restaurada. PDFs/AI e referências privadas não foram publicados nem enviados a serviços externos. O primeiro envio do código ao GitHub privado foi concluído. Em 04/12/2026, o usuário autorizou novo commit e push de todas as revisões locais de navegação/tipografia, home, cadastro institucional, páginas do participante e quatro jornadas. Isso mantém o repositório privado e as exclusões de dados/segredos, sem publicar o site. Consulte o estado exato com os comandos de PUBLICACAO_GITHUB.md.
+
+A tipografia é centralizada em `src/app/globals.css`: Anton 400 nativa nos títulos principais, banners e números; Montserrat 700 em subtítulos, botões, menus e destaques; Montserrat 400 nos textos, formulários e tabelas. Fontes locais existentes, sem negrito artificial ou famílias adicionais. Estrutura do banco e regras de inscrição preservadas. A confirmação cadastral histórica não condiciona mais o acesso; a troca obrigatória de senha continua aplicada no servidor.
 
 ## Verificar
 
@@ -88,7 +99,7 @@ npm.cmd run typecheck
 
 Encerre o servidor de desenvolvimento antes de E2E/build. O teste de navegador inicia seu servidor em `127.0.0.1:3100` e usa **`.local/e2e.sqlite` isolada**, restaurada antes de cada cenário. Não modifica contas ou senhas da base de uso local. O Chromium só precisa ser instalado inicialmente ou após atualização do Playwright. Capturas em `tmp/` e rastros em `test-results/`, ignorados pelo Git.
 
-Testes de domínio e conta cobrem vagas, duplicidade, oficinas, snapshots, CSV, hashes, expiração/revogação de sessão, permissões e transações. Testes de navegador percorrem primeiro acesso, perfil, vínculos, gestão administrativa, importação, proteção de rotas, isolamento, bloqueios, limites de login e fluxos existentes. Resultados reais e limites em [VALIDACAO.md](docs/VALIDACAO.md).
+Testes de domínio e conta cobrem vagas, duplicidade, oficinas, snapshots, CSV, hashes, expiração/revogação de sessão, permissões e transações. Testes de navegador cobrem menu de três páginas, anos dinâmicos, isolamento, cancelamento sem cartão, vaga/oficina liberadas, reinscrição, concorrência sem duplicidade, histórico administrativo, certificados vazios e endpoint inativo, inclusive com metadados antigos na base E2E. Também percorrem agenda sem filtros, cartões/detalhes, gestão administrativa, importação, bloqueios e limites de login. Resultados reais e limites em [VALIDACAO.md](docs/VALIDACAO.md).
 
 ## Limites
 
@@ -96,7 +107,7 @@ Datas dos eventos usam referência fixa em **01/12/2026** para manter os exemplo
 
 O backend local valida autenticação e permissões de fato, mas esta entrega **não é uma liberação de segurança para produção**. Permanecem pendentes HTTPS, gestão de credenciais e segredos, homologação, infraestrutura, backups, retenção, política institucional, revisão independente e proteção contra abuso em rede. O cookie Secure pode ser habilitado com HTTPS; no HTTP de loopback o padrão é desabilitado. Não publique as contas de teste.
 
-Não implementados credenciamento, QR Code, presença, avaliações, certificados ou e-mails. O histórico não apresenta participação efetiva ou resultados institucionais inventados.
+Não implementados credenciamento, QR Code, controle de presença, avaliações, geração/validação de autenticidade de certificados, importação histórica administrativa ou e-mails. Meus Certificados é somente visual; o download anteriormente preparado foi desativado nesta revisão. O histórico não inventa participação efetiva ou resultados institucionais.
 
 Documentação detalhada de rotas, arquivos, segurança, importação e testes dos perfis: [AUTENTICACAO.md](docs/AUTENTICACAO.md).
 

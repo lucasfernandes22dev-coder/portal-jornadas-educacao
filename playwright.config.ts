@@ -23,6 +23,7 @@ export default defineConfig({
       NEXT_TELEMETRY_DISABLED: "1",
       PORTAL_DB_PATH: ".local/e2e.sqlite",
       PORTAL_TEST_MODE: "1",
+      PORTAL_CERTIFICATES_PATH: ".local/certificados-e2e",
     },
   },
 });

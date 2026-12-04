@@ -14,6 +14,7 @@ export type AccountView = {
   role: Role;
   status: "ativo" | "bloqueado";
   mustChange: boolean;
+  /** Registro legado preservado; não condiciona acesso ou edição cadastral. */
   confirmed: boolean;
   lastAccess: string | null;
   createdAt: string;

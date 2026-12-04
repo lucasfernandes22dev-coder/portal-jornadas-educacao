@@ -20,8 +20,6 @@ import {
   requireRole,
   revoke,
   revokeToken,
-  saveLinks,
-  saveProfile,
   transaction,
   AccessError,
 } from "@/server/store";
@@ -30,8 +28,6 @@ import {
   loginSchema,
   normalizeCpf,
   passwordSchema,
-  profileSchema,
-  linkSchema,
 } from "@/lib/account-schema";
 import { cookies } from "next/headers";
 export const runtime = "nodejs";
@@ -102,48 +98,11 @@ export async function POST(request: Request) {
         audit(account.id, "senha_alterada", account.id);
       });
       await setSession(newSession(account.id));
-    } else if (body.action === "confirm" || body.action === "profile") {
-      if (account.mustChange)
-        throw new AccessError(
-          "Altere sua senha antes de conferir o cadastro.",
-          403,
-        );
-      if (body.action === "profile") requireRole(account, "participante");
-      else if (account.role !== "participante" || body.privacy !== true)
-        throw new AccessError(
-          "Leia o aviso de privacidade e confirme a ciência.",
-        );
-      const profile = profileSchema.parse(body);
-      transaction(() => {
-        saveProfile(account.personId, profile);
-        db()
-          .prepare("UPDATE accounts SET confirmed=1,updatedAt=? WHERE id=?")
-          .run(new Date().toISOString(), account.id);
-        audit(
-          account.id,
-          body.action === "confirm"
-            ? "cadastro_conferido"
-            : "perfil_atualizado",
-          account.id,
-          "Campos cadastrais; aviso local versão 1.",
-        );
-      });
-    } else if (body.action === "links") {
-      requireRole(account, "participante");
-      const links = z.array(linkSchema).min(1).max(10).parse(body.links);
-      if (new Set(links.map((l) => l.enrollment)).size !== links.length)
-        throw new AccessError("Matrículas duplicadas.");
-      // IDs fornecidos não podem transferir vínculos de outra pessoa.
-      for (const link of links)
-        if (link.id && !account.links.some((l) => l.id === link.id))
-          throw new AccessError("Vínculo não autorizado.", 403);
-      transaction(() => {
-        saveLinks(
-          account.personId,
-          links.map((l) => ({ ...l, id: l.id || "" })),
-        );
-        audit(account.id, "vinculos_atualizados", account.id);
-      });
+    } else if (["confirm", "profile", "links"].includes(body.action)) {
+      throw new AccessError(
+        "Dados cadastrais e vínculos são gerenciados exclusivamente pela administração.",
+        403,
+      );
     } else throw new AccessError("Operação não encontrada.", 404);
     const updated = accountView(account.id)!;
     return Response.json(

@@ -1,5 +1,13 @@
 # Roadmap
 
+## Revisão de escopo — 04/12/2026
+
+Por solicitação posterior, Meus Certificados passa a ser somente uma página visual independente, sem organização anual, importação, emissão ou download. A disponibilização funcional preparada na central anterior foi desativada; dados/modelos preservados. Minhas Inscrições mantém anos e gerenciamento de registros não cancelados. Funcionalidades de certificação dependem de nova solicitação; não há antecipação de módulos.
+
+## Revisão autorizada — 04/12/2026
+
+Concluída a simplificação da área do participante e a central própria de inscrições/histórico/certificados por ano. A estrutura aceita históricos sem inscrição e documentos privados previamente associados, com autorização no servidor. Somente consulta/download estão implementados; importação histórica administrativa, upload, geração, critérios e autenticação institucional de certificados permanecem futuros. Não foram antecipados os módulos de presença, avaliações ou infraestrutura.
+
 ## Atualização autorizada — 03/12/2026
 
 Concluída a V1.1 **de autenticação e gestão de participantes local**, conforme ESPECIFICACAO_V1_1.md: contas e vínculos fictícios, sessões no servidor, primeiro acesso, administração e importação, preservando eventos/inscrições. A nomenclatura da solicitação atual substitui o uso de “V1.1” para credenciamento na proposta abaixo. Esse credenciamento continua futuro e não foi implementado. Produção e infraestrutura externa não estão autorizadas.

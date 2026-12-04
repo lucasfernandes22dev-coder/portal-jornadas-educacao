@@ -111,6 +111,9 @@ const base = {
   program:
     "08h · Acolhimento e abertura\n09h · Conversa com a equipe formadora\n12h · Intervalo\n14h · Trocas e práticas pedagógicas\n16h30 · Encerramento",
 };
+// Edição histórica com inscrição: conservada nos dados, fora da agenda pública.
+export const unlistedDemoEventIds = new Set(["encontro-de-saberes"]);
+
 export const demoEvents: PortalEvent[] = [
   {
     ...base,

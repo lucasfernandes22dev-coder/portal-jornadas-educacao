@@ -33,7 +33,7 @@ const person = {
   ],
 };
 
-test("primeiro acesso exige senha e conferência; logout invalida a sessão", async ({
+test("primeiro acesso exige só a senha e libera o painel; logout invalida a sessão", async ({
   page,
 }) => {
   await page.goto("/participante/perfil");
@@ -67,9 +67,16 @@ test("primeiro acesso exige senha e conferência; logout invalida a sessão", as
     .getByLabel("Confirmar nova senha")
     .fill("Senha pessoal de teste 2026!");
   await page.getByRole("button", { name: "Salvar nova senha" }).click();
-  await expect(page).toHaveURL(/conferir-cadastro/);
-  await page.goto("/participante");
-  await expect(page).toHaveURL(/conferir-cadastro/);
+  await expect(page).toHaveURL(/\/participante\/perfil$/);
+  await expect(
+    page.getByRole("heading", { name: /Aviso de privacidade/ }),
+  ).toBeVisible();
+  const account = (await (await page.request.get("/api/acesso")).json())
+    .account;
+  expect(account.mustChange).toBe(false);
+  expect(account.confirmed).toBe(false);
+  await page.goto("/participante/conferir-cadastro");
+  await expect(page).toHaveURL(/\/participante\/perfil$/);
   expect(
     (
       await new AxeBuilder({ page })
@@ -78,16 +85,14 @@ test("primeiro acesso exige senha e conferência; logout invalida a sessão", as
     ).violations,
   ).toEqual([]);
   await page.screenshot({
-    path: `tmp/v11-conferencia-${test.info().project.name}.png`,
+    path: `tmp/painel-sem-conferencia-${test.info().project.name}.png`,
     fullPage: true,
   });
-  await page.getByLabel("Conferi meus dados").check();
-  await page
-    .getByRole("button", { name: "Confirmar cadastro e continuar" })
-    .click();
-  await expect(page).toHaveURL(/participante$/);
   await page.getByRole("link", { name: "Meu perfil", exact: true }).click();
-  await expect(page.getByLabel("CPF fictício")).toHaveValue("00000000000");
+  await expect(page.locator(".account-content")).toContainText("00000000000");
+  await expect(
+    page.locator(".account-content input, .account-content form"),
+  ).toHaveCount(0);
   await page.getByRole("button", { name: "Sair", exact: true }).click();
   await expect(page).toHaveURL(/\/entrar$/);
   await page.goto("/participante");
@@ -99,6 +104,9 @@ test("primeiro acesso exige senha e conferência; logout invalida a sessão", as
     password: "Participante@2026!",
   });
   expect(old.status()).toBe(401);
+  await loginParticipant(page.request);
+  await page.goto("/participante/perfil");
+  await expect(page).toHaveURL(/\/participante\/perfil$/);
 });
 
 test("servidor recusa operações de outra pessoa, administração e origem externa", async ({
@@ -288,6 +296,17 @@ test("admin cria com múltiplos vínculos, edita, redefine, bloqueia e audita", 
   });
   expect(access.status()).toBe(200);
   expect((await access.json()).next).toContain("alterar-senha");
+  const userPage = await user.newPage();
+  await userPage.goto("/participante/perfil");
+  await expect(userPage).toHaveURL(/participante\/alterar-senha$/);
+  await userPage
+    .getByLabel("Nova senha", { exact: true })
+    .fill("Outra senha pessoal de teste 2026!");
+  await userPage
+    .getByLabel("Confirmar nova senha")
+    .fill("Outra senha pessoal de teste 2026!");
+  await userPage.getByRole("button", { name: "Salvar nova senha" }).click();
+  await expect(userPage).toHaveURL(/\/participante\/perfil$/);
   const detail = await (
     await request.get(`/api/admin/participantes?id=${credential.id}`)
   ).json();
@@ -442,26 +461,203 @@ test("login genérico limita tentativas e não distingue CPF inexistente de senh
   expect(concurrent.filter((r) => r.status() === 429)).toHaveLength(1);
 });
 
-test("perfil e vínculos persistem e matrícula mantém zeros", async ({
+test("cadastro institucional é só leitura; múltiplos vínculos, inscrição e senha pessoal permanecem", async ({
   page,
+  request: admin,
 }) => {
-  await onboard(page.context().request);
-  await page.goto("/participante/vinculos");
-  await page.getByRole("button", { name: "Adicionar vínculo" }).click();
-  await page.getByLabel("Matrícula do vínculo 2").fill("000009");
-  await page.getByRole("button", { name: "Salvar vínculos" }).click();
-  await expect(page.getByRole("status")).toContainText("Vínculos atualizados");
-  await page.reload();
-  await expect(page.getByLabel("Matrícula do vínculo 2")).toHaveValue("000009");
-  await page.getByRole("link", { name: "Meu perfil", exact: true }).click();
-  await page.getByLabel("E-mail de exemplo").fill("perfil@example.com");
-  await page.getByRole("button", { name: "Salvar perfil" }).click();
-  await expect(page.getByRole("status")).toContainText("Perfil atualizado");
-  await page.reload();
-  await expect(page.getByLabel("E-mail de exemplo")).toHaveValue(
-    "perfil@example.com",
+  await loginAdmin(admin);
+  const id = "conta-participante-demo";
+  const initial = (
+    await (await admin.get(`/api/admin/participantes?id=${id}`)).json()
+  ).account;
+  const otherGre = institutions[1];
+  const updated = await apiPost(admin, "/api/admin/participantes", {
+    action: "update",
+    id,
+    person: {
+      ...initial,
+      name: "Participante Exemplo Institucional",
+      email: "institucional@example.com",
+      phone: "",
+      links: [
+        initial.links[0],
+        {
+          enrollment: "000009",
+          gre: otherGre.gre,
+          city: otherGre.cities[0].name,
+          school: otherGre.cities[0].schools[0],
+          representative: representativeOptions[0],
+        },
+      ],
+    },
+  });
+  expect(updated.status()).toBe(200);
+  const institutional = (await updated.json()).account;
+  await onboard(page.request);
+  const before = await (
+    await admin.get(`/api/admin/participantes?id=${id}`)
+  ).json();
+  for (const data of [
+    {
+      action: "profile",
+      ...person,
+      role: "admin",
+      cpf: "00000000009",
+      inep: "00000000",
+      jobRole: "Exemplo",
+      curricularComponent: "Exemplo",
+    },
+    { action: "confirm", ...person, privacy: true },
+    {
+      action: "links",
+      links: [
+        ...institutional.links,
+        { ...person.links[0], enrollment: "000099" },
+      ],
+    },
+    {
+      action: "links",
+      links: [{ ...institutional.links[0], enrollment: "000099" }],
+    },
+    { action: "links", links: [] },
+  ]) {
+    expect((await apiPost(page.request, "/api/acesso", data)).status()).toBe(
+      403,
+    );
+  }
+  expect(
+    (
+      await apiPost(page.request, "/api/admin/participantes", {
+        action: "update",
+        id,
+        person,
+      })
+    ).status(),
+  ).toBe(403);
+  const after = await (
+    await admin.get(`/api/admin/participantes?id=${id}`)
+  ).json();
+  for (const key of [
+    "name",
+    "cpf",
+    "email",
+    "phone",
+    "academic",
+    "nationality",
+    "gender",
+    "links",
+    "confirmed",
+  ])
+    expect(after.account[key], key).toEqual(before.account[key]);
+  expect(after.audit).toEqual(before.audit);
+  expect(after.account.confirmed).toBe(false);
+  await page.goto("/participante/perfil");
+  await expect(
+    page.getByRole("heading", { name: "Dados pessoais", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Dados profissionais", exact: true }),
+  ).toBeVisible();
+  const content = page.locator(".account-content");
+  await expect(
+    content.locator("input, select, textarea, form, button"),
+  ).toHaveCount(0);
+  await expect(content).toContainText("Participante Exemplo Institucional");
+  await expect(content).toContainText("institucional@example.com");
+  await expect(content).toContainText(
+    "Seus dados são gerenciados pela Secretaria de Estado da Educação.",
   );
-  await loginParticipant(page.context().request);
-  await page.goto("/participante");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Olá");
+  for (const label of [
+    "Telefone",
+    "Nacionalidade",
+    "Gênero",
+    "Código INEP",
+    "Função",
+    "Componente curricular",
+  ]) {
+    const rows = content.locator("dl > div").filter({
+      has: page.locator("dt").filter({ hasText: new RegExp(`^${label}$`) }),
+    });
+    for (const row of await rows.all())
+      await expect(row.locator("dd")).toHaveText("Não informado");
+    expect(await rows.count(), label).toBeGreaterThan(0);
+  }
+  await page.screenshot({
+    path: `tmp/perfil-institucional-${test.info().project.name}.png`,
+    fullPage: true,
+  });
+  await page.goto("/participante/vinculos");
+  await expect(
+    content.locator("input, select, textarea, form, button"),
+  ).toHaveCount(0);
+  await expect(content.locator(".link-editor")).toHaveCount(2);
+  await expect(content).toContainText("000001");
+  await expect(content).toContainText("000009");
+  await page.reload();
+  await expect(content.locator(".link-editor")).toHaveCount(2);
+  await page.goto("/eventos/dialogos-para-a-paz/inscricao");
+  await page
+    .getByRole("button", { name: "Preencher com dados de exemplo" })
+    .click();
+  await page
+    .getByLabel("Vínculo profissional")
+    .selectOption(institutional.links[1].id);
+  await expect(page.getByLabel("Matrícula", { exact: false })).toHaveValue(
+    "000009",
+  );
+  await page
+    .getByLabel("Confirme o e-mail de exemplo")
+    .fill("institucional@example.com");
+  await page.getByLabel("Li o aviso").check();
+  await page
+    .getByRole("button", { name: "Confirmar inscrição demonstrativa" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Seu próximo encontro está marcado." }),
+  ).toBeVisible();
+  const state = await (await page.request.get("/api/portal")).json();
+  const registration = state.registrations.find(
+    (r: { participantId: string; eventId: string }) =>
+      r.participantId === institutional.personId &&
+      r.eventId === "dialogos-para-a-paz",
+  );
+  expect(
+    state.registrations.some(
+      (r: { id: string }) => r.id === "inscricao-demo-2",
+    ),
+  ).toBe(true);
+  expect(registration.enrollment).toBe("000009");
+  expect(registration.professionalLinkId).toBe(institutional.links[1].id);
+  expect(registration.gre).toBe(otherGre.gre);
+  await page.goto("/participante/alterar-senha");
+  await page
+    .getByLabel("Senha atual", { exact: true })
+    .fill("Senha pessoal de teste 2026!");
+  await page
+    .getByLabel("Nova senha", { exact: true })
+    .fill("Outra senha pessoal de teste 2026!");
+  await page
+    .getByLabel("Confirmar nova senha")
+    .fill("Outra senha pessoal de teste 2026!");
+  await page.getByRole("button", { name: "Salvar nova senha" }).click();
+  await expect(page).toHaveURL(/\/participante\/perfil$/);
+  const old = await apiPost(page.request, "/api/acesso", {
+    action: "login",
+    role: "participante",
+    cpf: "00000000000",
+    password: "Senha pessoal de teste 2026!",
+  });
+  expect(old.status()).toBe(401);
+  await loginParticipant(
+    page.request,
+    "00000000000",
+    "Outra senha pessoal de teste 2026!",
+  );
+  const finalDetail = await (
+    await admin.get(`/api/admin/participantes?id=${id}`)
+  ).json();
+  expect(finalDetail.audit.map((row: { id: string }) => row.id)).toEqual(
+    expect.arrayContaining(before.audit.map((row: { id: string }) => row.id)),
+  );
+  expect(finalDetail.account.links).toEqual(institutional.links);
 });

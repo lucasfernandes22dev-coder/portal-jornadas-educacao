@@ -1,5 +1,55 @@
 # Requisitos iniciais
 
+## Ajustes pontuais: inscrições, certificados e agenda — 04/12/2026
+
+- Menu desktop/mobile com Meu Perfil, Minhas Inscrições e Meus Certificados; senha e saída preservadas. Perfil continua como entrada após login/troca obrigatória, sem modificar seus cartões ou permitir edição institucional.
+- Minhas Inscrições mantém layout, anos, consulta e gerenciamento, somente com inscrições/participações não canceladas. Retirar elementos de certificação e opção de filtrar canceladas. Ao confirmar cancelamento no servidor, remover imediatamente o cartão inteiro; falha não remove a inscrição. Ocultar também ao recarregar e na API de registros, inclusive histórico associado à inscrição cancelada.
+- **Regras de negócio preservadas:** cancelamento muda o status, sem excluir inscrição, snapshot, histórico ou auditoria; somente `status=inscrito` ocupa vaga de evento/oficina e constitui inscrição ativa. A reinscrição usa novo identificador e as mesmas validações de período, disponibilidade e vínculo institucional próprio. A validação de duplicidade por pessoa/evento e a gravação permanecem na transação existente, impedindo duas ativas simultâneas. Registros cancelados continuam na consulta administrativa.
+- Meus Certificados é uma página protegida independente com ícone e mensagem exata “Nenhum certificado disponível”. Sem documentos, contadores fictícios, anos, filtros ou formulários. Não disponibilizar importação, geração, emissão ou download. Endpoint anterior fica inativo (404 após as proteções de acesso); tabelas/metadados/arquivos existentes preservados, sem migração ou exclusão.
+- Eventos público apresenta todos os cartões cadastrados diretamente, inclusive anteriores, sem busca, filtros, botões de aplicar/limpar ou espaço reservado. Parâmetros antigos de URL não filtram. Reutilizar EventCard intacto e seu botão Conhecer o evento; preservar detalhes, elegibilidade, vagas e filtros administrativos.
+- Preservar home, identidade, fontes, perfil e dados existentes. Verificar ciclo inscrição/cancelamento/reinscrição, auditoria, concorrência, navegação, agenda, cartões/detalhes e responsividade. Atualizar documentação/testes e aguardar aprovação antes de commit/push.
+
+Esta revisão substitui o menu de duas páginas e a certificação na central unificada descritos abaixo. A organização anual permanece somente em Minhas Inscrições; a organização futura de certificados depende de nova solicitação.
+
+## Área do participante simplificada e central por ano — 04/12/2026
+
+- Menu com somente Meu Perfil e Minhas Inscrições e Certificados; Alterar senha e Sair abaixo das abas principais, em desktop/mobile. Meu Perfil é o destino de login, troca obrigatória e entrada `/participante`, mantendo dados/vínculos exclusivamente para leitura.
+- Consolidar inscrições e histórico na central, com abas iniciais 2025, 2026 e 2027; ano atual selecionado quando disponível e anos adicionais derivados dos registros. Registros sem data ficam acessíveis em Sem data, sem inventar ano.
+- Exibir jornada/identidade, evento, edição, data, local disponível, situações de inscrição/participação e certificado. Manter consulta, filtro de situação e cancelamento confirmado de inscrições próprias. Participação só é confirmada por registro explícito, nunca por inscrição ou data passada.
+- Permitir registros históricos independentes de inscrição no portal, com dados originais/snapshot e associação à pessoa ou futuro vínculo por CPF normalizado. Não criar importação histórica administrativa nem geração/emissão automática.
+- Certificados em armazenamento privado; botão funcional apenas com metadado vinculado ao titular e arquivo existente. Autorização no servidor para listar e baixar; sem documentos pessoais em public/ ou links sem autenticação. Participação confirmada sem documento disponível mostra “Certificado aguardando disponibilização”.
+- Preservar contas, inscrições, vínculos, auditoria, interfaces públicas e painel administrativo. Endereços antigos redirecionam para perfil/central/agenda; estruturas internas permanecem. Sem certificados institucionais fictícios. Testes usam somente artefatos técnicos isolados e sem validade.
+- Atualizar testes/documentação e aguardar aprovação antes de commit/push. Especificação recebida preservada em ESPECIFICACAO_CENTRAL_PARTICIPANTE.md.
+
+Esta seção substitui a antiga Visão Geral e o histórico em aba separada. A política de consulta institucional abaixo continua vigente.
+
+## Cadastro institucional somente para leitura — 03/12/2026
+
+- Primeiro acesso: CPF/senha inicial → troca obrigatória → painel do participante. Retirada a conferência/complementação obrigatória. Após redefinição administrativa, a troca permanece obrigatória.
+- Meu perfil e vínculos são consultas em cartões/listas, sem formulários, campos desabilitados ou ações de adicionar/editar/excluir. Separar dados pessoais e profissionais; exibir “Não informado” para valores vazios. Aviso de gestão pela Secretaria e orientação para suporte, sem criar solicitação cadastral.
+- Todos os campos institucionais são protegidos contra alterações do participante, inclusive pelas APIs. Ações antigas de edição/conferência recusadas; operações administrativas autorizadas preservadas. Alterar a própria senha continua disponível.
+- Participante com múltiplos vínculos pode visualizá-los e escolher um existente na inscrição, com titularidade validada no servidor. Regras restantes de inscrição não mudam.
+- Remover dependência de `confirmed` em páginas, APIs, visibilidade e status administrativo. Preservar coluna/valores históricos, registros e auditoria. Contas antigas sem confirmação acessam após concluir a troca obrigatória, sem atualização em massa.
+- Aviso de privacidade informativo no painel/perfil, sem edição ou ciência fabricada. Campos não armazenados pela base atual, como INEP/função/componente, ficam “Não informado”; não inventar valores ou equiparar representação à função.
+- Preservar interfaces públicas e ajustes anteriores, identidade, banco e dados existentes. Atualizar testes e documentação. Commit/push somente após aprovação desta revisão.
+
+Esta solicitação substitui as exigências anteriores de conferência obrigatória e edição cadastral pelo participante. Os registros históricos seguintes não voltam a autorizar essas operações.
+
+## Remoção pontual na home — 03/12/2026
+
+Remover o bloco único “Agenda formativa · Exemplos” da inicial, incluindo seus cartões, chamada, ação e aviso, além de contêiner/divisores exclusivos. As demais seções devem manter integralmente textos, imagens, selos, estilos, dimensões e comportamento, com continuidade direta entre Jornadas e Sobre o portal. Não remover o acesso geral à página de Eventos nem modificar agenda, detalhe de evento, participante, administração ou gerenciamento interno. Preservar as alterações anteriores já existentes. Documentar e validar desktop/mobile; novo commit/push somente depois da aprovação do usuário.
+
+## Ajuste vigente de navegação e apresentação — 03/12/2026
+
+- Retirar Formações do menu principal desktop/mobile, rodapé e atalhos para o catálogo na navegação pública; preservar rota, componentes, dados, ativos e identidades das quatro jornadas. A chamada secundária da abertura leva às jornadas na própria home.
+- Retirar exclusivamente os filtros institucionais de GRE, município e escola da agenda pública, com seus estados/condições e espaço correspondente. Manter busca, temática, modalidade, período, limpeza e vazio, apresentando os cartões existentes e seus acessos “Conhecer o evento”.
+- Preservar design e funcionalidades do detalhe individual do evento, permitindo somente a padronização tipográfica global. Filtros administrativos, cadastros e vínculos profissionais permanecem.
+- Anton nativa 400 para títulos principais, títulos de seção, banners e números em destaque. Montserrat 700 para subtítulos, menus, botões e destaques; Montserrat 400 para leitura, formulários, tabelas e complementos. Fontes locais e configuração central nos estilos globais, sem síntese de negrito.
+- Preservar abertura “Aprender juntos”, quatro selos, paleta, responsividade e acessibilidade. Não alterar banco/esquema, autenticação, inscrições ou permissões.
+- Verificar links públicos, âncora das jornadas, botão dos cartões, navegação desktop/mobile, tipografia e fluxos existentes. Documentar resultados reais. Novo commit/push somente após aprovação desta revisão pelo usuário.
+
+Este ajuste substitui descrições históricas de navegação e filtros públicos abaixo. A V1.1 de contas permanece integralmente em vigor.
+
 ## Escopo vigente — V1.1 local, 03/12/2026
 
 A solicitação ESPECIFICACAO_V1_1.md autoriza autenticação no servidor e gestão de participantes com persistência SQLite local. Substitui a restrição de autenticação exclusivamente demonstrativa da etapa inicial abaixo; não autoriza produção, dados reais ou banco externo.

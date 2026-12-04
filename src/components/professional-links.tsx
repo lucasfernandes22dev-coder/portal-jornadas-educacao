@@ -1,9 +1,7 @@
 "use client";
-import { useState } from "react";
 import { institutions, representativeOptions } from "@/data/demo";
-import type { ProfessionalLink, AccountView } from "@/lib/account-types";
+import type { ProfessionalLink } from "@/lib/account-types";
 import { InstitutionFields } from "./institution-fields";
-import { postJson } from "@/lib/api-client";
 export type LinkInput = Omit<ProfessionalLink, "personId">;
 export function blankLink(): LinkInput {
   return {
@@ -80,51 +78,5 @@ export function LinksFields({
         Adicionar vínculo
       </button>
     </fieldset>
-  );
-}
-export function ProfessionalLinks({ account }: { account: AccountView }) {
-  const [links, setLinks] = useState<LinkInput[]>(account.links);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const [pending, setPending] = useState(false);
-  return (
-    <div className="form-card">
-      <h2>Meus vínculos profissionais</h2>
-      <p>
-        Uma pessoa pode ter várias matrículas. Mudanças não alteram o vínculo
-        guardado nas inscrições anteriores.
-      </p>
-      <form
-        onSubmit={async (e) => {
-          e.preventDefault();
-          setPending(true);
-          setError("");
-          setNotice("");
-          try {
-            const result = await postJson("/api/acesso", {
-              action: "links",
-              links,
-            });
-            setLinks(result.account.links);
-            setNotice("Vínculos atualizados na base local.");
-          } catch (err) {
-            setError((err as Error).message);
-          } finally {
-            setPending(false);
-          }
-        }}
-      >
-        <LinksFields links={links} onChange={setLinks} />
-        {error && (
-          <p role="alert" className="error-message">
-            {error}
-          </p>
-        )}
-        {notice && <p role="status">{notice}</p>}
-        <button className="button" disabled={pending}>
-          {pending ? "Salvando…" : "Salvar vínculos"}
-        </button>
-      </form>
-    </div>
   );
 }

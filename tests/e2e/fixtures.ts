@@ -24,6 +24,19 @@ export const test = base.extend<{ resetData: void }>({
   ],
 });
 export { expect };
+export async function seedParticipantRecords() {
+  await exec(
+    process.execPath,
+    ["--import", "tsx", "scripts/seed-participant-records-test.ts"],
+    {
+      env: {
+        ...process.env,
+        PORTAL_TEST_MODE: "1",
+        PORTAL_DB_PATH: ".local/e2e.sqlite",
+      },
+    },
+  );
+}
 export function apiPost(
   request: APIRequestContext,
   url: string,
@@ -71,17 +84,5 @@ export async function onboard(
     confirmation: "Senha pessoal de teste 2026!",
   });
   expect(response.status()).toBe(200);
-  response = await apiPost(request, "/api/acesso", {
-    action: "confirm",
-    email:
-      cpf === "00000000000"
-        ? "participante@example.com"
-        : "participante-b@example.com",
-    phone: "(00) 00000-0000",
-    academic: "Graduação (exemplo)",
-    nationality: "",
-    gender: "",
-    privacy: true,
-  });
-  expect(response.status()).toBe(200);
+  expect((await response.json()).next).toBe("/participante/perfil");
 }

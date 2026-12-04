@@ -1,182 +1,287 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
-import type { AccountView } from "@/lib/account-types";
-import { DEMO_TODAY } from "@/data/demo";
+import { useId, useState, type KeyboardEvent } from "react";
+import {
+  initialRecordYear,
+  recordYear,
+  recordYears,
+  type ParticipantRecord,
+} from "@/lib/participant-records";
 import { formatDate } from "@/lib/domain";
 import { usePortal } from "./portal-provider";
 import { EmptyState } from "./ui";
+import { ThemeSeal } from "./theme-seal";
+import { JourneyPattern } from "./journey-pattern";
+
 export function ParticipantRegistrations({
-  account,
-  historyOnly = false,
-  overview = false,
+  initialRecords,
+  currentYear,
 }: {
-  account: AccountView;
-  historyOnly?: boolean;
-  overview?: boolean;
+  initialRecords: ParticipantRecord[];
+  currentYear: number;
 }) {
   const { state, dispatch } = usePortal();
+  const [records, setRecords] = useState(
+    initialRecords.filter(
+      (record) => record.registrationStatus !== "cancelado",
+    ),
+  );
+  // Mantém a aba selecionada acessível ao cancelar o último registro daquele ano.
+  const years = recordYears(initialRecords).map(String);
+  if (initialRecords.some((r) => recordYear(r) === null))
+    years.push("sem-data");
+  const [year, setYear] = useState(
+    String(initialRecordYear(recordYears(initialRecords), currentYear)),
+  );
+  const [filter, setFilter] = useState("");
   const [confirm, setConfirm] = useState("");
   const [pending, setPending] = useState("");
-  const [filter, setFilter] = useState("");
   const [error, setError] = useState("");
-  const all = state.registrations
-    .filter((r) => r.participantId === account.personId)
-    .filter(
-      (r) =>
-        !historyOnly ||
-        (state.events.find((e) => e.id === r.eventId)?.date || "9999") <
-          DEMO_TODAY,
-    );
-  const registrations = all.filter((r) => !filter || r.status === filter);
+  const tabsId = useId();
+  const visible = records.filter(
+    (r) =>
+      r.registrationStatus !== "cancelado" &&
+      (recordYear(r) === null
+        ? year === "sem-data"
+        : String(recordYear(r)) === year) &&
+      (!filter ||
+        (filter === "historico"
+          ? !r.registrationStatus
+          : r.registrationStatus === filter)),
+  );
+
+  function selectYear(value: string) {
+    setYear(value);
+    setConfirm("");
+  }
+  function navigateYear(
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) {
+    let next: number;
+    if (event.key === "ArrowRight") next = (index + 1) % years.length;
+    else if (event.key === "ArrowLeft")
+      next = (index - 1 + years.length) % years.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = years.length - 1;
+    else return;
+    event.preventDefault();
+    selectYear(years[next]);
+    document.getElementById(`${tabsId}-tab-${years[next]}`)?.focus();
+  }
+  async function cancel(record: ParticipantRecord) {
+    if (!record.registrationId) return;
+    setPending(record.id);
+    setError("");
+    try {
+      const failure = await dispatch({
+        type: "cancel",
+        id: record.registrationId,
+      });
+      if (failure) throw new Error(failure);
+      setRecords((current) =>
+        current.filter((item) => item.registrationId !== record.registrationId),
+      );
+      setConfirm("");
+    } catch (failure) {
+      setError((failure as Error).message);
+    } finally {
+      setPending("");
+    }
+  }
+
   return (
     <section>
-      {overview && (
-        <div className="account-summary">
-          <div>
-            <strong>{all.filter((r) => r.status === "inscrito").length}</strong>
-            <span>Inscrições ativas de exemplo</span>
-          </div>
-          <div>
-            <strong>{all.length}</strong>
-            <span>Inscrições no histórico local</span>
-          </div>
-          <div>
-            <strong>{account.links.length}</strong>
-            <span>Vínculos profissionais</span>
-          </div>
-        </div>
-      )}
       <div className="section-heading">
-        <h2>{historyOnly ? "Eventos anteriores" : "Minhas inscrições"}</h2>
-        <Link href="/eventos" className="button button-outline button-small">
+        <h2>Seus registros por ano</h2>
+        <Link className="button button-outline button-small" href="/eventos">
           Explorar eventos
         </Link>
       </div>
-      {historyOnly && (
-        <p className="notice">
-          Histórico de inscrições em eventos anteriores. Presença e participação
-          efetiva ainda não são registradas; avaliações e certificados são
-          módulos futuros.
-        </p>
-      )}
+      <p className="small muted">
+        Consulte suas inscrições e participações registradas por ano.
+      </p>
+      <div
+        className="participant-years"
+        role="tablist"
+        aria-label="Ano dos registros"
+      >
+        {years.map((value, index) => (
+          <button
+            key={value}
+            id={`${tabsId}-tab-${value}`}
+            role="tab"
+            aria-selected={value === year}
+            aria-controls={`${tabsId}-panel`}
+            tabIndex={value === year ? 0 : -1}
+            onClick={() => selectYear(value)}
+            onKeyDown={(event) => navigateYear(event, index)}
+          >
+            {value === "sem-data" ? "Sem data" : value}
+          </button>
+        ))}
+      </div>
       <label className="registration-filter">
         Situação da inscrição
-        <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+        <select
+          value={filter}
+          onChange={(event) => setFilter(event.target.value)}
+        >
           <option value="">Todas as situações</option>
           <option value="inscrito">Inscritas</option>
-          <option value="cancelado">Canceladas</option>
+          <option value="historico">Histórico sem inscrição no portal</option>
         </select>
       </label>
-      <p role="status">{state.notice}</p>
+      <p role="status" className="small muted">
+        {state.notice ||
+          `${visible.length} ${visible.length === 1 ? "registro encontrado" : "registros encontrados"}`}
+      </p>
       {error && (
-        <p role="alert" className="error-message">
+        <p className="error-message" role="alert">
           {error}
         </p>
       )}
-      {registrations.length ? (
-        registrations.map((r) => {
-          const event = state.events.find((e) => e.id === r.eventId);
-          return (
-            <article key={r.id} className="registration-card">
-              <div className="flex-between">
-                <span className="eyebrow">INSCRIÇÃO DE EXEMPLO</span>
-                <span className="status">
-                  {r.status === "inscrito" ? "Inscrito" : "Cancelado"}
-                </span>
-              </div>
-              <h3>
-                {event ? (
-                  <Link href={`/eventos/${event.id}`}>{event.title}</Link>
-                ) : (
-                  "Evento indisponível"
+      <div
+        role="tabpanel"
+        id={`${tabsId}-panel`}
+        aria-labelledby={`${tabsId}-tab-${year}`}
+        tabIndex={0}
+      >
+        {visible.length ? (
+          <div className="participant-records">
+            {visible.map((record) => (
+              <article
+                key={record.id}
+                className={`event-card registration-card participant-record${record.themeId ? ` theme-${record.themeId}` : ""}`}
+              >
+                {record.themeId && (
+                  <div className="event-art">
+                    <JourneyPattern theme={record.themeId} />
+                    <ThemeSeal theme={record.themeId} size={100} />
+                    <span className="art-caption">
+                      JORNADA FORMATIVA<strong>{record.journeyName}</strong>
+                    </span>
+                  </div>
                 )}
-              </h3>
-              {event && (
-                <p>
-                  {formatDate(event.date)} · {event.time}–{event.endTime} ·{" "}
-                  {event.modality}
-                  <br />
-                  {event.location}
-                </p>
-              )}
-              <p className="small muted">
-                Vínculo na inscrição: {r.gre} · {r.city} · {r.school}
-                <br />
-                {r.academic} · {r.representative}
-                {r.enrollment && (
-                  <>
-                    <br />
-                    Matrícula na inscrição: {r.enrollment}
-                  </>
-                )}
-              </p>
-              <p className="small">
-                Atividades:{" "}
-                {r.activityIds.length
-                  ? r.activityIds
-                      .map(
-                        (id) =>
-                          event?.activities.find((a) => a.id === id)?.title ||
-                          "Atividade removida",
-                      )
-                      .join(", ")
-                  : "Sem oficinas selecionadas"}
-              </p>
-              {r.status === "inscrito" && (
-                <div className="button-row">
-                  {confirm === r.id ? (
-                    <>
-                      <span>Confirmar cancelamento?</span>
-                      <button
-                        className="button button-danger button-small"
-                        disabled={pending === r.id}
-                        onClick={async () => {
-                          setPending(r.id);
-                          setError("");
-                          const result = await dispatch({
-                            type: "cancel",
-                            id: r.id,
-                          });
-                          if (result) setError(result);
-                          else setConfirm("");
-                          setPending("");
-                        }}
-                      >
-                        Sim, cancelar inscrição
-                      </button>
-                      <button
-                        className="text-link"
-                        disabled={pending === r.id}
-                        onClick={() => setConfirm("")}
-                      >
-                        Manter inscrição
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      className="text-link"
-                      onClick={() => setConfirm(r.id)}
-                    >
-                      Cancelar inscrição
-                    </button>
+                <div className="event-body">
+                  <span className="status">{record.eventStatus}</span>
+                  <h3>
+                    {record.eventId ? (
+                      <Link href={`/eventos/${record.eventId}`}>
+                        {record.title}
+                      </Link>
+                    ) : (
+                      record.title
+                    )}
+                  </h3>
+                  {!record.themeId && <p>{record.journeyName}</p>}
+                  <dl className="account-definition">
+                    <div>
+                      <dt>Edição</dt>
+                      <dd>{record.edition || "Não informado"}</dd>
+                    </div>
+                    <div>
+                      <dt>Data de realização</dt>
+                      <dd>
+                        {recordYear(record)
+                          ? formatDate(record.date)
+                          : "Não informado"}
+                      </dd>
+                    </div>
+                    {record.location && (
+                      <div>
+                        <dt>Local</dt>
+                        <dd>{record.location}</dd>
+                      </div>
+                    )}
+                    <div>
+                      <dt>Situação da inscrição</dt>
+                      <dd>
+                        {record.registrationStatus === "inscrito"
+                          ? "Inscrito"
+                          : "Registro histórico sem inscrição no portal"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Situação da participação</dt>
+                      <dd>
+                        {record.participation === "confirmada"
+                          ? "Participação confirmada"
+                          : record.participation === "nao_confirmada"
+                            ? "Participação não confirmada"
+                            : "Participação não registrada"}
+                      </dd>
+                    </div>
+                  </dl>
+                  {record.professional && (
+                    <p className="small muted">
+                      Vínculo na inscrição: {record.professional.gre} ·{" "}
+                      {record.professional.city} · {record.professional.school}
+                      <br />
+                      {record.professional.academic} ·{" "}
+                      {record.professional.representative}
+                      {record.professional.enrollment && (
+                        <>
+                          <br />
+                          Matrícula na inscrição:{" "}
+                          {record.professional.enrollment}
+                        </>
+                      )}
+                    </p>
                   )}
+                  {record.registrationId && (
+                    <p className="small">
+                      Atividades:{" "}
+                      {record.activities.length
+                        ? record.activities.join(", ")
+                        : "Sem oficinas selecionadas"}
+                    </p>
+                  )}
+                  {record.registrationId &&
+                    record.registrationStatus === "inscrito" && (
+                      <div className="button-row">
+                        {confirm === record.id ? (
+                          <>
+                            <span>Confirmar cancelamento?</span>
+                            <button
+                              className="button button-danger button-small"
+                              disabled={!!pending}
+                              onClick={() => void cancel(record)}
+                            >
+                              Sim, cancelar inscrição
+                            </button>
+                            <button
+                              className="text-link"
+                              disabled={!!pending}
+                              onClick={() => setConfirm("")}
+                            >
+                              Manter inscrição
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            className="text-link"
+                            disabled={!!pending}
+                            onClick={() => setConfirm(record.id)}
+                          >
+                            Cancelar inscrição
+                          </button>
+                        )}
+                      </div>
+                    )}
                 </div>
-              )}
-            </article>
-          );
-        })
-      ) : (
-        <EmptyState
-          title={
-            filter
-              ? "Nenhuma inscrição nesta situação."
-              : "Sua próxima jornada começa aqui."
-          }
-        >
-          Explore os eventos disponíveis ou altere o filtro.
-        </EmptyState>
-      )}
+              </article>
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            title={`Nenhuma inscrição ${year === "sem-data" ? "sem data" : `em ${year}`}.`}
+          >
+            Não há inscrições ou participações para o ano e a situação
+            selecionados.
+          </EmptyState>
+        )}
+      </div>
     </section>
   );
 }

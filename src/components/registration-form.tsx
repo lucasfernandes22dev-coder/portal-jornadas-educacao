@@ -65,7 +65,7 @@ export function RegistrationForm({
             Nenhum e-mail foi enviado. A inscrição foi salva na base local e
             pode ser acompanhada na sua área.
           </p>
-          <Link href="/participante" className="button">
+          <Link href="/participante/inscricoes" className="button">
             Ver minhas inscrições
           </Link>
         </div>
@@ -87,7 +87,7 @@ export function RegistrationForm({
           {registered
             ? "O participante de exemplo já possui uma inscrição ativa."
             : eventStatus(event, state.registrations)}{" "}
-          <Link href="/participante">Ver área do participante</Link> ou{" "}
+          <Link href="/participante/inscricoes">Ver área do participante</Link> ou{" "}
           <Link href="/eventos">explorar a agenda.</Link>
         </EmptyState>
       </div>

@@ -36,13 +36,12 @@ export function ThemeSeal({
       </defs>
       <text
         fill="#17171f"
-        fontFamily="var(--font-montserrat), Arial, sans-serif"
         fontSize="8.8"
         textLength="412"
         lengthAdjust="spacingAndGlyphs"
       >
         <textPath href={`#${ringId}`}>
-          <tspan fontWeight="700">{title.toLocaleUpperCase("pt-BR")}</tspan>
+          <tspan>{title.toLocaleUpperCase("pt-BR")}</tspan>
           {" · JORNADA FORMATIVA · EDUCAÇÃO SEM BARREIRAS · "}
         </textPath>
       </text>
