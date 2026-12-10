@@ -13,6 +13,8 @@ async function reset() {
       "participant_certificates",
       "participant_history",
       "links",
+      "collaborators",
+      "account_roles",
       "accounts",
       "people",
       "audit",

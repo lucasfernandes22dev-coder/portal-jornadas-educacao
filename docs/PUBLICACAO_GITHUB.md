@@ -1,5 +1,19 @@
 # Repositório privado no GitHub
 
+## Atualização autorizada — 10/12/2026
+
+O usuário autorizou o commit e push com “Manda essa nova atualização pro git por favor”. O envio contempla a V1.3 (Supervisor e Colaboradores) e as revisões anteriores pendentes necessárias ao estado atual: perfil no cabeçalho e V1.2 de cadastro/importação, incluindo migrações, modelo Excel vazio, testes e documentação. A confirmação foi recebida; as seções anteriores que aguardavam aprovação registram o estado histórico da preparação.
+
+Destino confirmado pela API autenticada: repositório privado portal-jornadas-educacao, branch principal main, com permissão de envio. Mantidas todas as exclusões de dados operacionais, bancos, backups, ambientes, tokens, arquivos de teste e referências privadas. O modelo vazio autorizado é a única exceção de XLSX. Nenhuma mudança funcional/visual, implantação do site ou conexão de banco externo neste envio. Validações da entrega permanecem em VALIDACAO.md; SHA e sincronização podem ser consultados pelos comandos Git deste guia.
+
+## V1.3 — 10/12/2026, aguardando aprovação
+
+Supervisor, Colaboradores, migração, matriz de permissões, testes e documentação preparados localmente, preservando as revisões anteriores ainda não enviadas. A solicitação exige nova aprovação antes de commit/push; nenhum envio realizado nesta implementação. Permanecem repositório privado/branch main e exclusões de bancos, backups, dados, ambientes, tokens e artefatos de teste. Não houve publicação do site ou serviço externo.
+
+## Revisões de 09/12/2026 — aguardando aprovação
+
+Perfil autenticado do cabeçalho e V1.2 administrativa preparados localmente. O usuário solicita aprovação antes de commit/push destas alterações; a autorização de envio anterior se refere às revisões de 04/12. Não realizado novo commit/push nesta implementação. Exceção específica ao gitignore somente para o modelo vazio `src/assets/templates/MODELO_CADASTRO_PARTICIPANTES.xlsx`, criado para esta versão, sem participantes. Bancos, backups, importações e demais planilhas continuam excluídos. Repositório privado e branch main preservados.
+
 ## Nova publicação autorizada — 04/12/2026
 
 Após a revisão das entregas locais, o usuário autorizou o envio de todas as alterações pendentes com “chat manda tudo pro git”. Isso autoriza o commit e push das revisões de navegação/tipografia, remoção pontual na home, consulta institucional, páginas do participante, cancelamento, certificados visuais e menu/quatro jornadas, incluindo testes e documentação. Não é necessário solicitar novamente a confirmação já recebida.
@@ -32,7 +46,7 @@ O `.gitignore` exclui:
 
 - Todos os arquivos `.env*`, inclusive eventuais modelos; `.npmrc`, `.netrc`, arquivos de credenciais de ferramentas e chaves privadas.
 - `.local/` e bancos SQLite/DB, seus arquivos WAL/SHM, dumps SQL e cópias de segurança, independentemente de estarem na raiz ou em outra pasta.
-- Planilhas CSV/XLS/XLSX/XLSM, pastas locais de importação, exportação e backup. Os testes criam seus exemplos em memória e não exigem planilhas de pessoas no repositório.
+- Planilhas CSV/XLS/XLSX/XLSM, pastas locais de importação, exportação e backup, exceto o modelo vazio autorizado src/assets/templates/MODELO_CADASTRO_PARTICIPANTES.xlsx. Os testes criam seus exemplos em memória e não exigem planilhas de pessoas no repositório.
 - Dependências, builds, cache, logs, relatórios, rastros, capturas, arquivos temporários e configurações pessoais do editor.
 - `next-env.d.ts`, gerado automaticamente por `next dev`/`next build`, conforme orientação da documentação instalada do Next.js. O arquivo local é preservado e continua no `include` do TypeScript.
 - Referências privadas e a pasta de artes originais. Ativos web autorizados continuam separados em `src/assets/`.

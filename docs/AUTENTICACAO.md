@@ -1,4 +1,34 @@
-# Autenticação e gestão de participantes — V1.1 local
+# Autenticação, participantes e colaboradores — V1.3 local
+
+## Supervisor e colaboradores — 10/12/2026
+
+Matriz vigente em [PERMISSOES.md](PERMISSOES.md), substituindo a restrição histórica a dois perfis. Uma única infraestrutura de contas, hash, sessão HttpOnly, origem, senha obrigatória, limitação de login e auditoria atende admin, supervisor e participante. O servidor determina o papel permitido no contexto autenticado; parâmetro no navegador não concede acesso.
+
+`/admin/entrar` atende administradores/supervisores e o servidor resolve o vínculo cadastrado. Ambos seguem para `/admin/participantes` ou antes para `/admin/alterar-senha` quando obrigatório. O supervisor consulta os participantes sem formulários/ações de edição, cadastro, reset ou bloqueio. Seus atalhos são participantes/senha/sair; administrador inclui Colaboradores e Importar Base. Perfil do cabeçalho reutiliza nome/identificação e comportamentos existentes. Sem foto ou nova autenticação paralela.
+
+`/admin/colaboradores` e GET/POST `/api/admin/colaboradores` são exclusivos de administrador. Cadastro exige nome/CPF/e-mail/perfil; telefone/setor/função na equipe opcionais. Não exige INEP, matrícula ou escola. API usa create/update/reset/activate/deactivate, sem exclusão. Permite edição e mudança admin/supervisor, protege o último administrador ativo em transação, revoga sessões por mudança de perfil/situação e preserva logs internamente sem exibi-los. Nova senha temporária é mostrada uma vez; a senha pessoal anterior não é recuperável. A própria senha utiliza Alterar senha, em vez de redefinição de terceiros.
+
+Um CPF pode ter vínculo participante e de colaborador, mantendo conta/hash únicos e contatos independentes. Nova associação preserva a senha vigente, exige troca e revoga sessões. Login no contexto participante não herda permissões administrativas; é preciso autenticar no acesso de colaborador autorizado. Troca/reset de senha afeta a credencial compartilhada; desativação do colaborador não bloqueia o vínculo participante, e vice-versa. Reativação não ressuscita sessões antigas. Detalhes do esquema em BANCO_DE_DADOS.md.
+
+A importação continua criando somente participantes; CPF exclusivamente de colaborador fica inconsistente para habilitação manual explícita. Cadastro manual pode habilitar participante em uma credencial de colaborador, preservando seus contatos operacionais/hash e exigindo os quatro campos institucionais. Duplicata de vínculo participante continua recusada. Colaborador sem esse vínculo não integra contagens, inscrições, listagens ou exportações de participantes.
+
+Páginas e APIs reutilizam permissões de lib/permissions.ts: supervisor não acessa importação/modelo/relatório, colaboradores nem mutações cadastrais, mesmo por chamada direta. GET de participantes para supervisor não inclui auditoria. Gestão de eventos permanece interna em `/admin/eventos`, sem aba: pode consultar/editar existentes e gerenciar inscrições conforme regras anteriores, sem criar/restaurar eventos. Credenciamento, avaliações, relatórios futuros e certificação não foram implementados.
+
+## Administração e base institucional — 09/12/2026
+
+Esta revisão substitui as descrições históricas de cabeçalho exclusivamente participante e importador restrito a exemplos fixos. Use somente dados sintéticos nesta etapa. Nome/CPF/e-mail/INEP são os únicos campos cadastrais obrigatórios; não é necessário informar matrícula, GRE, município, escola, função ou componente curricular para criar conta. Opcionais ausentes são armazenados vazios e apresentados como “Não informado”. A senha inicial e sua alteração obrigatória permanecem.
+
+Administrador liberado recebe o mesmo perfil do cabeçalho, com nome da sessão, avatar padrão e identificação Administrador. Atalhos: Gestão de Participantes, Importar Base, Alterar senha e Sair. Desktop/mobile reutilizam fechamento, teclado, tratamento de erro e logout existentes. `/admin` e o login administrativo levam a `/admin/participantes`; o menu lateral contém somente participantes, importação e senha, além de sair. A gestão de eventos e inscrições permanece protegida em `/admin/eventos`, sem link no menu. Auditoria não é exibida na tela, mas permanece no banco e na API administrativa autorizada.
+
+INEP, função e componente curricular são efetivamente persistidos em `links`; a migração preserva IDs/valores antigos, contas, hashes, inscrições e auditoria. Vínculos antigos sem INEP podem ser consultados/editados sem preencher um código inventado. Novos vínculos exigem INEP e aceitam matrícula vazia. Meu Perfil usa os novos valores armazenados e continua somente para consulta, sem mudança de estrutura visual.
+
+## Cabeçalho do participante — 09/12/2026
+
+O cabeçalho utiliza a conta que o layout existente obtém de `currentAccount()` e entrega ao PortalProvider. Revalidações já existentes de GET /api/acesso, sem cache, acompanham navegação/foco. Somente `role=participante` e `mustChange=false` habilitam avatar/nome/menu. Visitante, administrador e senha temporária pendente mantêm Área do participante. Não há leitura de localStorage, exposição de CPF/e-mail no cabeçalho ou mudança nas proteções de página/API.
+
+Primeiro/último nome no acionador e nome completo no menu vêm da conta; não existe nome demonstrativo fixo no componente. Meus dados, Minhas inscrições e Meus certificados usam as rotas protegidas existentes. Login e alteração de senha mantêm seu redirecionamento completo e atualizam o cabeçalho pela nova renderização do servidor.
+
+Sair no cabeçalho chama POST /api/acesso com action=logout, reutilizando verificação de origem, revogação do token e remoção do cookie. Somente após sucesso, limpa a apresentação da conta no contexto e usa router.replace(`/`) com refresh, restaurando o botão público e descartando a página privada da navegação imediata. O contexto reconsulta os dados do servidor; sua limpeza local não autoriza nem revoga operações por conta própria. Falha não é tratada como logout: exibe erro e mantém possibilidade de tentar novamente. O Sair da área interna/administração continua com os destinos anteriores. Não há alterações em banco, senhas, permissões, cadastro institucional ou fluxo administrativo nesta revisão.
 
 Implementação solicitada em 03/12/2026. A especificação original está em ESPECIFICACAO_V1_1.md. Esta entrega implementa autenticação no servidor e persistência local; não é somente uma interface de login nem usa localStorage como segurança. Continua sendo um ambiente de desenvolvimento exclusivo para dados fictícios, sem publicação autorizada.
 
@@ -57,8 +87,9 @@ As páginas e APIs verificam sessão, perfil e etapas obrigatórias no servidor.
 | `/participante/historico` | Legado: redireciona para Minhas Inscrições |
 | `/participante/suporte` | Legado: redireciona para Meu perfil, com orientação institucional de suporte |
 | `/admin/entrar` | Login administrativo separado |
-| `/admin` | Gestão de eventos, oficinas e inscrições existente, agora autenticada |
-| `/admin/participantes` | Busca por nome/CPF/matrícula, filtros, cadastro, edição, bloqueio, redefinição e auditoria |
+| `/admin` | Redireciona para Gestão de participantes |
+| `/admin/eventos` | Gestão anterior de eventos, oficinas e inscrições preservada internamente, sem aba no menu |
+| `/admin/participantes` | Busca por nome/CPF/matrícula, filtros, cadastro, edição, bloqueio e redefinição; sem logs na interface |
 | `/admin/importar` | Prévia e confirmação de importação CSV/XLSX |
 | `/admin/alterar-senha` | Troca da senha administrativa |
 | `/eventos/[id]/inscricao` | Inscrição com conta participante liberada e vínculo próprio |
@@ -107,11 +138,19 @@ Uma conta administrativa pode listar e consultar participantes, cadastrar manual
 
 Redefinição de senha pede confirmação na interface, gera senha temporária aleatória, substitui o hash, revoga sessões e marca a troca obrigatória. A senha anterior nunca é retornada. A nova temporária aparece somente na resposta da operação e não em consultas futuras ou logs.
 
-Importação inicial funcional: CSV UTF-8 com vírgula ou ponto e vírgula, ou Excel `.xlsx`, primeira planilha. Limites: 500 KB, 100 linhas, 20 colunas e 50 pessoas por lote. Arquivos XLSX recebem verificação inicial de expansão/tamanho; fórmulas são recusadas, não executadas. Não há suporte a `.xls`, macros, fórmulas, anexos ou planilhas institucionais reais nesta etapa.
+Use **Baixar modelo de importação** na página Importar Base. O arquivo `MODELO_CADASTRO_PARTICIPANTES.xlsx` contém Participantes (vazia, cabeçalhos obrigatórios roxos) e Instruções (descrições, exemplos sintéticos e orientações). CPF, INEP e matrícula são texto até a linha 10.001. O arquivo está em `src/assets/templates/`, fora de public/ e servido somente pela API administrativa. É a única exceção específica à exclusão Git de planilhas; não contém base de participantes.
 
-Colunas obrigatórias: `nome;cpf;email;matricula;gre;cidade;escola`. Opcionais: `telefone;formacao;representacao;nacionalidade;genero`. CPF e matrícula devem estar como texto no Excel para preservar zeros. Telefones usam somente zeros; e-mail termina em `@example.com`; nomes contêm “Exemplo” ou “Fictício”; CPFs começam com `000`, com 11 dígitos e sem pretensão de validade fiscal.
+Colunas: Nome completo, CPF, E-mail, Código INEP (obrigatórias), Matrícula funcional, GRE, Município, Escola, Função, Componente curricular, Telefone, Formação acadêmica, Nacionalidade, Gênero e Representação escolar (opcionais). Cabeçalhos aceitam variações de acento/espaço e os aliases antigos nome/email/matricula/cidade/inep/formacao/representacao/componente. Colunas reconhecidas repetidas são rejeitadas.
 
-Repetir CPF, nome e e-mail permite importar várias matrículas para uma pessoa. Divergências ou matrículas repetidas são rejeitadas. Contas existentes não são sobrescritas: usar edição individual. A prévia não grava; a confirmação revalida e grava o lote em transação, sem importação parcial. Senhas temporárias são geradas individualmente e exibidas uma vez.
+Aceitos CSV UTF-8 (BOM opcional, vírgula/ponto e vírgula, aspas e quebras citadas) e XLSX, preferindo a aba Participantes ou a primeira aba se ausente. Limites: 5 MB, 10.000 linhas, 30 colunas, 1.000 novas contas por confirmação e 50 vínculos por pessoa. XLSX tem limites de expansão de ZIP; linhas com fórmulas/erros não são importadas. Não há suporte a `.xls`, macros ou execução de fórmulas. A prévia/tabela é paginada em 50 linhas e o relatório contém todas as ocorrências.
+
+CPF é normalizado sem perder zeros, com formato de 11 dígitos e validação dos dígitos verificadores para novos cadastros. A exceção de CPF inválido iniciado por 000 só funciona com `PORTAL_TEST_MODE=1` e banco isolado de testes, nunca no caminho padrão `.local/portal.sqlite`. CPFs já cadastrados identificam registros legados sem exigir correção de dígitos pelo importador. E-mail exige formato válido e INEP oito dígitos. Nomes/acento são preservados. Não se preenchem lacunas com dados de exemplo.
+
+Cada linha entra em uma categoria exclusiva: **novo cadastro** (primeira linha de CPF novo), **existente** (cadastro/vínculo já registrado), **possível novo vínculo** (outro vínculo de CPF existente ou de nova pessoa do mesmo lote), **duplicado** (mesma pessoa/vínculo repetido no arquivo) ou **inconsistente** (campo inválido, divergência pessoal/profissional ou conflito com conta administrativa). A soma das cinco categorias é o total recebido. Novos cadastros contam contas, não vínculos. Matrícula preenchida identifica vínculo por pessoa/matrícula; sem matrícula, usa INEP/função/componente. Campos opcionais preenchidos e divergentes também são conflitos: revisão individual pela administração, sem sobrescrita automática.
+
+A prévia faz somente leitura, inclusive da sessão, sem conta, vínculo, senha, auditoria ou atualização de sessão no banco. Token opaco fica em memória, vinculado ao administrador, com validade de 15 minutos, uso único e uma prévia vigente por conta; nova prévia substitui a anterior e reinício invalida todas. Há no máximo oito prévias simultâneas no processo. APIs de modelo/relatório também exigem administrador e usam no-store.
+
+Confirmação exige `confirmed=true` e o token da prévia; dados arbitrários enviados pelo cliente não são usados. Somente as linhas válidas selecionadas pelo servidor são importadas; inconsistências, duplicados e existentes são ignorados. Todos os novos cadastros/vínculos válidos são gravados juntos em transação após reautenticar e revalidar a base. Mudança que afete o plano causa 409 e exige nova prévia, sem gravação parcial. Nova conta recebe senha temporária individual exibida uma vez; vínculo adicionado à conta existente preserva dados pessoais, senha e vínculos anteriores. Relatório XLSX protegido informa linha física e motivo, sem copiar os dados cadastrais. O cadastro manual e a edição usam as mesmas regras de campos; vínculos persistidos não são excluídos ao omiti-los de uma requisição.
 
 ## Proteções implementadas e limites
 
@@ -120,7 +159,7 @@ Repetir CPF, nome e e-mail permite importar várias matrículas para uma pessoa.
 - Cookie `Secure` configurável por `PORTAL_COOKIE_SECURE=true`. No HTTP de loopback, o padrão local é false. Produção exige HTTPS e configuração explícita, não autorizada nesta tarefa.
 - Cinco falhas por CPF/perfil em 15 minutos, com limite global de 60 falhas. Mensagem igual para senha incorreta, CPF inexistente ou conta bloqueada. Limites persistem na base, não apenas na memória do processo.
 - Perfil e titularidade verificados em cada operação; corpo validado no servidor; parâmetros SQLite vinculados; transações para alterações; respostas sensíveis com no-store. Origem das operações comparada ao Host de loopback ou `PORTAL_ORIGIN` explícito, sem confiar em forwarded headers.
-- Logs registram ator, operação, alvo e data; não contêm senhas ou tokens. A interface mostra criação, atualização, último acesso, redefinições e alterações da conta.
+- Logs registram ator, operação, alvo e data; não contêm senhas ou tokens. A interface conserva datas do cadastro/último acesso/redefinição, sem lista de logs ou histórico de alterações.
 
 As escolhas de armazenamento de senha e sessão seguem os critérios das referências [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), [OWASP Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) e [Node.js Crypto](https://nodejs.org/docs/latest-v24.x/api/crypto.html). Isso não constitui certificação de segurança.
 

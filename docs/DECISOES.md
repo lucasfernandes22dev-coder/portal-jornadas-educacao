@@ -1,5 +1,29 @@
 # Registro de decisões
 
+## V1.3 — identidade, contexto e autorização — 10/12/2026
+
+Escolhidas uma credencial por CPF/pessoa e associações de acesso, em vez de duplicar contas/senhas ou transformar participante automaticamente em colaborador. Account_roles separa vínculo participante e um papel de colaborador. Collaborators mantém contatos operacionais independentes dos dados institucionais. Accounts.role/status antigos são compatibilidade; fonte da autorização é o vínculo ativo e sessions.accessRole. Migração apenas adiciona estruturas e copia vínculos existentes, preservando todos os valores anteriores.
+
+O login administrativo existente resolve admin/supervisor no banco; não cria fluxo paralelo nem seletor que possa conceder papel. Sessão fica em um contexto explícito. Usuário com dois acessos deve autenticar no contexto desejado; uma sessão participante nunca soma privilégios de colaborador. Senha continua única: nova associação exige troca e revoga sessões sem substituir hash; mudança/reset afeta ambos os acessos. Situação é independente por vínculo, com revogação global para aplicar a mudança. Os contatos de um contexto não sobrescrevem o outro.
+
+Associação nos dois sentidos é individual e explícita: cadastro de colaborador pode reutilizar CPF participante; cadastro manual institucional pode habilitar participante em CPF de colaborador. Importação não faz essa habilitação automática nem cria perfis elevados, sinalizando a revisão necessária. Listas/exportações usam vínculo participante, não mera existência em people/accounts. CPF é imutável nas edições.
+
+Matriz única em lib/permissions.ts e [PERMISSOES.md](PERMISSOES.md), usada por páginas, APIs, menu lateral e perfil. Supervisor recebe consulta institucional e permissões operacionais existentes de eventos/inscrições, sem reintroduzir aba. Capacidades futuras de credenciamento/avaliações/relatórios ficam reservadas sem interfaces ou serviços novos. Último administrador protegido na mesma transação de alteração, inclusive concorrente. Nenhuma exclusão de colaboradores e nenhum log exibido.
+
+## V1.2 — cadastro e importação institucional — 09/12/2026
+
+Adotadas as [decisões e regras da V1.2](IMPLEMENTACAO_V1_2.md): reutilizar perfil para administrador, preservar eventos internamente, retirar somente apresentação da auditoria, quatro campos obrigatórios e migração atômica compatível com legados. Prévia e confirmação usam token do administrador, categorias exclusivas, revalidação transacional e nenhuma sobrescrita automática. Limites locais e scrypt sequencial documentados; modelo Excel vazio é a única exceção de planilha versionável. Sem dados reais ou módulos futuros. Essa revisão substitui as decisões de restrição fictícia/importação/cabeçalho administrativo anteriores.
+
+## Perfil no cabeçalho público — 09/12/2026
+
+Reutilizado `PortalProvider`, que já recebe a conta de `currentAccount()` no layout do servidor e a revalida pela API de acesso ao navegar/receber foco. Shell apenas verifica papel participante e conclusão da senha obrigatória; não cria autenticação, API, coluna ou estado persistido paralelo. O componente de perfil recebe somente o nome da conta. Administradores e contas pendentes conservam o botão original.
+
+Componente separado com CSS Modules, sem alterar estilos globais, páginas ou backend. Atalhos reutilizam as três rotas existentes. Logout usa POST /api/acesso com action=logout e só limpa a apresentação da conta/retorna à home após sucesso, por router.replace/refresh; erro conserva o menu com mensagem/nova tentativa. O botão pendente usa aria-disabled e bloqueio da ação, preservando o foco para não esconder erros ao receber a resposta. Redirecionamentos completos já existentes de login/senha atualizam a conta inicial do cabeçalho sem mudar esses formulários.
+
+Revalidações no contexto descartam respostas ultrapassadas e o logout invalida consultas iniciadas antes da revogação. Isso evita restaurar o nome por uma resposta antiga fora de ordem; a autorização continua exclusivamente nas páginas/APIs do servidor.
+
+Menu como navegação expansível com botão nativo, aria-expanded/controls, links nativos, Tab, setas e Home/End. Escape fecha com foco devolvido; saída do foco/clique externo e seleção também fecham. Renderização por pathname/conta reinicia o menu ao navegar. Nome completo quebra palavras longas; primeiro/último nome pode ser truncado no acionador. Em telas estreitas, o acionador compacto mantém nome acessível e o menu mostra nome completo; visitantes preservam as regras responsivas anteriores.
+
 ## Separação de páginas e cancelamento oculto — 04/12/2026
 
 Solicitadas três páginas no menu, mantendo Meu Perfil como destino padrão. Minhas Inscrições conserva seus cartões/anos e mostra registros não cancelados; Meus Certificados fica somente como estrutura visual com estado vazio e ícone. Senha/saída permanecem abaixo do menu. O modelo anterior de histórico/certificados é preservado, mas a rota anterior de download fica inativa e a projeção não disponibiliza certificados. Não há exclusão de dados ou novo módulo de certificação.

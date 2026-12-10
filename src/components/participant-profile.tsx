@@ -58,10 +58,9 @@ export function ProfessionalLinksList({
           ["Município", link.city],
           ["Escola", link.school],
           ["Representação escolar", link.representative],
-          // Estes campos ainda não existem na base local; não inferir valores.
-          ["Código INEP", undefined],
-          ["Função", undefined],
-          ["Componente curricular", undefined],
+          ["Código INEP", link.inep],
+          ["Função", link.function],
+          ["Componente curricular", link.curricular],
         ]}
       />
     </article>

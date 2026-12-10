@@ -1,5 +1,27 @@
 # Dados — implementação local e modelo futuro
 
+## V1.3 — identidade única e acessos separados — 10/12/2026
+
+Migração aditiva e transacional `migrateAccessRoles`, após a migração V1.2, com `PRAGMA user_version=3`. Nenhuma tabela anterior é removida, recriada ou apagada. Cada conta anterior recebe explicitamente o vínculo correspondente ao seu perfil/situação; administradores existentes recebem perfil de colaborador com seus contatos preservados. Não é criado supervisor ou vínculo participante adicional automaticamente.
+
+| Estrutura nova | Conteúdo e restrições |
+|---|---|
+| account_roles | accountId (FK), role (admin/supervisor/participante), status (ativo/bloqueado), PK(accountId,role). Índice único parcial garante no máximo um vínculo de colaborador por conta |
+| collaborators | accountId (PK/FK), nome, e-mail, telefone opcional, setor opcional, função na equipe opcional, criação/atualização. Contatos operacionais independentes do cadastro institucional |
+| sessions.accessRole | Contexto emitido pelo servidor no login; sessões antigas recebem seu papel anterior, sem alterar token, conta, expiração ou atividade |
+
+People mantém CPF único e dados institucionais; accounts mantém pessoa única, um hash e a exigência de troca. Role/status originais de accounts permanecem como campos legados de compatibilidade; a autorização e as consultas usam account_roles, não esses campos. O papel legado pode acompanhar a mudança de perfil de uma conta exclusivamente de colaborador, sem determinar a permissão da sessão. Links/inscrições/snapshots/históricos/auditoria anteriores não mudam na migração.
+
+`accountView(id, role)` constrói somente o contexto solicitado: participante lê people/links; colaborador lê contatos operacionais, sem vínculos escolares no DTO da sessão. Sessões são verificadas contra o vínculo ativo a cada consulta. Listagem/relatórios de participantes selecionam exclusivamente vínculos participante; listagem de colaboradores seleciona exclusivamente admin/supervisor. Ter uma credencial administrativa não cria inscrição ou cadastro participante.
+
+Habilitar segundo acesso é uma operação administrativa explícita que preserva hash/CPF, exige nova troca e revoga sessões. Contatos do novo contexto não sobrescrevem os do outro. A importação sinaliza CPF exclusivamente de colaborador para habilitação individual, sem criar perfis elevados ou alterar credenciais. Bloqueio/desativação afeta o vínculo escolhido; senha/reset e revogação abrangem a credencial compartilhada. Matriz/regras completas em [PERMISSOES.md](PERMISSOES.md).
+
+Último administrador ativo protegido dentro de BEGIN IMMEDIATE; contagem e alteração são serializadas. Mudança de papel/situação revoga sessões na mesma transação e preserva auditoria. Sem endpoint de exclusão de colaborador. Backup consistente em .local/backups e comparação SHA-256 das colunas anteriores das nove tabelas registram integridade; resultados reais em VALIDACAO.md. Reset isolado de testes limpa primeiro as duas tabelas novas para respeitar FKs, sem tocar a base principal.
+
+## V1.2 — vínculos institucionais — 09/12/2026
+
+Migração transacional de links com INEP/função/componente e opcionais vazios, mantendo IDs/dados antigos e aceitando vínculos sem matrícula. Esquema, índices, compatibilidade com legados, backup e regras de gravação descritos em [IMPLEMENTACAO_V1_2.md](IMPLEMENTACAO_V1_2.md). Esta revisão substitui o modelo de vínculos obrigatório abaixo; não exclui contas, senhas, inscrições ou auditoria. Resultados de integridade em VALIDACAO.md.
+
 ## Inscrições canceladas e certificação visual — 04/12/2026
 
 Não há alteração de esquema ou exclusão de registros nesta revisão. O cancelamento permanece como `status=cancelado` no documento de inscrições, com auditoria `portal_cancel`; deixa somente a projeção de Minhas Inscrições (inclusive histórico associado), preservando a consulta administrativa. Reinscrição cria novo registro quando elegível e dentro do período/vagas. A contagem usa exclusivamente `status=inscrito`, e a transação existente impede duplicidade ativa por pessoa/evento.

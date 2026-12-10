@@ -5,6 +5,7 @@ import {
   useState,
   useEffect,
   useCallback,
+  useRef,
   type ReactNode,
 } from "react";
 import type { PortalAction, PortalState } from "@/lib/types";
@@ -15,6 +16,7 @@ const PortalContext = createContext<{
   dispatch: (action: PortalAction) => Promise<string | undefined>;
   account: AccountView | null;
   refresh: () => Promise<void>;
+  clearAccount: () => void;
 } | null>(null);
 export function PortalProvider({
   children,
@@ -28,7 +30,9 @@ export function PortalProvider({
   const [state, setState] = useState<PortalState>(initialData);
   const [account, setAccount] = useState<AccountView | null>(initialAccount);
   const pathname = usePathname();
+  const refreshVersion = useRef(0);
   const refresh = useCallback(async () => {
+    const version = ++refreshVersion.current;
     try {
       const [data, access] = await Promise.all([
         fetch("/api/portal", { cache: "no-store" }),
@@ -36,9 +40,15 @@ export function PortalProvider({
       ]);
       if (!data.ok || !access.ok)
         throw new Error("Não foi possível atualizar os dados locais.");
-      setState(await data.json());
-      setAccount((await access.json()).account);
+      const [nextState, nextAccess] = await Promise.all([
+        data.json(),
+        access.json(),
+      ]);
+      if (version !== refreshVersion.current) return;
+      setState(nextState);
+      setAccount(nextAccess.account);
     } catch {
+      if (version !== refreshVersion.current) return;
       setState((s) => ({
         ...s,
         notice:
@@ -83,7 +93,19 @@ export function PortalProvider({
     }
   }
   return (
-    <PortalContext.Provider value={{ state, dispatch, account, refresh }}>
+    <PortalContext.Provider
+      value={{
+        state,
+        dispatch,
+        account,
+        refresh,
+        clearAccount: () => {
+          // Respostas anteriores ao logout não devem restaurar a apresentação da conta.
+          refreshVersion.current++;
+          setAccount(null);
+        },
+      }}
+    >
       {children}
     </PortalContext.Provider>
   );

@@ -1,75 +1,102 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { postJson } from "@/lib/api-client";
-type ImportPerson = {
-  name: string;
-  cpf: string;
-  email: string;
-  links: { enrollment: string; school: string }[];
-};
+import {
+  importCategoryLabels,
+  type ImportPreview,
+} from "@/lib/import-contract";
+
 type Credential = { id: string; name: string; cpf: string; password: string };
 export function ParticipantImport() {
-  const [people, setPeople] = useState<ImportPerson[]>([]);
+  const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [credentials, setCredentials] = useState<Credential[]>([]);
+  const [result, setResult] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
-  async function preview(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  const [page, setPage] = useState(0);
+  async function inspect(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     setError("");
-    setPeople([]);
+    setPreview(null);
     setCredentials([]);
     setConfirmed(false);
+    setResult("");
+    setPage(0);
     setPending(true);
     try {
-      const r = await fetch("/api/admin/participantes", {
+      const response = await fetch("/api/admin/participantes", {
         method: "POST",
-        body: new FormData(e.currentTarget),
+        body: new FormData(event.currentTarget),
       });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error);
-      setPeople(d.people);
-    } catch (err) {
-      setError((err as Error).message);
+      const value = await response.json();
+      if (!response.ok) throw new Error(value.error);
+      setPreview(value);
+    } catch (failure) {
+      setError((failure as Error).message);
     } finally {
       setPending(false);
     }
   }
   async function commit() {
+    if (!preview || !confirmed) return;
     setPending(true);
     setError("");
     try {
-      const d = await postJson("/api/admin/participantes", {
+      const value = await postJson("/api/admin/participantes", {
         action: "import",
-        people,
+        token: preview.token,
+        confirmed: true,
       });
-      setCredentials(d.accounts);
-      setPeople([]);
-    } catch (e) {
-      setError((e as Error).message);
+      setCredentials(value.accounts);
+      setResult(
+        `${value.newAccounts} conta(s) criada(s) e ${value.linksAdded} vínculo(s) adicionado(s) a contas existentes.`,
+      );
+      setPreview(null);
+      setConfirmed(false);
+    } catch (failure) {
+      setError((failure as Error).message);
     } finally {
       setPending(false);
     }
   }
+  const summaries = preview
+    ? [
+        ["Total de linhas recebidas", preview.totalRows],
+        ["Novos cadastros válidos", preview.counts.novo],
+        ["Registros existentes", preview.counts.existente],
+        ["Possíveis novos vínculos", preview.counts.vinculo],
+        ["Duplicidades", preview.counts.duplicado],
+        ["Registros com inconsistências", preview.counts.inconsistente],
+      ]
+    : [];
   return (
     <div className="form-card">
-      <h2>Importar profissionais fictícios</h2>
+      <div className="section-heading">
+        <h2>Importar base institucional</h2>
+        <a
+          className="button button-outline"
+          href="/api/admin/importacao/modelo"
+          download
+        >
+          Baixar modelo de importação
+        </a>
+      </div>
       <p>
-        CSV UTF-8 ou Excel .xlsx, até 500 KB e 100 linhas, no máximo 50 pessoas
-        por lote. A primeira planilha é lida. Não use fórmulas nem dados reais.
+        CSV UTF-8 ou Excel .xlsx, até 5 MB e 10.000 linhas. Até 1.000 novas
+        contas por confirmação. No Excel, utilize a aba Participantes e mantenha
+        CPF, INEP e matrícula como texto.
       </p>
       <p>
-        Colunas obrigatórias:{" "}
-        <code>nome;cpf;email;matricula;gre;cidade;escola</code>. Opcionais:
-        telefone, formacao, representacao, nacionalidade, genero. Nomes devem
-        conter “Exemplo” ou “Fictício”; CPFs começam por 000 e e-mails usam
-        @example.com.
+        Obrigatórios: nome completo, CPF, e-mail e código INEP. Os demais campos
+        são opcionais. Nesta etapa, use somente dados sintéticos.
       </p>
       <p>
-        Repita CPF, nome e e-mail em outra linha para adicionar uma segunda
-        matrícula à mesma pessoa. Contas já existentes não serão sobrescritas.
+        Repita o CPF para informar vínculos diferentes da mesma pessoa. Contas
+        existentes não são sobrescritas. Uma nova prévia substitui a anterior
+        desta conta e expira em 15 minutos.
       </p>
-      <form onSubmit={preview}>
+      <form onSubmit={inspect}>
         <label>
           Base Excel ou CSV
           <input
@@ -78,9 +105,11 @@ export function ParticipantImport() {
             accept=".csv,.xlsx"
             required
             onChange={() => {
-              setPeople([]);
+              setPreview(null);
               setCredentials([]);
               setError("");
+              setConfirmed(false);
+              setResult("");
             }}
           />
         </label>
@@ -93,65 +122,153 @@ export function ParticipantImport() {
           {error}
         </p>
       )}
-      {!!people.length && (
-        <section>
-          <h3>Prévia validada · {people.length} pessoas</h3>
-          <ul>
-            {people.map((p) => (
-              <li key={p.cpf}>
-                {p.name} · {p.cpf} · matrículas:{" "}
-                {p.links.map((l) => l.enrollment).join(", ")}
-              </li>
+      {preview && (
+        <section aria-label="Prévia da importação">
+          <h3>Prévia da importação</h3>
+          <div className="account-summary">
+            {summaries.map(([label, count]) => (
+              <div key={label}>
+                <span>{label}</span>
+                <strong>{count}</strong>
+              </div>
             ))}
-          </ul>
-          <label className="checkbox-row">
-            <input
-              type="checkbox"
-              checked={confirmed}
-              onChange={(e) => setConfirmed(e.target.checked)}
-            />
-            <span>
-              Conferi a prévia e confirmo que estes são somente dados fictícios.
-            </span>
-          </label>
-          <button
-            className="button"
-            disabled={!confirmed || pending}
-            onClick={commit}
-          >
-            Confirmar importação local
-          </button>
-        </section>
-      )}
-      {!!credentials.length && (
-        <section role="status">
-          <h3>Importação concluída</h3>
-          <p>
-            Senhas temporárias exibidas uma única vez. Copie e entregue
-            individualmente no teste local; não há envio de e-mail.
-          </p>
-          <div className="table-wrap">
+          </div>
+          <p>{preview.notice}</p>
+          {!!preview.issues.length && (
+            <>
+              <h3>Inconsistências e duplicidades</h3>
+              <div className="table-wrap" tabIndex={0} role="region" aria-label="Tabela de inconsistências">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Linha</th>
+                      <th>Motivo</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {preview.issues.slice(0, 100).map((issue, index) => (
+                      <tr key={index}>
+                        <td>{issue.line}</td>
+                        <td>{issue.reason}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {preview.issues.length > 100 && (
+                <p>
+                  Exibindo as primeiras 100 ocorrências. O relatório contém
+                  todas as inconsistências e duplicidades.
+                </p>
+              )}
+              <a
+                className="button button-outline"
+                download
+                href={`/api/admin/importacao/relatorio?token=${encodeURIComponent(preview.token)}`}
+              >
+                Baixar relatório de inconsistências
+              </a>
+            </>
+          )}
+          <h3>Linhas recebidas</h3>
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Tabela de linhas recebidas">
             <table>
               <thead>
                 <tr>
+                  <th>Linha</th>
                   <th>Participante</th>
-                  <th>CPF fictício</th>
-                  <th>Senha temporária</th>
+                  <th>CPF</th>
+                  <th>Situação</th>
+                  <th>Observação</th>
                 </tr>
               </thead>
               <tbody>
-                {credentials.map((c) => (
-                  <tr key={c.id}>
-                    <td>{c.name}</td>
-                    <td>{c.cpf}</td>
-                    <td>
-                      <code>{c.password}</code>
-                    </td>
+                {preview.rows.slice(page * 50, page * 50 + 50).map((row) => (
+                  <tr key={row.line}>
+                    <td>{row.line}</td>
+                    <td>{row.name || "Não informado"}</td>
+                    <td>{row.cpf || "Não informado"}</td>
+                    <td>{importCategoryLabels[row.category]}</td>
+                    <td>{row.reason}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          <div className="button-row">
+            <button
+              className="text-link"
+              disabled={page === 0}
+              onClick={() => setPage(page - 1)}
+            >
+              Página anterior
+            </button>
+            <span>
+              Página {page + 1} de{" "}
+              {Math.max(1, Math.ceil(preview.rows.length / 50))}
+            </span>
+            <button
+              className="text-link"
+              disabled={(page + 1) * 50 >= preview.rows.length}
+              onClick={() => setPage(page + 1)}
+            >
+              Próxima página
+            </button>
+          </div>
+          <label className="checkbox-row">
+            <input
+              type="checkbox"
+              checked={confirmed}
+              onChange={(event) => setConfirmed(event.target.checked)}
+            />
+            <span>
+              Conferi a prévia e confirmo a importação dos registros válidos,
+              sem sobrescrever contas existentes.
+            </span>
+          </label>
+          <button
+            className="button"
+            disabled={!confirmed || pending || !preview.canImport}
+            onClick={() => void commit()}
+          >
+            Confirmar importação local
+          </button>
+        </section>
+      )}
+      {result && (
+        <section role="status">
+          <h3>Importação concluída</h3>
+          <p>{result}</p>
+          {!!credentials.length && (
+            <>
+              <p>
+                Senhas temporárias exibidas uma única vez. Guarde-as com
+                segurança; não há envio de e-mail.
+              </p>
+              <div className="table-wrap" tabIndex={0} role="region" aria-label="Contas criadas e senhas temporárias">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Participante</th>
+                      <th>CPF</th>
+                      <th>Senha temporária</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {credentials.map((item) => (
+                      <tr key={item.id}>
+                        <td>{item.name}</td>
+                        <td>{item.cpf}</td>
+                        <td>
+                          <code>{item.password}</code>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </section>
       )}
     </div>

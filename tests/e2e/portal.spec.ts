@@ -89,8 +89,10 @@ test("home, navegação pública, eventos sem filtros, links e página inexisten
     "Início",
     "Sobre o portal",
     "Eventos",
-    "Área do participante",
   ]);
+  await expect(
+    page.locator(".site-header").getByRole("button", { name: /^Perfil de / }),
+  ).toBeVisible();
   await page.getByRole("link", { name: "Conhecer as jornadas" }).click();
   await expect(page).toHaveURL(/\/#jornadas$/);
   await expect(page.locator("#jornadas .theme-seal")).toHaveCount(4);
@@ -129,7 +131,6 @@ test("home, navegação pública, eventos sem filtros, links e página inexisten
       "Início",
       "Sobre o portal",
       "Eventos",
-      "Área do participante",
     ]);
     await page
       .getByRole("navigation", { name: "Navegação principal" })
@@ -405,7 +406,7 @@ test("requisições simultâneas criam somente uma inscrição ativa", async ({
 test("admin cria e edita evento com oficina, exporta CSV e restaura memória", async ({
   page,
 }) => {
-  await page.goto("/admin");
+  await page.goto("/admin/eventos");
   await page.getByRole("button", { name: "Novo evento", exact: true }).click();
   await page
     .getByLabel("Título *", { exact: true })
@@ -509,6 +510,8 @@ test("admin preserva a oficina de uma inscrição ativa ao rejeitar sua remoçã
     .getByRole("navigation", { name: "Navegação do rodapé" })
     .getByRole("link", { name: "Administração · demonstração" })
     .click();
+  await expect(page).toHaveURL(/\/admin\/participantes$/);
+  await page.goto("/admin/eventos");
   await page
     .getByRole("button", {
       name: "Editar Diálogos que constroem uma cultura de paz",

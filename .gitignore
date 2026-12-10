@@ -48,6 +48,7 @@ secrets.*
 *.csv
 *.xls
 *.xlsx
+!src/assets/templates/MODELO_CADASTRO_PARTICIPANTES.xlsx
 *.xlsm
 *.bak
 *.backup

@@ -13,8 +13,11 @@ import { csvCell, eventStatus, formatDate } from "@/lib/domain";
 import { EventEditor } from "@/components/event-editor";
 import { usePortal } from "@/components/portal-provider";
 import { EmptyState } from "@/components/ui";
+import { can } from "@/lib/permissions";
 export function LegacyAdmin({ participants }: { participants: AccountView[] }) {
-  const { state, dispatch } = usePortal();
+  const { state, dispatch, account } = usePortal();
+  const createAllowed = !!account && can(account.role, "events:create");
+  const exportAllowed = !!account && can(account.role, "registrations:export");
   const [editor, setEditor] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
   const [status, setStatus] = useState("");
@@ -101,13 +104,13 @@ export function LegacyAdmin({ participants }: { participants: AccountView[] }) {
       </div>
       <div className="section-heading">
         <h2>Eventos demonstrativos</h2>
-        <button
+        {createAllowed && <button
           className="button button-small"
           onClick={() => setEditor("novo")}
         >
           <Plus size={17} />
           Novo evento
-        </button>
+        </button>}
       </div>
       {editor !== null && (
         <EventEditor
@@ -164,14 +167,14 @@ export function LegacyAdmin({ participants }: { participants: AccountView[] }) {
       <section className="section">
         <div className="section-heading">
           <h2>Inscrições fictícias</h2>
-          <button
+          {exportAllowed && <button
             className="button button-outline button-small"
             disabled={!registrations.length}
             onClick={download}
           >
             <Download size={17} />
             Exportar CSV fictício
-          </button>
+          </button>}
         </div>
         <div className="filter-grid mb-6">
           <label>
@@ -266,7 +269,7 @@ export function LegacyAdmin({ participants }: { participants: AccountView[] }) {
           </EmptyState>
         )}
       </section>
-      <div className="reset-panel">
+      {createAllowed && <div className="reset-panel">
         <p className="muted">
           Restaure os exemplos para começar uma nova rodada de validação.
         </p>
@@ -299,7 +302,7 @@ export function LegacyAdmin({ participants }: { participants: AccountView[] }) {
             Restaurar demonstração
           </button>
         )}
-      </div>
+      </div>}
     </div>
   );
 }

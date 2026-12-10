@@ -1,5 +1,21 @@
 # Direção visual — paleta inicial aprovada em 01/12/2026
 
+## V1.3 — Colaboradores e supervisor — 10/12/2026
+
+Nova página Colaboradores reutiliza AccountFrame, contagens de account-summary, filtros, tabela, formulário, cartões de consulta, confirmação e estados de erro/vazio da identidade existente. Listagem apresenta nome, CPF, e-mail, perfil, situação e consulta das ações; sem logs/históricos. Tabela móvel é uma região com foco para rolagem por teclado. Formulário não apresenta campos escolares.
+
+Gestão de Participantes reutiliza o mesmo componente em modo somente consulta para supervisor, sem botões/formulários de escrita. Menus lateral/cabeçalho usam uma definição de permissões compartilhada; perfil indica Administrador/Supervisor com avatar existente e nome da sessão. Preservados os modos participante/visitante, teclado, foco, fontes Anton/Montserrat, CSS global, paleta, home e eventos públicos. Não reintroduzida aba de eventos ou reconstruída qualquer página aprovada.
+
+## Administração V1.2 — 09/12/2026
+
+Perfil do cabeçalho reutilizado para administrador, com nome da sessão e identificação discreta; menu participantes/importação/senha/sair. Gestão conserva estrutura de formulário/tabela/cartões; sem lista de auditoria. INEP/função/componente apresentados no vínculo e no perfil somente leitura, sem reconstruir o layout. Importação reutiliza resumos, tabelas e botões globais, com confirmação explícita. Modelo Excel tem obrigatórios roxos e opcionais neutros. Home, cartões/detalhes de eventos, paleta, Anton 400 e Montserrat 400/700 preservados. Detalhes em IMPLEMENTACAO_V1_2.md.
+
+## Perfil autenticado no cabeçalho — 09/12/2026
+
+Participante liberado substitui o acesso genérico por avatar circular de usuário, primeiro/último nome e seta, à direita dos três links públicos. Dropdown branco com borda/sombra institucional, nome completo, identificação e quatro ações existentes. CSS Modules restringe estilos ao perfil e ao ajuste do cabeçalho autenticado. Famílias/pesos continuam na política global; não há novas fontes ou alterações de paleta/ativos.
+
+Em desktop e tablet o nome compacto é truncado se necessário. Em até 580 px, avatar/seta permanecem visíveis ao lado do menu móvel; nome do acionador continua disponível à acessibilidade e o nome completo aparece ao abrir. Painel limitado à largura da tela e nome completo com quebra de palavras. Menu público e perfil não ficam expandidos simultaneamente. Estados de foco, botão expandido, saída em andamento e erro são identificáveis. Sem upload, fotografia, edição ou mudança no conteúdo das páginas.
+
 ## Páginas separadas e agenda direta — 04/12/2026
 
 Menu do participante com três entradas, mantendo perfil primeiro e as ações de conta abaixo. Meus Certificados usa ícone de certificado (Award), título e estado vazio; sem grade, abas, filtros, indicadores ou ações adicionais. Minhas Inscrições reutiliza o layout/anos/cartões existentes, retirando a certificação e os cartões cancelados integralmente. O vazio indica que não há inscrições/participações para o ano/situação selecionados. Nenhuma mudança nos cartões de dados de Meu Perfil.

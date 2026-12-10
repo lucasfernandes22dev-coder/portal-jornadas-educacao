@@ -1,5 +1,89 @@
 # Validação local
 
+## V1.3 — Supervisor e Colaboradores — 10/12/2026
+
+| Verificação | Resultado real |
+|---|---|
+| Lint final | npm.cmd run lint aprovado, sem erros/avisos |
+| Unidades finais | npm.cmd test: 36 aprovados, 5,45 s; inclui os 25 anteriores e 11 novos de permissões, colaboradores e migração |
+| E2E completo | npm.cmd run test:e2e: 60 aprovados, 4,5 min, desktop/celular emulado; 12 novos incluídos |
+| Complemento final | Quatro cenários desktop/mobile aprovados, 19,2 s: cadastro/consulta, espaçamento consistente dos filtros e alteração do próprio perfil com encerramento da sessão |
+| Build | Next.js 16.4.6/Turbopack aprovado, compilação 3,0 s, sem alertas |
+| Tipos após build | npm.cmd run typecheck aprovado |
+| Execução compilada | Administrador/supervisor, login e troca obrigatória por formulário, contexto correto, separação de bases, APIs 403, desativação/reativação sem recuperar token, promoção/revogação, último administrador 409 e logout aprovados. Cabeçalho em 320/390/768/1024/1440 px; zero erros JavaScript observados |
+| Migração local | user_version=3, integrity_check=ok, foreign_key_check sem ocorrências; backup consistente preservado |
+| Dados anteriores | Contagens e SHA-256 das colunas anteriores das nove tabelas idênticos: 3 pessoas, 3 contas, 3 vínculos, 30 auditorias, 1 sessão, 2 contadores de tentativa, documento portal e históricos/metadados vazios. Hashes, inscrições e campos antigos da sessão preservados |
+| Novas associações locais | Um vínculo admin e dois participante, exatamente correspondentes às contas anteriores; um perfil operacional do administrador existente. Nenhum supervisor ou vínculo participante adicional criado automaticamente |
+| Código preservado | 97 arquivos anteriores conferidos: nenhum removido e somente 19 alterados dentro do escopo; home, cartões/detalhes públicos, páginas do participante, ativos, fontes e CSS global idênticos |
+| Rastreamento do build | 34 manifests; zero arquivos .local/, tmp/, referencias/, Artes das Jornadas/ ou ambientes; modelo vazio inclui-se na rota de download |
+| Portal local ao concluir | Lançador existente reiniciado em 127.0.0.1:3000: home 200 com abertura original, colaboradores sem sessão redireciona para login e API retorna 401. Atalho da Área de Trabalho continua reutilizando o portal |
+
+Unidades novas cobrem matriz/menus, ausência de permissões de escrita para supervisor, conta de colaborador sem vínculo escolar ou inclusão na lista de participantes, hash/senha temporária, login administrativo que resolve o papel real, obrigatoriedade de senha, contexto de sessão, edição de evento existente/cancelamento e recusa de criação/restauração/inscrição no contexto de colaborador. Também verificam mudança de perfil, situação/reativação, revogação, reset e senha anterior não exposta em auditoria; credencial única com contatos/estados separados, CPF exclusivamente de colaborador recusado pela importação, migração idempotente que preserva sessão/credenciais, e duas despromoções concorrentes deixando exatamente um administrador ativo.
+
+Navegador: cadastro com os quatro obrigatórios e opcionais, busca/filtros/vazio, consulta sem logs, menus/cabeçalho dos três perfis e visitante, primeira senha, consulta institucional sem botões, APIs de mutação/importação/modelo/relatório/colaboradores negadas ao supervisor mesmo com role=admin, proteção de páginas e ausência da aba de eventos. Inclui promoção, desativação/reativação/reset com tokens revogados; proteção do último admin na interface/API; associação do mesmo CPF nos dois sentidos sem duplicar credencial, contatos independentes e importação sem conceder papel elevado. A alteração do próprio admin é bloqueada quando último e permitida quando há outro ativo, com sessão encerrada e login seguinte como supervisor.
+
+A suíte completa preserva regressões de senha inicial/reset, perfil institucional somente leitura, importação V1.2, anos/cancelamento/reinscrição/concorrência, quatro jornadas, cartões/detalhes, certificados vazios e gestão interna de eventos. Axe WCAG 2/2.1 A/AA examinado nas rotas anteriores e telas novas, com acesso por teclado e ausência de rolagem horizontal da página. Capturas de colaboradores/consulta do supervisor desktop/mobile inspecionadas, além de execução compilada.
+
+Primeira rodada unitária da versão falhou somente no cenário sintético de 10.000 contas criado por SQL direto sem as novas associações: fixture passou a gravar seu vínculo participante explícito, preservando a medição. Segunda rodada passou 36; rodada final repetida após ajustes passou 36. A primeira rodada nova de navegador passou 10/12: dois testes confundiam a mensagem da aplicação com o anunciador de rotas do Next, ambos com role=alert. O seletor foi limitado ao conteúdo da conta; a proteção do último administrador já respondia corretamente. Suíte completa de 60 e complemento final de quatro passaram após a correção. Essas falhas iniciais não são apresentadas como aprovações.
+
+Artefatos ignorados: tmp/v13-{antes-banco,antes-codigo,integridade,codigo-integridade,build-resultado,tracing}.json, v13-{unit,lint,build,types}-final.log, v13-e2e-completo.log, v13-e2e-complementar.log e capturas v13-*.png. Testes mutáveis exclusivamente em bancos isolados; base principal recebeu somente migração aditiva. Nenhum login/reset/cadastro de colaborador de teste foi realizado contra a base principal. Sem commit/push ou publicação.
+
+Limites: Chromium e emulação móvel, sem leitor de tela humano ou aparelho físico. A arquitetura de dados continua SQLite local, sem liberação para produção. Sessão possui um contexto por navegador/perfil; usar perfis separados para trabalhar simultaneamente como participante e colaborador. Alteração/reset de senha afeta a credencial única; desativação de um acesso não desativa o outro. Importação não habilita colaborador automaticamente como participante. Capacidades futuras permanecem somente na matriz, sem telas/serviços novos. Não há conta fixa de supervisor na base principal.
+
+## V1.2 administrativa — 09 e 10/12/2026
+
+| Verificação | Resultado real |
+|---|---|
+| Lint | `npm.cmd run lint`: aprovado, sem erros/avisos |
+| Unidades finais | `npm.cmd test`: 25 aprovados, 4,22 s |
+| E2E completo | `npm.cmd run test:e2e`: 48 aprovados, 3,8 min, desktop/celular emulado |
+| Rodada direcionada após correções | 12 aprovados, 1,6 min, incluindo administração, importação, perfil e acessibilidade |
+| Cadastro completo complementar | Dois cenários desktop/mobile aprovados, 34,9 s, incluindo criação com todos os campos, persistência e primeiro acesso da conta completa |
+| Build | Next.js 16.4.6/Turbopack aprovado; compilação final 1,15 s, sem alertas após ajuste de rastreamento |
+| Tipos após build | `npm.cmd run typecheck`: aprovado |
+| Build em execução | Login/destino administrativo, download/abertura do modelo, prévia/relatório e confirmação de válidos aprovados; cabeçalho em 320/390/768/1024/1440 px; logout retorna à home e API administrativa recusa sessão revogada; zero erros JavaScript observados |
+| Rastreamento do build | 32 manifests conferidos; zero referências a .local/, tmp/, referencias/, Artes das Jornadas/ ou ambientes; modelo vazio incluído na rota |
+| Migração local | user_version=2, integrity_check=ok e foreign_key_check sem ocorrências; backup consistente preservado |
+| Dados anteriores | Contagens e SHA-256 das colunas anteriores de sete tabelas idênticos: 3 pessoas, 3 contas, 3 vínculos, 29 auditorias, documento portal e históricos/metadados vazios. Nenhum INEP/função/componente inventado nos vínculos legados |
+| Preservação do código | 89 arquivos anteriores conferidos por SHA-256: todos preservados, alterações limitadas ao escopo; home, cartões/detalhes, CSS global, fontes, dados das jornadas e regras de inscrição inalterados |
+| Execução local final | Lançador existente reiniciado em 127.0.0.1:3000; home 200 com “Aprender juntos”, /admin anônimo redireciona ao login e modelo sem sessão retorna 401; atalho continua reutilizando o portal |
+| Desempenho sintético | Prévia de 10.000 novas linhas: 164 ms; em base isolada com 10.000 contas: listagem 108 ms e prévia de existentes 191 ms. Snapshots confirmam ausência de gravação nas prévias |
+
+Cobertura nova: obrigatórios individuais, CPF/dígitos e exceção restrita ao banco isolado, e-mail/INEP inválidos, opcionais vazios, acentos, zeros, CSV citado/multilinha e fórmulas XLSX recusadas por linha. Modelo salvo reaberto, 15 cabeçalhos/duas abas/cores/formatos até a linha 10.001 e exemplos textuais conferidos com ExcelJS; abas renderizadas e inspecionadas. Categorias exclusivas somam linhas; duplicado, vínculo adicional e conflito pessoal são diferenciados. Confirmação preserva senha/dados/vínculos existentes, não duplica conta, recusa token reutilizado/de outro ator, sessão trocada e base alterada desde a prévia. Migração isolada preserva valores/IDs, é idempotente e aceita vários INEPs sem matrícula. CPF legado inválido recebe vínculo sem revalidar conta antiga ou preencher INEP retroativamente.
+
+E2E mantém as regressões de login/senha obrigatória/reset/bloqueio, cadastro somente leitura, anos/inscrições/cancelamento/reinscrição/concorrência, certificados vazios, quatro jornadas e gestão interna de eventos. Administração testada por formulário, menus lateral/cabeçalho, atalhos, ausência de eventos/logs visíveis, download real de modelo/relatório, cadastro com quatro obrigatórios, edição de todos os campos e visualização dos valores no perfil. Acessibilidade Axe WCAG 2/2.1 A/AA examinada nas rotas existentes e na prévia; sem rolagem horizontal da página nas larguras testadas. Capturas de gestão/prévia desktop/mobile inspecionadas.
+
+A primeira rodada completa passou 39 e falhou 9: nome acessível do novo acionador administrativo, tabelas móveis sem foco e seletores/expectativas antigas dos testes. Corrigidos no produto o nome acessível com separação dos textos e foco nas regiões de tabela; testes passaram a selecionar o combobox pelo papel/nome acessível e esperar INEP armazenado quando informado. Rodada direcionada de 12 e completa de 48 passaram após as correções. O primeiro build avisou sobre rastreamento amplo de caminho usado somente para verificar ambiente de testes; anotadas as comparações com turbopackIgnore e verificado build final sem alerta/dados privados. No smoke inicial, uma confirmação feita depois de revogar a mesma sessão retornou 401 corretamente; o roteiro foi reordenado para confirmar antes do logout e passou. Falhas iniciais não são contadas como aprovações.
+
+Relatórios ignorados: tmp/v12-{unit,lint,build,types}-final.log, v12-e2e-final.log, v12-e2e-direcionado.log, v12-build-resultado.json, v12-tracing.json e v12-integridade.json. Testes mutáveis exclusivamente em bancos isolados; base de uso local recebeu somente migração conservadora. Sem publicação ou commit/push.
+
+Limitações: Chromium e emulação móvel, sem dispositivo físico/leitor de tela humano. Limites por arquivo/lote/vínculos e prévia temporária em memória descritos em AUTENTICACAO.md/IMPLEMENTACAO_V1_2.md. O teste de 10.000 contas mede leitura/classificação, não geração de 10.000 senhas: criação usa scrypt sequencial e lotes de até 1.000, podendo demorar. Não há fila, processamento em segundo plano ou homologação para dados reais/produção. Identificadores devem permanecer texto no arquivo; zeros já removidos pelo editor de planilhas não são inventados pelo importador.
+
+## Cabeçalho personalizado — 09/12/2026
+
+| Verificação | Resultado real |
+|---|---|
+| Lint final | `npm.cmd run lint`: aprovado, zero erros/avisos |
+| Tipos finais | `npm.cmd run typecheck`: aprovado após o build |
+| Build final | `npm.cmd run build`: aprovado com Next.js 16.4.6/Turbopack, sem alertas |
+| Unidades | `npm.cmd test`: 15 aprovados, 2,01 s |
+| E2E completo final | `npm.cmd run test:e2e`: 40 aprovados em 3,3 min, desktop e celular emulado |
+| Cabeçalho | Oito cenários novos incluídos na suíte completa; antes da proteção de respostas antigas, rodada direcionada de oito aprovada em 32,6 s |
+| Acessibilidade | Axe no menu aberto e 18 rotas principais, tipografia global e ausência de rolagem horizontal aprovados nos critérios WCAG 2/2.1 A/AA examinados |
+| Nomes extensos | Acionador/painel dentro da tela em 320/390/580/768/1000/1024/1440 px, nome completo visível ao abrir e sem CPF/e-mail no cabeçalho |
+| Build em execução | `next start` em loopback 3200 com base E2E: login habitual por formulário, nome da conta, cinco larguras, logout → home, retorno do botão público, sessão nula e API protegida 401 aprovados; sem erros JavaScript observados |
+| Integridade | Contagens e SHA-256 de people/accounts/links/audit/portal/participant_history/participant_certificates idênticos ao estado inicial da base de uso local; somente Shell/PortalProvider existentes alterados e componente/CSS novos no código de aplicação |
+
+Cenários do cabeçalho: visitante conserva ordem/CTA desktop/mobile; senha temporária leva à troca obrigatória, sem nome/menu personalizado e com API privada 403. Ao salvar a senha, o perfil usa o nome consultado da conta (primeiro/último no acionador e completo no menu). Atalhos abrem as três páginas atuais e fecham o menu; navegação pública e recarga mantêm o perfil. Enter/Tab, setas, Home/End, Escape com foco devolvido e clique realmente fora do painel testados. CPF/e-mail não aparecem no cabeçalho. Não há formulário de foto, cadastro ou certificação.
+
+Logout com erro HTTP simulado conserva sessão e apresenta mensagem; nova tentativa revoga sessão, retorna a `/`, restaura o acesso genérico e impede consulta privada/acesso direto ao perfil. Um GET iniciado antes da saída é retido e devolvido depois dela com a conta antiga: a resposta não restaura o nome. A conta administrativa continua com o acesso genérico no cabeçalho e seus quatro links administrativos. Os testes completos existentes também validaram primeiro acesso, senha pessoal/reset, cadastro institucional somente para consulta, importação, bloqueios, cancelamento, reinscrição, concorrência e quatro jornadas.
+
+Na primeira rodada, três cenários passaram e cinco falharam. Corrigidos no produto: espaçamento autenticado em 320 px (especificidade dos estilos frente ao CSS global) e foco do botão de saída pendente que ocultava a mensagem de erro ao ficar disabled. O lint inicial apontou navegação literal por window.location.assign: adotados router.replace/refresh e atualização do contexto após confirmação da API, sem desativar regras. No teste móvel, o ponto escolhido para clicar fora estava coberto pelo painel; corrigido o alvo para uma área efetivamente externa. Rodada direcionada posterior passou oito cenários; acrescentado descarte de resposta antiga e executada a suíte completa final com os 40 aprovados. Nenhuma falha inicial é apresentada como aprovação.
+
+Testes mutáveis e nomes fictícios extensos apenas em bancos isolados. Não houve login, alteração de senha/nome ou edição de vínculos contra a base de uso local durante os testes. Relatórios `tmp/cabecalho-antes-{codigo,banco}.json`, `tmp/cabecalho-integridade.json` e `tmp/cabecalho-build-resultado.json`; logs `tmp/cabecalho-{lint,unit,build,types}-final.log` e `tmp/cabecalho-e2e-completo.log`. Capturas de menu desktop/mobile e nome extenso em `tmp/cabecalho-*.png`, inspecionadas. Artefatos ignorados pelo Git.
+
+Limites: Chromium e emulação móvel; sem aparelho físico ou leitor de tela humano. Em telas de até 580 px, nome compacto fica oculto visualmente para preservar a marca e os controles, mas permanece no nome acessível do acionador e completo no painel. As autorizações continuam no servidor; nenhum teste automático certifica produção. Nenhuma alteração em banco/esquema, páginas internas, autenticação/inscrições do servidor ou administração. Commit/push desta revisão aguardam aprovação.
+
 ## Ícone, ordem do cabeçalho e quatro jornadas — 04/12/2026
 
 | Verificação | Resultado real |

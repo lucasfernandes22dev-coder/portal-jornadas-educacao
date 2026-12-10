@@ -1,0 +1,144 @@
+.header > nav {
+  margin-left: auto;
+}
+.profile {
+  position: relative;
+  flex-shrink: 0;
+  min-width: 0;
+  font-size: 0.875rem;
+  z-index: 30;
+}
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  max-width: 250px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: white;
+  color: var(--ink);
+}
+.trigger:hover,
+.trigger[aria-expanded="true"] {
+  background: var(--canvas);
+}
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: var(--purple);
+  background: var(--canvas);
+}
+.shortName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.label {
+  display: grid;
+  min-width: 0;
+  text-align: left;
+}
+.label small {
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+.chevron {
+  flex-shrink: 0;
+}
+.trigger[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+.panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 300px;
+  max-width: calc(100vw - 36px);
+  padding: 16px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px #25253526;
+  color: var(--ink);
+}
+.identity {
+  display: grid;
+  gap: 4px;
+  padding: 0 4px 12px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.identity > span {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.actions {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+}
+.actions a,
+.actions button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  text-align: left;
+  background: transparent;
+  color: var(--ink);
+}
+.actions a:hover,
+.actions button:hover {
+  background: var(--canvas);
+  color: var(--purple);
+}
+.actions button[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: wait;
+}
+@media (max-width: 1000px) {
+  .header:global(.header-inner) {
+    gap: 12px;
+  }
+  .header > button {
+    margin-left: auto;
+  }
+  .trigger {
+    max-width: 210px;
+  }
+}
+@media (max-width: 580px) {
+  .header:global(.header-inner) {
+    gap: 8px;
+  }
+  .trigger {
+    gap: 4px;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+  }
+  .avatar {
+    width: 28px;
+    height: 28px;
+  }
+  .shortName {
+    display: none;
+  }
+  .label {
+    display: none;
+  }
+  .chevron {
+    width: 12px;
+  }
+}

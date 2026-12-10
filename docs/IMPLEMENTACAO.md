@@ -1,5 +1,21 @@
 # Implementação da etapa 1 — 01/12/2026
 
+## V1.3 — 10/12/2026
+
+Permissões e navegação centralizadas em lib/permissions.ts; regras/rotas em [PERMISSOES.md](PERMISSOES.md), modelo/migração em BANCO_DE_DADOS.md. server/collaborators.ts concentra cadastro, edição, situação, perfil, reset, auditoria e proteção transacional do último administrador; API/página protegidas em admin/colaboradores. CollaboratorManager reutiliza o layout existente; ParticipantManager tem modo de consulta. Autenticação/sessões preservadas com contexto de acesso explícito, sem sistema paralelo.
+
+Store, importação e API de participantes passam a selecionar o vínculo correto, sem incluir colaboradores automaticamente ou permitir elevação pelo arquivo. APIs administrativas usam a matriz; formações/inscrições preservadas internamente, com distinção entre edição/criação. Testes novos em supervisor.test.ts e e2e/supervisor.spec.ts, além de regressões existentes adaptadas ao menu com Colaboradores. Nenhum módulo futuro ou dependência de execução adicional. Resultados reais em VALIDACAO.md.
+
+## V1.2 — 09/12/2026
+
+Estado vigente, arquivos, regras de negócio, importação, estrutura/migração e limites documentados em [IMPLEMENTACAO_V1_2.md](IMPLEMENTACAO_V1_2.md). Essa revisão substitui as descrições históricas abaixo sobre obrigatoriedade de campos, importação limitada e administração sem perfil. Preservados os módulos anteriores e as alterações locais aprovadas.
+
+## Revisão: perfil no cabeçalho — 09/12/2026
+
+Shell consome `usePortal().account` e mantém o acesso anterior para visitantes, senha pendente e administradores. Para participante liberado, monta `ParticipantHeaderProfile` após a navegação pública, com nome apenas e chave pathname/conta para reiniciar menus ao navegar. O novo componente implementa avatar, abreviação, disclosure acessível, atalhos, fechamento, erro e logout. CSS em participant-header-profile.module.css, sem tocar CSS global ou páginas internas.
+
+RootLayout, login/senha, APIs, servidor e esquema existentes não mudam: o menu reutiliza a sessão validada no servidor. PortalProvider acrescenta clearAccount somente para atualizar a apresentação após logout confirmado; Shell também solicita a revalidação existente, e o componente retorna à home por router.replace/refresh. Consultas de atualização usam versão, invalidada no logout, para não restaurar conta/dados por uma resposta antiga que termine depois da saída. Não há nova autorização no cliente. Testes próprios em e2e/header-profile.spec.ts cobrem os estados e interações; a navegação pública existente passa a reconhecer o cabeçalho autenticado porque sua fixture já realiza login. Resultados reais em VALIDACAO.md.
+
 ## Revisão: inscrições e certificados separados — 04/12/2026
 
 `account-frame.tsx` tem três links principais do participante, incluindo ícone para certificados; menu administrativo inalterado. Nova rota protegida `participante/certificados/page.tsx` com título/ícone/estado vazio, sem consultar documentos. Perfil e destino de autenticação permanecem. `participante/inscricoes/page.tsx` passa a usar o título Minhas Inscrições.

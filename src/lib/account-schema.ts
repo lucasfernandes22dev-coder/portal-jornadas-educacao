@@ -1,72 +1,124 @@
 import { z } from "zod";
-import { institutions } from "@/data/demo";
 export const normalizeCpf = (value: string) => value.replace(/\D/g, "");
 const text = z.string().trim().max(160);
-export const fictitiousCpf = z
+const optionalText = text.default("");
+export function validCpf(value: string) {
+  const cpf = normalizeCpf(value);
+  if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) return false;
+  for (const length of [9, 10]) {
+    let sum = 0;
+    for (let index = 0; index < length; index++)
+      sum += Number(cpf[index]) * (length + 1 - index);
+    const digit = (sum * 10) % 11;
+    if ((digit === 10 ? 0 : digit) !== Number(cpf[length])) return false;
+  }
+  return true;
+}
+const cpfText = z
   .string()
-  .transform(normalizeCpf)
-  .refine(
-    (v) => /^000\d{8}$/.test(v),
-    "Use somente um CPF fictício começando por 000 (11 dígitos).",
-  );
+  .trim()
+  .max(24)
+  .regex(/^[\d.\-\s]+$/, "CPF inválido.")
+  .transform(normalizeCpf);
 export const profileSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .email()
-    .max(160)
-    .refine(
-      (v) => v.endsWith("@example.com"),
-      "Use e-mail fictício @example.com.",
-    ),
-  phone: z
-    .string()
-    .max(24)
-    .refine(
-      (v) => !/[1-9]/.test(v),
-      "Use telefone ilustrativo somente com zeros.",
-    ),
-  academic: text.min(1),
-  nationality: text,
-  gender: text,
+  email: z.string().trim().email("E-mail inválido.").max(160),
+  phone: z.string().trim().max(40).default(""),
+  academic: optionalText,
+  nationality: optionalText,
+  gender: optionalText,
 });
-export const linkSchema = z
-  .object({
-    id: z.string().max(80).optional(),
-    enrollment: z
-      .string()
-      .regex(
-        /^\d{1,20}$/,
-        "Informe uma matrícula de exemplo, preservando zeros.",
+export const linkSchema = z.object({
+  id: z.string().max(80).default(""),
+  enrollment: text
+    .regex(/^\d{0,20}$/, "Matrícula deve conter até 20 dígitos.")
+    .default(""),
+  inep: text
+    .regex(/^(\d{8})?$/, "Código INEP deve conter oito dígitos.")
+    .default(""),
+  gre: optionalText,
+  city: optionalText,
+  school: optionalText,
+  function: optionalText,
+  curricular: optionalText,
+  representative: optionalText,
+});
+export function linkIdentity(link: {
+  enrollment: string;
+  inep?: string;
+  function?: string;
+  curricular?: string;
+  id?: string;
+}) {
+  return link.enrollment
+    ? `matricula:${link.enrollment}`
+    : link.inep
+      ? JSON.stringify([link.inep, link.function || "", link.curricular || ""])
+      : `legado:${link.id || ""}`;
+}
+const personBase = profileSchema.extend({
+  name: text.min(1, "Nome completo é obrigatório."),
+  links: z.array(linkSchema).min(1).max(50),
+});
+function verifyLinks(
+  value: { links: z.infer<typeof linkSchema>[] },
+  context: z.RefinementCtx,
+  legacy: boolean,
+) {
+  const used = new Set<string>();
+  value.links.forEach((link, index) => {
+    if (!link.inep && !(legacy && link.id))
+      context.addIssue({
+        code: "custom",
+        path: ["links", index, "inep"],
+        message: "Código INEP é obrigatório para novos vínculos.",
+      });
+    const key = linkIdentity(link);
+    if (used.has(key))
+      context.addIssue({
+        code: "custom",
+        path: ["links", index],
+        message: "Vínculo ou matrícula duplicada nesta pessoa.",
+      });
+    used.add(key);
+  });
+}
+export function createPersonSchema(synthetic = false) {
+  return personBase
+    .extend({
+      cpf: cpfText.refine(
+        (value) => validCpf(value) || (synthetic && /^000\d{8}$/.test(value)),
+        "CPF inválido: confira os dígitos verificadores.",
       ),
-    gre: text,
-    city: text,
-    school: text,
-    representative: text.min(1),
-  })
-  .refine(
-    (v) =>
-      institutions
-        .find((g) => g.gre === v.gre)
-        ?.cities.find((c) => c.name === v.city)
-        ?.schools.includes(v.school),
-    "Escolha GRE, município e escola de exemplo compatíveis.",
-  );
-export const personSchema = profileSchema
+    })
+    .superRefine((value, context) => verifyLinks(value, context, false));
+}
+export function createCollaboratorSchema(synthetic = false) {
+  return z.object({
+    name: text.min(1, "Nome completo é obrigatório."),
+    cpf: cpfText.refine((value) => validCpf(value) || (synthetic && /^000\d{8}$/.test(value)), "CPF inválido: confira os dígitos verificadores."),
+    email: profileSchema.shape.email,
+    phone: profileSchema.shape.phone,
+    role: z.enum(["admin", "supervisor"]),
+    sector: optionalText,
+    teamFunction: optionalText,
+  });
+}
+export const collaboratorUpdateSchema = createCollaboratorSchema().extend({
+  cpf: cpfText.refine((value) => /^\d{11}$/.test(value), "CPF inválido."),
+});
+export type CollaboratorInput = z.infer<ReturnType<typeof createCollaboratorSchema>>;
+export const personSchema = createPersonSchema();
+// CPF já cadastrado identifica o legado; não autoriza criar outra conta.
+export const existingPersonImportSchema = personBase
+  .extend({ cpf: cpfText.refine((value) => /^\d{11}$/.test(value), "CPF inválido.") })
+  .superRefine((value, context) => verifyLinks(value, context, false));
+// Cadastros antigos conservam CPF/INEP incompletos; somente novos vínculos exigem INEP.
+export const personUpdateSchema = personBase
   .extend({
-    name: text
-      .min(3)
-      .refine(
-        (v) => /exemplo|fict[ií]ci/i.test(v),
-        "Use um nome explicitamente fictício (Exemplo ou Fictício).",
-      ),
-    cpf: fictitiousCpf,
-    links: z.array(linkSchema).min(1).max(10),
+    cpf: cpfText.refine((value) => /^\d{11}$/.test(value), "CPF inválido."),
   })
-  .refine(
-    (v) => new Set(v.links.map((l) => l.enrollment)).size === v.links.length,
-    "Não repita a mesma matrícula nesta pessoa.",
-  );
+  .superRefine((value, context) => verifyLinks(value, context, true));
+export type PersonInput = z.infer<typeof personSchema>;
 export const passwordSchema = z
   .string()
   .min(15, "Use uma senha com pelo menos 15 caracteres.")
@@ -74,5 +126,5 @@ export const passwordSchema = z
 export const loginSchema = z.object({
   cpf: z.string().max(24),
   password: z.string().min(1).max(128),
-  role: z.enum(["participante", "admin"]),
+  role: z.enum(["participante", "admin", "supervisor"]),
 });

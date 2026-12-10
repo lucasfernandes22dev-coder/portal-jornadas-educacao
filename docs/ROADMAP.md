@@ -1,5 +1,13 @@
 # Roadmap
 
+## V1.3 solicitada — 10/12/2026
+
+Supervisor e Gestão de Colaboradores conforme ESPECIFICACAO_V1_3.md; matriz PERMISSOES.md. O número solicitado não implementa o antigo módulo V1.3 de relatórios do planejamento histórico. Apenas capacidades futuras reservadas; credenciamento, avaliações, relatórios e emissão de certificados continuam futuros. Gestão de eventos preservada internamente e fora dos menus, sem retomar sua expansão.
+
+## V1.2 solicitada — 09/12/2026
+
+Organização administrativa e importação institucional implementadas conforme ESPECIFICACAO_V1_2.md e IMPLEMENTACAO_V1_2.md. A versão solicitada não corresponde ao antigo número V1.2 de avaliações no planejamento histórico abaixo; avaliações continuam futuras. Certificação permanece somente visual. Sem infraestrutura externa, publicação ou dados reais.
+
 ## Revisão de escopo — 04/12/2026
 
 Por solicitação posterior, Meus Certificados passa a ser somente uma página visual independente, sem organização anual, importação, emissão ou download. A disponibilização funcional preparada na central anterior foi desativada; dados/modelos preservados. Minhas Inscrições mantém anos e gerenciamento de registros não cancelados. Funcionalidades de certificação dependem de nova solicitação; não há antecipação de módulos.

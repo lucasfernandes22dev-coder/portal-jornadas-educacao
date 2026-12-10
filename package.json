@@ -9,7 +9,7 @@
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/domain.test.ts tests/account.test.ts tests/participant-records.test.ts",
+    "test": "tsx --test tests/domain.test.ts tests/account.test.ts tests/participant-records.test.ts tests/admin-v12.test.ts tests/supervisor.test.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

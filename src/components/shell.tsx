@@ -5,9 +5,14 @@ import { Menu, UserRound, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { JourneyBrand } from "./journey-brand";
 import { GefdpLogo } from "./brand-assets";
+import { usePortal } from "./portal-provider";
+import { ParticipantHeaderProfile } from "./participant-header-profile";
+import profileStyles from "./participant-header-profile.module.css";
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { account, clearAccount, refresh } = usePortal();
+  const profile = account && !account.mustChange ? account : null;
   const links = [
     { href: "/", label: "Início" },
     { href: "/#sobre", label: "Sobre o portal" },
@@ -26,7 +31,9 @@ export function Shell({ children }: { children: ReactNode }) {
         </span>
       </div>
       <header className="site-header">
-        <div className="container header-inner">
+        <div
+          className={`container header-inner${profile ? ` ${profileStyles.header}` : ""}`}
+        >
           <Link href="/" className="brand">
             <JourneyBrand />
             <span className="sr-only"> — início do portal</span>
@@ -55,15 +62,29 @@ export function Shell({ children }: { children: ReactNode }) {
                 {l.label}
               </Link>
             ))}
-            <Link
-              href="/participante"
-              className="button button-small"
-              onClick={() => setOpen(false)}
-            >
-              <UserRound size={17} />
-              Área do participante
-            </Link>
+            {!profile && (
+              <Link
+                href="/participante"
+                className="button button-small"
+                onClick={() => setOpen(false)}
+              >
+                <UserRound size={17} />
+                Área do participante
+              </Link>
+            )}
           </nav>
+          {profile && (
+            <ParticipantHeaderProfile
+              key={`${pathname}:${profile.id}`}
+              name={profile.name}
+              role={profile.role}
+              onSignedOut={() => {
+                clearAccount();
+                void refresh();
+              }}
+              onNavigate={() => setOpen(false)}
+            />
+          )}
         </div>
       </header>
       <main id="conteudo" tabIndex={-1}>

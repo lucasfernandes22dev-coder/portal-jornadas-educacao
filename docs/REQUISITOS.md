@@ -1,5 +1,25 @@
 # Requisitos iniciais
 
+## V1.3 — Supervisor e Gestão de Colaboradores — 10/12/2026
+
+Escopo vigente em [ESPECIFICACAO_V1_3.md](ESPECIFICACAO_V1_3.md) e matriz em [PERMISSOES.md](PERMISSOES.md). Reutilizar autenticação/senha obrigatória para três perfis. Administrador gerencia colaboradores/participantes; supervisor consulta participantes e opera eventos existentes/inscrições conforme regras, sem criação/restauração de eventos, importação, alterações cadastrais ou gestão de contas. Restrições no servidor e nos menus; sem aba Eventos e Inscrições ou módulos futuros.
+
+Colaboradores exclusiva de administrador: totais, pesquisa nome/CPF/e-mail, filtros perfil/situação, listagem, consulta/cadastro/edição, mudança admin/supervisor, reset de terceiros, ativação/desativação; sem logs. Quatro obrigatórios (nome/CPF/e-mail/perfil), opcionais telefone/setor/função, sem vínculo escolar. Senha temporária individual em novas contas e troca obrigatória. Revogar sessões por alteração de papel/situação; proteger último administrador ativo em transação.
+
+Separar vínculos e contatos operacionais do cadastro institucional, mantendo uma credencial por CPF e contexto de sessão explícito. Associações individuais não duplicam senha/conta; importação não cria colaboradores nem habilita automaticamente CPF só de colaborador. Preservar dados/senhas/vínculos/inscrições/auditoria, home, eventos públicos, área do participante, fontes e paleta. Testar permissões com chamadas diretas, concorrência, revogação e navegação desktop/mobile, somente com dados sintéticos. Commit/push após aprovação.
+
+## V1.2 — administração e importação institucional — 09/12/2026
+
+Requisitos vigentes em [ESPECIFICACAO_V1_2.md](ESPECIFICACAO_V1_2.md), implementados conforme [regras de cadastro/importação, limites e migração](IMPLEMENTACAO_V1_2.md). Esta revisão substitui as restrições históricas de campos obrigatórios, importação e cabeçalho administrativo abaixo. Quatro obrigatórios (nome/CPF/e-mail/INEP), opcionais vazios, vínculos com INEP/função/componente, conta única por CPF, prévia sem gravação e confirmação explícita sem sobrescrever existentes. Administração abre participantes, sem aba de eventos ou logs visíveis; rotas/dados/auditoria preservados. Perfil participante continua só leitura. Testes só com dados sintéticos e commit/push após aprovação.
+
+## Cabeçalho personalizado para participante — 09/12/2026
+
+- Visitante, participante com senha obrigatória pendente e administrador mantêm o cabeçalho atual: Início, Sobre o portal, Eventos e Área do participante. Perfil personalizado somente para conta participante com sessão validada no servidor e `mustChange=false`; confirmação cadastral legada não é reintroduzida.
+- Substituir o botão de acesso por avatar circular padrão, primeiro/último nome da conta e seta. Nome completo e identificação Participante no menu, com Meus dados → /participante/perfil, Minhas inscrições → /participante/inscricoes, Meus certificados → /participante/certificados e Sair → revogar sessão pela API existente e retornar à home pública.
+- Fechar ao selecionar atalho, clicar fora, sair por Tab ou pressionar Escape; devolver foco ao acionador com Escape e oferecer Enter/Espaço, setas, Home/End. Erro de logout deve ser visível e permitir nova tentativa, sem simular encerramento da sessão.
+- Usar sessão/contexto existentes, sem localStorage, nomes de exemplo fixos no componente, CPF/contatos no cabeçalho, novos campos, fotos, upload ou edição institucional. Login e troca de senha seguem redirecionamentos existentes, reidratando a sessão do servidor; navegação pública mantém o perfil.
+- Preservar estrutura/identidade/fontes, home, cartões/detalhes de eventos, páginas internas, banco e fluxo administrativo. Nome compacto com truncamento; em celulares estreitos, avatar/seta acionam o menu com nome acessível e nome completo ao abrir. Testar acesso anônimo, senha inicial, login habitual, atalhos, sessão, logout/falha, teclado, nomes extensos e responsividade. Commit/push somente após aprovação desta revisão.
+
 ## Ajustes pontuais: inscrições, certificados e agenda — 04/12/2026
 
 - Menu desktop/mobile com Meu Perfil, Minhas Inscrições e Meus Certificados; senha e saída preservadas. Perfil continua como entrada após login/troca obrigatória, sem modificar seus cartões ou permitir edição institucional.

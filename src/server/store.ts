@@ -17,6 +17,8 @@ import type {
   Role,
 } from "@/lib/account-types";
 import { hashPassword, verifyPassword } from "./password";
+import { migrateProfessionalLinks, migrateAccessRoles } from "./account-migrations";
+import { can, isStaffRole, type Permission } from "@/lib/permissions";
 
 type AccountRow = Omit<AccountView, "links" | "mustChange" | "confirmed"> & {
   hash: string;
@@ -69,6 +71,14 @@ export function db() {
         issuedAt TEXT NOT NULL,
         revokedAt TEXT
       );`);
+    try {
+      migrateProfessionalLinks(conn);
+      migrateAccessRoles(conn);
+    } catch (error) {
+      if (conn.isTransaction) conn.exec("ROLLBACK");
+      conn.close();
+      throw error;
+    }
     globalDb.portalDb = conn;
   }
   return globalDb.portalDb;
@@ -115,16 +125,28 @@ export function accountRow(id: string) {
     )
     .get(id) as AccountRow | undefined;
 }
-export function accountView(id: string): AccountView | null {
+export function accountView(id: string, requestedRole?: Role): AccountView | null {
   const row = accountRow(id);
   if (!row) return null;
+  const membership = (requestedRole
+    ? db().prepare("SELECT role,status FROM account_roles WHERE accountId=? AND role=?").get(id, requestedRole)
+    : db().prepare("SELECT role,status FROM account_roles WHERE accountId=? ORDER BY CASE WHEN role=? THEN 0 ELSE 1 END,role LIMIT 1").get(id, row.role)) as { role: Role; status: AccountView["status"] } | undefined;
+  if (!membership) return null;
   const { hash: _hash, ...safe } = row;
   void _hash;
+  const profile = isStaffRole(membership.role)
+    ? db().prepare("SELECT name,email,phone FROM collaborators WHERE accountId=?").get(id) as { name: string; email: string; phone: string } | undefined
+    : undefined;
+  if (isStaffRole(membership.role) && !profile) return null;
   return {
     ...safe,
+    ...profile,
+    role: membership.role,
+    status: membership.status,
     mustChange: !!row.mustChange,
     confirmed: !!row.confirmed,
-    links: linksFor(row.personId),
+    links: isStaffRole(membership.role) ? [] : linksFor(row.personId),
+    ...(isStaffRole(membership.role) ? { academic: "", nationality: "", gender: "" } : {}),
   };
 }
 export async function ready() {
@@ -191,8 +213,13 @@ export async function seed() {
           now,
           null,
         );
+      db().prepare("INSERT INTO account_roles VALUES(?,?,?)").run(`conta-${id}`, role, "ativo");
+      if (role === "admin")
+        db().prepare("INSERT INTO collaborators VALUES(?,?,?,?,?,?,?,?)").run(`conta-${id}`, name, email, demoProfile.phone, "", "", now, now);
       db()
-        .prepare("INSERT INTO links VALUES(?,?,?,?,?,?,?)")
+        .prepare(
+          "INSERT INTO links(id,personId,enrollment,gre,city,school,representative) VALUES(?,?,?,?,?,?,?)",
+        )
         .run(
           `vinculo-${id}`,
           id,
@@ -211,15 +238,17 @@ export async function seed() {
 }
 export const tokenHash = (token: string) =>
   createHash("sha256").update(token).digest("hex");
-export function newSession(accountId: string) {
+export function newSession(accountId: string, accessRole?: Role) {
+  const account = accountView(accountId, accessRole);
+  if (!account || account.status !== "ativo") throw new AccessError("Acesso indisponível.", 401);
   const token = randomBytes(32).toString("base64url");
   const now = Date.now();
   db()
     .prepare("DELETE FROM sessions WHERE expires<? OR touched<?")
     .run(now, now - 1800000);
   db()
-    .prepare("INSERT INTO sessions VALUES(?,?,?,?)")
-    .run(tokenHash(token), accountId, now + 28800000, now);
+    .prepare("INSERT INTO sessions(hash,accountId,expires,touched,accessRole) VALUES(?,?,?,?,?)")
+    .run(tokenHash(token), accountId, now + 28800000, now, account.role);
   return token;
 }
 export function sessionAccount(token?: string, touch = true) {
@@ -228,9 +257,9 @@ export function sessionAccount(token?: string, touch = true) {
   const session = db()
     .prepare("SELECT * FROM sessions WHERE hash=? AND expires>? AND touched>?")
     .get(tokenHash(token), now, now - 1800000) as
-    { accountId: string; touched: number } | undefined;
+    { accountId: string; touched: number; accessRole: Role } | undefined;
   if (!session) return null;
-  const account = accountView(session.accountId);
+  const account = accountView(session.accountId, session.accessRole);
   if (!account || account.status !== "ativo") return null;
   if (touch && now - session.touched > 60000)
     db()
@@ -258,22 +287,30 @@ export function requireRole(
   onboarding = false,
 ): AccountView {
   if (!account) throw new AccessError("Entre novamente para continuar.", 401);
+  if (account.status !== "ativo") throw new AccessError("Acesso não autorizado.", 403);
   if (role && account.role !== role)
     throw new AccessError("Acesso não autorizado.", 403);
   if (!onboarding && account.mustChange)
     throw new AccessError("Altere sua senha para continuar.", 403);
   return account;
 }
+export function requirePermission(account: AccountView | null, permission: Permission) {
+  const actor = requireRole(account);
+  if (!can(actor.role, permission)) throw new AccessError("Acesso não autorizado.", 403);
+  return actor;
+}
 export function destination(account: AccountView) {
   if (account.mustChange)
-    return account.role === "admin"
+    return isStaffRole(account.role)
       ? "/admin/alterar-senha"
       : "/participante/alterar-senha";
-  return account.role === "admin" ? "/admin" : "/participante/perfil";
+  return isStaffRole(account.role)
+    ? "/admin/participantes"
+    : "/participante/perfil";
 }
 export async function login(cpf: string, password: string, role: Role) {
   await ready();
-  const key = tokenHash(`${role}:${cpf}`);
+  const key = tokenHash(`${isStaffRole(role) ? "staff" : role}:${cpf}`);
   const now = Date.now();
   const bucket = (k: string) =>
     db().prepare("SELECT count,since FROM attempts WHERE key=?").get(k) as
@@ -309,12 +346,15 @@ export async function login(cpf: string, password: string, role: Role) {
   try {
     return transaction(() => {
       const current = row && accountRow(row.id);
+      const staffRole = row && role === "admin"
+        ? db().prepare("SELECT role FROM account_roles WHERE accountId=? AND role IN ('admin','supervisor')").get(row.id)?.role as Role | undefined
+        : role;
+      const access = current && staffRole && accountView(current.id, staffRole);
       if (
         !correct ||
         !current ||
         current.hash !== row?.hash ||
-        current.status !== "ativo" ||
-        current.role !== role
+        !access || access.status !== "ativo"
       )
         throw new AccessError(
           "CPF ou senha inválidos. Verifique os dados e tente novamente.",
@@ -332,8 +372,8 @@ export async function login(cpf: string, password: string, role: Role) {
         .run(nowIso, nowIso, current.id);
       audit(current.id, "login", current.id);
       return {
-        account: accountView(current.id)!,
-        token: newSession(current.id),
+        account: accountView(current.id, access.role)!,
+        token: newSession(current.id, access.role),
       };
     });
   } catch (error) {
@@ -360,7 +400,7 @@ export function visibleState(account: AccountView | null): PortalState {
     registrations: state.registrations.flatMap((r, index) => {
       if (
         account &&
-        (account.role === "admin" || r.participantId === account.personId)
+        (can(account.role, "registrations:read") || (account.role === "participante" && r.participantId === account.personId))
       )
         return [r];
       if (r.status !== "inscrito") return [];
@@ -420,9 +460,12 @@ export function mutatePortal(
     } else if (action.type === "cancel") {
       const id = action.id;
       const r = state.registrations.find((item) => item.id === id);
-      if (!r || (actor.role !== "admin" && r.participantId !== actor.personId))
+      if (!r || (!can(actor.role, "registrations:manage") && (actor.role !== "participante" || r.participantId !== actor.personId)))
         throw new AccessError("Inscrição não encontrada.", 404);
-    } else requireRole(actor, "admin");
+    } else if (action.type === "save-event") {
+      const eventId = action.event.id;
+      requirePermission(actor, state.events.some((event) => event.id === eventId) ? "events:update" : "events:create");
+    } else requirePermission(actor, "events:create");
     const next = portalReducer(state, action);
     // Reducer rejeita ações inválidas sem alterar as coleções.
     if (
@@ -443,13 +486,20 @@ export function mutatePortal(
   });
 }
 export function listAccounts() {
-  return (
-    db()
-      .prepare(
-        "SELECT id FROM accounts WHERE role='participante' ORDER BY createdAt DESC",
-      )
-      .all() as { id: string }[]
-  ).map((r) => accountView(r.id)!);
+  const links = new Map<string, ProfessionalLink[]>();
+  for (const link of db().prepare("SELECT * FROM links ORDER BY enrollment").all() as ProfessionalLink[]) {
+    const list = links.get(link.personId) || [];
+    list.push({ ...link });
+    links.set(link.personId, list);
+  }
+  // Duas consultas para toda a base, sem expor hashes ou consultar cada conta.
+  return (db().prepare(`SELECT a.id,a.personId,r.role,r.status,a.mustChange,a.confirmed,
+    a.lastAccess,a.createdAt,a.updatedAt,a.lastReset,p.cpf,p.name,p.email,p.phone,
+    p.academic,p.nationality,p.gender FROM accounts a JOIN people p ON p.id=a.personId
+    JOIN account_roles r ON r.accountId=a.id AND r.role='participante'
+    ORDER BY a.createdAt DESC`).all() as Omit<AccountRow, "hash">[])
+    .map((row): AccountView => ({ ...row, mustChange: !!row.mustChange,
+      confirmed: !!row.confirmed, links: links.get(row.personId) || [] }));
 }
 export function accountAudit(id: string) {
   return (
@@ -464,10 +514,15 @@ export function saveLinks(
   personId: string,
   links: Omit<ProfessionalLink, "personId">[],
 ) {
-  db().prepare("DELETE FROM links WHERE personId=?").run(personId);
   for (const l of links)
     db()
-      .prepare("INSERT INTO links VALUES(?,?,?,?,?,?,?)")
+      .prepare(
+        `INSERT INTO links(id,personId,enrollment,gre,city,school,representative,inep,function,curricular)
+        VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET
+        enrollment=excluded.enrollment,gre=excluded.gre,city=excluded.city,school=excluded.school,
+        representative=excluded.representative,inep=excluded.inep,function=excluded.function,curricular=excluded.curricular
+        WHERE links.personId=excluded.personId`,
+      )
       .run(
         l.id || randomUUID(),
         personId,
@@ -476,6 +531,9 @@ export function saveLinks(
         l.city,
         l.school,
         l.representative,
+        l.inep || "",
+        l.function || "",
+        l.curricular || "",
       );
 }
 export function saveProfile(

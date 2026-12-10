@@ -1,6 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import type { AccountView, AuditView } from "@/lib/account-types";
+import type { AccountView } from "@/lib/account-types";
 import { academicOptions, institutions } from "@/data/demo";
 import { postJson } from "@/lib/api-client";
 import { blankLink, LinksFields, type LinkInput } from "./professional-links";
@@ -14,25 +14,12 @@ type PersonInput = {
   gender: string;
   links: LinkInput[];
 };
-const auditLabels: Record<string, string> = {
-  login: "Acesso realizado",
-  senha_alterada: "Senha pessoal alterada",
-  senha_redefinida: "Senha redefinida pela administração",
-  participante_criado: "Cadastro criado",
-  participante_importado: "Cadastro importado",
-  participante_editado: "Cadastro atualizado",
-  acesso_bloqueado: "Acesso bloqueado",
-  acesso_desbloqueado: "Acesso desbloqueado",
-  cadastro_conferido: "Conferência cadastral concluída",
-  perfil_atualizado: "Perfil atualizado",
-  vinculos_atualizados: "Vínculos atualizados",
-};
 const blankPerson = (): PersonInput => ({
   name: "",
   cpf: "",
   email: "",
-  phone: "(00) 00000-0000",
-  academic: academicOptions[0],
+  phone: "",
+  academic: "",
   nationality: "",
   gender: "",
   links: [blankLink()],
@@ -50,6 +37,7 @@ function PersonEditor({
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [password, setPassword] = useState("");
+  const [reusedMessage, setReusedMessage] = useState("");
   function field(key: keyof Omit<PersonInput, "links">, v: string) {
     setValue((s) => ({ ...s, [key]: v }));
   }
@@ -63,7 +51,10 @@ function PersonEditor({
         id: account?.id,
         person: value,
       });
-      if (!account) setPassword(data.accounts[0].password);
+      if (!account) {
+        setPassword(data.accounts[0].password);
+        if (data.reusedCredential) setReusedMessage(data.message);
+      }
       await onSave();
       if (account) onClose();
     } catch (err) {
@@ -81,10 +72,10 @@ function PersonEditor({
         </button>
       </div>
       <p>
-        Somente pessoas fictícias: nome com “Exemplo” ou “Fictício”, CPF
-        iniciado por 000 e e-mail @example.com.
+        Obrigatórios: nome completo, CPF, e-mail e código INEP. Os demais campos
+        podem ficar vazios. Nesta etapa, utilize somente dados sintéticos.
       </p>
-      {password ? (
+      {reusedMessage ? <div className="notice" role="status">{reusedMessage}</div> : password ? (
         <div className="notice" role="status">
           <strong>Conta criada. Anote a senha temporária agora.</strong>
           <p>
@@ -99,7 +90,7 @@ function PersonEditor({
         <form onSubmit={submit}>
           <div className="form-grid">
             <label>
-              Nome fictício *
+              Nome completo *
               <input
                 required
                 value={value.name}
@@ -108,7 +99,7 @@ function PersonEditor({
               />
             </label>
             <label>
-              CPF fictício *
+              CPF *
               <input
                 required
                 readOnly={!!account}
@@ -119,7 +110,7 @@ function PersonEditor({
               />
             </label>
             <label>
-              E-mail de exemplo *
+              E-mail *
               <input
                 required
                 type="email"
@@ -129,10 +120,10 @@ function PersonEditor({
               />
             </label>
             <label>
-              Telefone ilustrativo
+              Telefone
               <input
                 value={value.phone}
-                maxLength={24}
+                maxLength={40}
                 onChange={(e) => field("phone", e.target.value)}
               />
             </label>
@@ -142,6 +133,10 @@ function PersonEditor({
                 value={value.academic}
                 onChange={(e) => field("academic", e.target.value)}
               >
+                <option value="">Não informado</option>
+                {value.academic && !academicOptions.includes(value.academic) && (
+                  <option>{value.academic}</option>
+                )}
                 {academicOptions.map((o) => (
                   <option key={o}>{o}</option>
                 ))}
@@ -181,14 +176,14 @@ function PersonEditor({
     </section>
   );
 }
-export function ParticipantManager({ initial }: { initial: AccountView[] }) {
+export function ParticipantManager({ initial, readOnly = false }: { initial: AccountView[]; readOnly?: boolean }) {
   const [accounts, setAccounts] = useState(initial);
   const [search, setSearch] = useState("");
   const [gre, setGre] = useState("");
   const [school, setSchool] = useState("");
   const [status, setStatus] = useState("");
+  const [page, setPage] = useState(0);
   const [selected, setSelected] = useState<AccountView | null>(null);
-  const [history, setHistory] = useState<AuditView[]>([]);
   const [editing, setEditing] = useState(false);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
@@ -216,7 +211,6 @@ export function ParticipantManager({ initial }: { initial: AccountView[] }) {
       const d = await r.json();
       if (!r.ok) throw new Error(d.error);
       setSelected(d.account);
-      setHistory(d.audit);
       setEditing(false);
       setCreating(false);
     } catch (e) {
@@ -236,7 +230,6 @@ export function ParticipantManager({ initial }: { initial: AccountView[] }) {
       if (action === "reset") setTemporary(d.password);
       else {
         setSelected(d.account);
-        setHistory(d.audit);
       }
       setConfirm("");
       setNotice(
@@ -253,7 +246,6 @@ export function ParticipantManager({ initial }: { initial: AccountView[] }) {
         if (r.ok) {
           const fresh = await r.json();
           setSelected(fresh.account);
-          setHistory(fresh.audit);
         }
       }
     } catch (e) {
@@ -277,14 +269,17 @@ export function ParticipantManager({ initial }: { initial: AccountView[] }) {
           ? a.status === "ativo" && a.mustChange
           : a.status === status)),
   );
-  const schools = institutions
+  const schools = [...new Set([...institutions
     .filter((g) => !gre || g.gre === gre)
-    .flatMap((g) => g.cities.flatMap((c) => c.schools));
+    .flatMap((g) => g.cities.flatMap((c) => c.schools)),
+    ...accounts.flatMap((a) => a.links.filter((l) => !gre || l.gre === gre).map((l) => l.school))])].filter(Boolean);
+  const gres = [...new Set([...institutions.map((g) => g.gre), ...accounts.flatMap((a) => a.links.map((l) => l.gre))])].filter(Boolean);
+  const currentPage = Math.min(page, Math.max(0, Math.ceil(filtered.length / 50) - 1));
   return (
     <>
       <div className="section-heading">
         <h2>Profissionais cadastrados</h2>
-        <button
+        {!readOnly && <button
           className="button"
           onClick={() => {
             setCreating(true);
@@ -293,14 +288,14 @@ export function ParticipantManager({ initial }: { initial: AccountView[] }) {
           }}
         >
           Novo participante
-        </button>
+        </button>}
       </div>
       <div className="filter-grid account-filters">
         <label>
           Buscar por nome, CPF ou matrícula
           <input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => { setSearch(e.target.value); setPage(0); }}
             maxLength={160}
           />
         </label>
@@ -311,17 +306,18 @@ export function ParticipantManager({ initial }: { initial: AccountView[] }) {
             onChange={(e) => {
               setGre(e.target.value);
               setSchool("");
+              setPage(0);
             }}
           >
             <option value="">Todas</option>
-            {institutions.map((g) => (
-              <option key={g.gre}>{g.gre}</option>
+            {gres.map((g) => (
+              <option key={g}>{g}</option>
             ))}
           </select>
         </label>
         <label>
           Escola
-          <select value={school} onChange={(e) => setSchool(e.target.value)}>
+          <select value={school} onChange={(e) => { setSchool(e.target.value); setPage(0); }}>
             <option value="">Todas</option>
             {schools.map((s) => (
               <option key={s}>{s}</option>
@@ -330,7 +326,7 @@ export function ParticipantManager({ initial }: { initial: AccountView[] }) {
         </label>
         <label>
           Situação da conta
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(0); }}>
             <option value="">Todas</option>
             <option value="ativo">Ativas</option>
             <option value="bloqueado">Bloqueadas</option>
@@ -344,7 +340,8 @@ export function ParticipantManager({ initial }: { initial: AccountView[] }) {
         </p>
       )}
       {notice && <p role="status">{notice}</p>}
-      {creating && (
+      {readOnly && <p className="small muted">Consulta de dados institucionais. Alterações são realizadas exclusivamente por administradores.</p>}
+      {!readOnly && creating && (
         <PersonEditor
           key="new"
           account={null}
@@ -352,7 +349,7 @@ export function ParticipantManager({ initial }: { initial: AccountView[] }) {
           onClose={() => setCreating(false)}
         />
       )}
-      {editing && selected && (
+      {!readOnly && editing && selected && (
         <PersonEditor
           key={selected.id}
           account={selected}
@@ -381,14 +378,18 @@ export function ParticipantManager({ initial }: { initial: AccountView[] }) {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((a) => (
+              {filtered.slice(currentPage * 50, currentPage * 50 + 50).map((a) => (
                 <tr key={a.id}>
                   <td>
                     {a.name}
                     <br />
                     {a.cpf}
                   </td>
-                  <td>{a.links.map((l) => l.enrollment).join(", ")}</td>
+                  <td>
+                    {a.links
+                      .map((l) => l.enrollment || "Não informado")
+                      .join(", ")}
+                  </td>
                   <td>
                     {a.status === "bloqueado"
                       ? "Bloqueada"
@@ -414,6 +415,13 @@ export function ParticipantManager({ initial }: { initial: AccountView[] }) {
           </table>
         </div>
       )}
+      {filtered.length > 50 && (
+        <div className="button-row" aria-label="Paginação dos participantes">
+          <button className="text-link" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Página anterior</button>
+          <span>Página {currentPage + 1} de {Math.ceil(filtered.length / 50)}</span>
+          <button className="text-link" disabled={(currentPage + 1) * 50 >= filtered.length} onClick={() => setPage(currentPage + 1)}>Próxima página</button>
+        </div>
+      )}
       {selected && !editing && (
         <section
           className="form-card account-detail"
@@ -424,7 +432,11 @@ export function ParticipantManager({ initial }: { initial: AccountView[] }) {
             <dt>CPF fictício</dt>
             <dd>{selected.cpf}</dd>
             <dt>E-mail</dt>
-            <dd>{selected.email}</dd>
+            <dd>{selected.email || "Não informado"}</dd>
+            <dt>Telefone</dt>
+            <dd>{selected.phone || "Não informado"}</dd>
+            <dt>Formação acadêmica</dt>
+            <dd>{selected.academic || "Não informado"}</dd>
             <dt>Criação</dt>
             <dd>
               {new Date(selected.createdAt).toLocaleString("pt-BR", {
@@ -449,11 +461,18 @@ export function ParticipantManager({ initial }: { initial: AccountView[] }) {
           <ul>
             {selected.links.map((l) => (
               <li key={l.id}>
-                {l.enrollment} · {l.gre} · {l.city} · {l.school}
+                Matrícula: {l.enrollment || "Não informado"} · INEP:{" "}
+                {l.inep || "Não informado"}
+                <br />
+                {l.gre || "Não informado"} · {l.city || "Não informado"} ·{" "}
+                {l.school || "Não informado"}
+                <br />
+                Função: {l.function || "Não informado"} · Componente curricular:{" "}
+                {l.curricular || "Não informado"}
               </li>
             ))}
           </ul>
-          <div className="button-row">
+          {!readOnly && <div className="button-row">
             <button
               className="button button-outline"
               onClick={() => setEditing(true)}
@@ -479,8 +498,8 @@ export function ParticipantManager({ initial }: { initial: AccountView[] }) {
                 ? "Bloquear acesso"
                 : "Desbloquear acesso"}
             </button>
-          </div>
-          {confirm && (
+          </div>}
+          {!readOnly && confirm && (
             <div className="notice">
               <p>
                 {confirm === "reset"
@@ -515,34 +534,6 @@ export function ParticipantManager({ initial }: { initial: AccountView[] }) {
               <p>Senha temporária — copie agora, pois não será recuperável:</p>
               <code>{temporary}</code>
             </div>
-          )}
-          <h3>Histórico de alterações</h3>
-          {history.length ? (
-            <ul className="audit-list">
-              {history.map((h) => (
-                <li key={h.id}>
-                  <strong>
-                    {auditLabels[h.action] || "Operação registrada"}
-                  </strong>{" "}
-                  ·{" "}
-                  {new Date(h.createdAt).toLocaleString("pt-BR", {
-                    timeZone: "America/Fortaleza",
-                  })}
-                  <br />
-                  <span className="small">
-                    Responsável:{" "}
-                    {h.actor === selected.id
-                      ? selected.name
-                      : h.actor === "sistema"
-                        ? "Sistema"
-                        : "Administração local"}
-                    . {h.details}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>Nenhuma alteração registrada.</p>
           )}
         </section>
       )}

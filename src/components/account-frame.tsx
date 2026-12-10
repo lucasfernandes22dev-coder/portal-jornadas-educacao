@@ -5,16 +5,11 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Award } from "lucide-react";
 import type { AccountView } from "@/lib/account-types";
 import { postJson } from "@/lib/api-client";
+import { isStaffRole, staffNavigation } from "@/lib/permissions";
 const participantLinks = [
   ["/participante/perfil", "Meu perfil"],
   ["/participante/inscricoes", "Minhas Inscrições"],
   ["/participante/certificados", "Meus Certificados"],
-];
-const adminLinks = [
-  ["/admin", "Eventos e inscrições"],
-  ["/admin/participantes", "Gestão de participantes"],
-  ["/admin/importar", "Importar base"],
-  ["/admin/alterar-senha", "Alterar senha"],
 ];
 export function AccountFrame({
   account,
@@ -34,13 +29,13 @@ export function AccountFrame({
         const response = await fetch("/api/acesso", { cache: "no-store" });
         if (!response.ok) return;
         const { account: current } = await response.json();
-        const login = account.role === "admin" ? "/admin/entrar" : "/entrar";
-        if (!current || current.id !== account.id) {
+        const login = isStaffRole(account.role) ? "/admin/entrar" : "/entrar";
+        if (!current || current.id !== account.id || current.role !== account.role) {
           window.location.replace(login);
           return;
         }
         const password =
-          current.role === "admin"
+          isStaffRole(current.role)
             ? "/admin/alterar-senha"
             : "/participante/alterar-senha";
         if (current.mustChange && pathname !== password)
@@ -65,7 +60,7 @@ export function AccountFrame({
     try {
       await postJson("/api/acesso", { action: "logout" });
       window.location.assign(
-        account.role === "admin" ? "/admin/entrar" : "/entrar",
+        isStaffRole(account.role) ? "/admin/entrar" : "/entrar",
       );
     } catch {
       setError("Não foi possível encerrar a sessão. Tente novamente.");
@@ -77,7 +72,7 @@ export function AccountFrame({
     <div className="container page-content account-page">
       <div className="page-heading">
         <div className="eyebrow">
-          {account.role === "admin"
+          {isStaffRole(account.role)
             ? "PAINEL ADMINISTRATIVO"
             : "ÁREA DO PARTICIPANTE"}{" "}
           · AMBIENTE LOCAL
@@ -88,17 +83,17 @@ export function AccountFrame({
       <div className="account-layout">
         <aside className="account-menu">
           <strong>
-            {account.role === "admin" ? "Administração" : "Minha área"}
+            {isStaffRole(account.role) ? "Administração" : "Minha área"}
           </strong>
           <nav
             aria-label={
-              account.role === "admin"
+              isStaffRole(account.role)
                 ? "Menu administrativo"
                 : "Menu do participante"
             }
           >
             {!pending &&
-              (account.role === "admin" ? adminLinks : participantLinks).map(
+              (isStaffRole(account.role) ? staffNavigation(account.role).map((item) => [item.href, item.label]) : participantLinks).map(
                 ([href, label]) => (
                   <Link
                     key={href}

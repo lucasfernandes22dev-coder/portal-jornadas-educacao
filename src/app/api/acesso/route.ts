@@ -85,7 +85,9 @@ export async function POST(request: Request) {
           "Escolha uma senha diferente da atual ou temporária.",
         );
       const hash = await hashPassword(input.password);
-      requireRole(await currentAccount(), undefined, true);
+      const current = requireRole(await currentAccount(), undefined, true);
+      if (current.id !== account.id || current.role !== account.role)
+        throw new AccessError("A sessão mudou. Entre novamente.", 401);
       if (accountRow(account.id)?.hash !== row.hash)
         throw new AccessError("A conta foi alterada. Entre novamente.", 401);
       transaction(() => {
@@ -97,14 +99,14 @@ export async function POST(request: Request) {
         revoke(account.id);
         audit(account.id, "senha_alterada", account.id);
       });
-      await setSession(newSession(account.id));
+      await setSession(newSession(account.id, account.role));
     } else if (["confirm", "profile", "links"].includes(body.action)) {
       throw new AccessError(
         "Dados cadastrais e vínculos são gerenciados exclusivamente pela administração.",
         403,
       );
     } else throw new AccessError("Operação não encontrada.", 404);
-    const updated = accountView(account.id)!;
+    const updated = accountView(account.id, account.role)!;
     return Response.json(
       { account: updated, next: destination(updated) },
       { headers: noStore },

@@ -1,4 +1,5 @@
-export type Role = "participante" | "admin";
+export type Role = "participante" | "admin" | "supervisor";
+export type StaffRole = Exclude<Role, "participante">;
 export type ProfessionalLink = {
   id: string;
   personId: string;
@@ -7,6 +8,9 @@ export type ProfessionalLink = {
   city: string;
   school: string;
   representative: string;
+  inep?: string;
+  function?: string;
+  curricular?: string;
 };
 export type AccountView = {
   id: string;
@@ -36,4 +40,9 @@ export type AuditView = {
   target: string;
   details: string;
   createdAt: string;
+};
+export type CollaboratorView = Pick<AccountView, "id" | "personId" | "name" | "cpf" | "email" | "phone" | "status" | "mustChange" | "createdAt" | "updatedAt"> & {
+  role: StaffRole;
+  sector: string;
+  teamFunction: string;
 };

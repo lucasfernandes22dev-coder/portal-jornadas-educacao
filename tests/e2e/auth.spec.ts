@@ -25,6 +25,7 @@ const person = {
   links: [
     {
       enrollment: "000020",
+      inep: "00000001",
       gre: institutions[0].gre,
       city: institutions[0].cities[0].name,
       school: institutions[0].cities[0].schools[0],
@@ -237,7 +238,7 @@ test("admin cria com múltiplos vínculos, edita, redefine, bloqueia e audita", 
     page.getByRole("region", { name: "Cadastro individual" }),
   ).toContainText("000021");
   await page.getByRole("button", { name: "Editar cadastro" }).click();
-  await page.getByLabel("Nome fictício").fill("Profissional Exemplo C Editado");
+  await page.getByLabel("Nome completo").fill("Profissional Exemplo C Editado");
   await page
     .getByRole("button", { name: "Salvar participante", exact: true })
     .click();
@@ -339,13 +340,15 @@ test("importação valida CSV e Excel antes de criar contas; lote duplicado é r
       },
     },
   });
-  expect(bad.status()).toBe(400);
+  expect(bad.status()).toBe(200);
+  expect((await bad.json()).canImport).toBe(false);
   const wb = new ExcelJS.Workbook();
   const sheet = wb.addWorksheet("Fictícios");
   sheet.addRow([
     "nome",
     "cpf",
     "email",
+    "Código INEP",
     "matricula",
     "gre",
     "cidade",
@@ -355,6 +358,7 @@ test("importação valida CSV e Excel antes de criar contas; lote duplicado é r
     person.name,
     person.cpf,
     person.email,
+    "00000001",
     "000030",
     person.links[0].gre,
     person.links[0].city,
@@ -364,6 +368,7 @@ test("importação valida CSV e Excel antes de criar contas; lote duplicado é r
     person.name,
     person.cpf,
     person.email,
+    "00000002",
     "000031",
     person.links[0].gre,
     person.links[0].city,
@@ -381,9 +386,9 @@ test("importação valida CSV e Excel antes de criar contas; lote duplicado é r
     },
   });
   expect(preview.status()).toBe(200);
-  const { people } = await preview.json();
-  expect(people).toHaveLength(1);
-  expect(people[0].links).toHaveLength(2);
+  const { token, counts } = await preview.json();
+  expect(counts.novo).toBe(1);
+  expect(counts.vinculo).toBe(1);
   expect(
     (await (await request.get("/api/admin/participantes")).json()).accounts,
   ).toHaveLength(2);
@@ -391,7 +396,8 @@ test("importação valida CSV e Excel antes de criar contas; lote duplicado é r
     (
       await apiPost(request, "/api/admin/participantes", {
         action: "import",
-        people,
+        token,
+        confirmed: true,
       })
     ).status(),
   ).toBe(200);
@@ -399,10 +405,11 @@ test("importação valida CSV e Excel antes de criar contas; lote duplicado é r
     (
       await apiPost(request, "/api/admin/participantes", {
         action: "import",
-        people,
+        token,
+        confirmed: true,
       })
     ).status(),
-  ).toBe(400);
+  ).toBe(410);
   expect(
     (await (await request.get("/api/admin/participantes")).json()).accounts,
   ).toHaveLength(3);
@@ -483,6 +490,7 @@ test("cadastro institucional é só leitura; múltiplos vínculos, inscrição e
         initial.links[0],
         {
           enrollment: "000009",
+          inep: "00000002",
           gre: otherGre.gre,
           city: otherGre.cities[0].name,
           school: otherGre.cities[0].schools[0],
@@ -571,7 +579,6 @@ test("cadastro institucional é só leitura; múltiplos vínculos, inscrição e
     "Telefone",
     "Nacionalidade",
     "Gênero",
-    "Código INEP",
     "Função",
     "Componente curricular",
   ]) {
@@ -582,6 +589,9 @@ test("cadastro institucional é só leitura; múltiplos vínculos, inscrição e
       await expect(row.locator("dd")).toHaveText("Não informado");
     expect(await rows.count(), label).toBeGreaterThan(0);
   }
+  const inepRows = content.locator("dl > div").filter({ has: page.locator("dt").filter({ hasText: /^Código INEP$/ }) });
+  await expect(inepRows.nth(0).locator("dd")).toHaveText("Não informado");
+  await expect(inepRows.nth(1).locator("dd")).toHaveText("00000002");
   await page.screenshot({
     path: `tmp/perfil-institucional-${test.info().project.name}.png`,
     fullPage: true,
