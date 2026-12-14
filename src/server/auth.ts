@@ -38,6 +38,17 @@ export function checkOrigin(request: Request) {
   )
     throw new AccessError("Origem da operação não autorizada.", 403);
 }
+/**
+ * Endereço do cliente para limites de login. Só é usado quando um proxy confiável é
+ * configurado em PORTAL_CLIENT_IP_HEADER (ex.: x-real-ip definido pelo nginx); cabeçalhos
+ * enviados diretamente pelo navegador não são confiáveis. Sem configuração, retorna "".
+ */
+export function clientAddress(request: Request) {
+  const header = process.env.PORTAL_CLIENT_IP_HEADER?.trim().toLowerCase();
+  if (!header) return "";
+  const value = request.headers.get(header)?.split(",")[0]?.trim() || "";
+  return /^[0-9a-f.:]{3,45}$/i.test(value) ? value : "";
+}
 export async function jsonBody(request: Request) {
   checkOrigin(request);
   if (!request.headers.get("content-type")?.includes("application/json"))
@@ -77,7 +88,10 @@ export async function setSession(token: string) {
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.PORTAL_COOKIE_SECURE === "true",
+    // HTTPS configurado exige Secure; no HTTP de loopback continua opcional.
+    secure:
+      process.env.PORTAL_COOKIE_SECURE === "true" ||
+      !!process.env.PORTAL_ORIGIN?.startsWith("https:"),
     path: "/",
     maxAge: 28800,
   });

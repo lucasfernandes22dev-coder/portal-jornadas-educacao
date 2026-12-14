@@ -30,12 +30,20 @@ export function PortalProvider({
   const [state, setState] = useState<PortalState>(initialData);
   const [account, setAccount] = useState<AccountView | null>(initialAccount);
   const pathname = usePathname();
+  const compact=pathname.startsWith("/admin/jornadas");
+  // Somente a gestão legada precisa das inscrições detalhadas.
+  const details=pathname.startsWith("/admin/eventos");
   const refreshVersion = useRef(0);
   const refresh = useCallback(async () => {
     const version = ++refreshVersion.current;
     try {
+      // A gestão tem sua própria projeção resumida; não carregar o documento completo em paralelo.
+      if(compact){
+        const access=await fetch("/api/acesso",{cache:"no-store"});if(!access.ok)throw new Error("Não foi possível verificar a sessão.");
+        const next=await access.json();if(version===refreshVersion.current)setAccount(next.account);return;
+      }
       const [data, access] = await Promise.all([
-        fetch("/api/portal", { cache: "no-store" }),
+        fetch(details ? "/api/portal?detalhes=1" : "/api/portal", { cache: "no-store" }),
         fetch("/api/acesso", { cache: "no-store" }),
       ]);
       if (!data.ok || !access.ok)
@@ -55,8 +63,9 @@ export function PortalProvider({
           "Não foi possível atualizar os dados. Verifique o servidor local e recarregue.",
       }));
     }
-  }, []);
+  }, [compact, details]);
   useEffect(() => {
+    if(pathname.startsWith("/admin/jornadas"))return;
     let active = true;
     void Promise.resolve().then(() => {
       if (active) return refresh();

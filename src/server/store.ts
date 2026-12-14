@@ -17,8 +17,10 @@ import type {
   Role,
 } from "@/lib/account-types";
 import { hashPassword, verifyPassword } from "./password";
-import { migrateProfessionalLinks, migrateAccessRoles } from "./account-migrations";
+import { migrateProfessionalLinks, migrateAccessRoles, migrateJourneyAssets } from "./account-migrations";
 import { can, isStaffRole, type Permission } from "@/lib/permissions";
+import { publicationOf,settingsFor } from "@/lib/journeys/model";
+import {registrationConfigFor,institutionalValues,missingInstitutional,validateAnswers} from "@/lib/journeys/registration-config";
 
 type AccountRow = Omit<AccountView, "links" | "mustChange" | "confirmed"> & {
   hash: string;
@@ -28,7 +30,22 @@ type AccountRow = Omit<AccountView, "links" | "mustChange" | "confirmed"> & {
 const globalDb = globalThis as typeof globalThis & {
   portalDb?: DatabaseSync;
   portalReady?: Promise<void>;
+  portalDummyHash?: Promise<string>;
 };
+/** Hash aleatório para CPF inexistente: mesmo custo de verificação, sem depender de contas de exemplo. */
+function dummyHash() {
+  return (globalDb.portalDummyHash ||= hashPassword(randomBytes(32).toString("base64url")));
+}
+/** Portal servido fora do loopback (PORTAL_ORIGIN definido), exceto bases isoladas de teste. */
+export const exposedDeployment = () =>
+  !!process.env.PORTAL_ORIGIN && process.env.PORTAL_TEST_MODE !== "1";
+export const LOGIN_LIMITS = {
+  windowMs: 900000,
+  cpfClient: 5,
+  cpf: 20,
+  client: 30,
+  global: 500,
+} as const;
 export function db() {
   if (!globalDb.portalDb) {
     // Base criada em execução; não incluir arquivos locais no rastreamento do build.
@@ -74,6 +91,7 @@ export function db() {
     try {
       migrateProfessionalLinks(conn);
       migrateAccessRoles(conn);
+      migrateJourneyAssets(conn);
     } catch (error) {
       if (conn.isTransaction) conn.exec("ROLLBACK");
       conn.close();
@@ -206,7 +224,8 @@ export async function seed() {
           role,
           "ativo",
           role === "admin" ? adminHash : participantHash,
-          role === "admin" ? 0 : 1,
+          // Senha de exemplo é pública: fora do loopback exige troca no primeiro acesso.
+          role === "admin" && !exposedDeployment() ? 0 : 1,
           role === "admin" ? 1 : 0,
           null,
           now,
@@ -308,31 +327,43 @@ export function destination(account: AccountView) {
     ? "/admin/participantes"
     : "/participante/perfil";
 }
-export async function login(cpf: string, password: string, role: Role) {
+/**
+ * client identifica a origem da requisição apenas quando há proxy confiável configurado
+ * (ver clientAddress em auth.ts). Sem ele, CPF+cliente equivale ao limite por CPF anterior.
+ */
+export async function login(cpf: string, password: string, role: Role, client = "") {
   await ready();
-  const key = tokenHash(`${isStaffRole(role) ? "staff" : role}:${cpf}`);
+  const scope = isStaffRole(role) ? "staff" : role;
   const now = Date.now();
+  const since = now - LOGIN_LIMITS.windowMs;
+  // Falhas de um cliente não bloqueiam o mesmo CPF vindo de outro cliente; o limite por CPF
+  // isolado é mais alto e o global só funciona como disjuntor contra abuso em massa.
+  const limits: [string, number][] = [
+    [tokenHash(`${scope}:${cpf}:${client}`), LOGIN_LIMITS.cpfClient],
+    ...(client ? [[tokenHash(`${scope}:${cpf}`), LOGIN_LIMITS.cpf] as [string, number], [tokenHash(`cliente:${client}`), LOGIN_LIMITS.client] as [string, number]] : []),
+    ["global", LOGIN_LIMITS.global],
+  ];
   const bucket = (k: string) =>
     db().prepare("SELECT count,since FROM attempts WHERE key=?").get(k) as
       { count: number; since: number } | undefined;
   const limited = (k: string, max: number) => {
     const b = bucket(k);
-    return !!b && b.since > now - 900000 && b.count >= max;
+    return !!b && b.since > since && b.count >= max;
   };
-  const windowSince = transaction(() => {
-    if (limited(key, 5) || limited("global", 60))
+  const windows = transaction(() => {
+    if (limits.some(([k, max]) => limited(k, max)))
       throw new AccessError(
         "Não foi possível entrar. Aguarde 15 minutos e tente novamente.",
         429,
       );
     // Reserva antes do hash para que requisições simultâneas não contornem o limite.
-    for (const k of [key, "global"])
+    for (const [k] of limits)
       db()
         .prepare(
           "INSERT INTO attempts VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN since<? THEN 1 ELSE count+1 END,since=CASE WHEN since<? THEN excluded.since ELSE since END",
         )
-        .run(k, now, now - 900000, now - 900000);
-    return bucket("global")!.since;
+        .run(k, now, since, since);
+    return new Map(limits.map(([k]) => [k, bucket(k)!.since]));
   });
   const row = db()
     .prepare(
@@ -340,8 +371,7 @@ export async function login(cpf: string, password: string, role: Role) {
     )
     .get(cpf) as
     { id: string; hash: string; status: string; role: string } | undefined;
-  const dummy = accountRow("conta-admin-demo")!;
-  const correct = await verifyPassword(password, row?.hash || dummy.hash);
+  const correct = await verifyPassword(password, row?.hash || (await dummyHash()));
   // Reconsulta após o hash: bloqueio/reset simultâneo deve invalidar o login.
   try {
     return transaction(() => {
@@ -360,12 +390,15 @@ export async function login(cpf: string, password: string, role: Role) {
           "CPF ou senha inválidos. Verifique os dados e tente novamente.",
           401,
         );
-      db().prepare("DELETE FROM attempts WHERE key=?").run(key);
-      db()
-        .prepare(
-          "UPDATE attempts SET count=MAX(0,count-1) WHERE key='global' AND since=?",
-        )
-        .run(windowSince);
+      // Sucesso limpa os contadores do CPF e devolve a reserva dos contadores compartilhados.
+      for (const [k] of limits.slice(0, client ? 2 : 1))
+        db().prepare("DELETE FROM attempts WHERE key=?").run(k);
+      for (const [k] of limits.slice(client ? 2 : 1))
+        db()
+          .prepare(
+            "UPDATE attempts SET count=MAX(0,count-1) WHERE key=? AND since=?",
+          )
+          .run(k, windows.get(k)!);
       const nowIso = new Date().toISOString();
       db()
         .prepare("UPDATE accounts SET lastAccess=?,updatedAt=? WHERE id=?")
@@ -391,37 +424,65 @@ export function portalState(): PortalState {
     ).data,
   );
 }
-export function visibleState(account: AccountView | null): PortalState {
+/**
+ * Projeção enviada ao navegador. Inscrições de terceiros viram linhas de ocupação agregadas
+ * por evento/atividades (`count`), sem dados pessoais: o tamanho cresce com as combinações de
+ * atividades, não com o número de inscrições.
+ * staffDetails=false: a equipe recebe a mesma projeção pública (usado fora da gestão legada,
+ * para não carregar dados pessoais de todas as inscrições em todas as páginas).
+ */
+export function visibleState(
+  account: AccountView | null,
+  { staffDetails = true }: { staffDetails?: boolean } = {},
+): PortalState {
   if (account?.mustChange) account = null;
   const state = portalState();
+  const events = account && can(account.role, "events:read") ? state.events : state.events.filter((event) => publicationOf(event) === "published" || (publicationOf(event) === "archived" && account?.role === "participante" && (state.registrations.some((r) => r.eventId === event.id && r.participantId === account.personId && r.status === "inscrito")||hasOwnJourneyHistory(account,event.id))));
+  const visible = new Set(events.map((event) => event.id));
+  const details = !!account && staffDetails && can(account.role, "registrations:read");
+  const registrations: Registration[] = [];
+  const occupancy = new Map<string, Registration>();
+  for (const r of state.registrations) {
+    if (!visible.has(r.eventId)) continue;
+    if (details || (account?.role === "participante" && r.participantId === account.personId)) {
+      registrations.push(r);
+      continue;
+    }
+    if (r.status !== "inscrito") continue;
+    const activityIds = [...r.activityIds].sort();
+    const key = JSON.stringify([r.eventId, activityIds]);
+    const row = occupancy.get(key);
+    if (row) row.count = (row.count ?? 1) + 1;
+    else
+      occupancy.set(key, {
+        id: `ocupacao-${occupancy.size}`,
+        eventId: r.eventId,
+        activityIds,
+        status: r.status,
+        count: 1,
+        participantId: "ocupacao",
+        professionalLinkId: undefined,
+        function: undefined,
+        inep: undefined,
+        enrollment: undefined,
+        gre: "",
+        city: "",
+        school: "",
+        academic: "",
+        representative: "",
+        nationality: "",
+        gender: "",
+      });
+  }
   return {
     ...state,
+    events,
     notice: "",
-    registrations: state.registrations.flatMap((r, index) => {
-      if (
-        account &&
-        (can(account.role, "registrations:read") || (account.role === "participante" && r.participantId === account.personId))
-      )
-        return [r];
-      if (r.status !== "inscrito") return [];
-      return [
-        {
-          ...r,
-          id: `ocupacao-${index}`,
-          participantId: "ocupacao",
-          professionalLinkId: undefined,
-          enrollment: undefined,
-          gre: "",
-          city: "",
-          school: "",
-          academic: "",
-          representative: "",
-          nationality: "",
-          gender: "",
-        },
-      ];
-    }),
+    registrations: [...registrations, ...occupancy.values()],
   };
+}
+export function hasOwnJourneyHistory(account:AccountView,eventId:string){
+ return !!db().prepare("SELECT id FROM participant_history WHERE eventId=? AND (personId=? OR (personId IS NULL AND cpf=?)) LIMIT 1").get(eventId,account.personId,account.cpf);
 }
 export function mutatePortal(
   account: AccountView | null,
@@ -443,6 +504,13 @@ export function mutatePortal(
           "Escolha um vínculo cadastrado da sua conta.",
           403,
         );
+      const event=state.events.find(e=>e.id===registration.eventId);
+      if(!event)throw new AccessError("Evento não encontrado.",404);
+      const config=registrationConfigFor(event);
+      if(config.version>0&&registration.formVersion!==config.version)throw new AccessError("O formulário de inscrição mudou. Recarregue antes de confirmar.",409);
+      const missing=missingInstitutional(config,institutionalValues(actor,link));if(missing)throw new AccessError(missing);
+      const result=validateAnswers(config,registration.answerValues||{});if(result.error)throw new AccessError(result.error);
+      const {questions:_questions,...formSnapshot}=config;void _questions;
       action = {
         ...action,
         registration: {
@@ -453,8 +521,17 @@ export function mutatePortal(
           city: link.city,
           school: link.school,
           representative: link.representative,
+          function: link.function||"",
+          inep: link.inep||"",
+          academic: actor.academic,
+          nationality:config.fields.nationality?.visible?actor.nationality:"",
+          gender:config.fields.gender?.visible?actor.gender:"",
+          answers:result.answers,
+          formVersion:config.version,
+          formSnapshot:structuredClone(formSnapshot),
         },
       };
+      delete action.registration.answerValues;
       if (state.registrations.some((r) => r.id === registration.id))
         throw new AccessError("Identificador de inscrição indisponível.");
     } else if (action.type === "cancel") {
@@ -464,9 +541,18 @@ export function mutatePortal(
         throw new AccessError("Inscrição não encontrada.", 404);
     } else if (action.type === "save-event") {
       const eventId = action.event.id;
+      if(state.events.find(event=>event.id===eventId)?.journey)throw new AccessError("Use Gestão de Jornadas para editar esta edição.",409);
       requirePermission(actor, state.events.some((event) => event.id === eventId) ? "events:update" : "events:create");
-    } else requirePermission(actor, "events:create");
-    const next = portalReducer(state, action);
+    } else requirePermission(actor, "events:restore");
+    let next = portalReducer(state, action);
+    const savedId=action.type==="save-event"?action.event.id:null;
+    if(savedId&&!state.events.some(e=>e.id===savedId)&&next.events!==state.events){
+      next.events=next.events.map(e=>{if(e.id!==savedId)return e;const journey=settingsFor(e);journey.publication="draft";journey.revision=1;journey.clock="live";return {...e,journey};});
+    }
+    if(action.type==="reset"){
+      const protectedEvents=state.events.filter(e=>e.journey||state.registrations.some(r=>r.eventId===e.id)||db().prepare("SELECT id FROM participant_history WHERE eventId=? OR (themeId=? AND eventTitle=? AND eventDate=?) LIMIT 1").get(e.id,e.themeId,e.title,e.date));
+      next={...next,events:[...next.events.filter(e=>!protectedEvents.some(p=>p.id===e.id)),...protectedEvents],registrations:state.registrations,notice:"Exemplos sem vínculos restaurados. Jornadas personalizadas e registros associados foram preservados."};
+    }
     // Reducer rejeita ações inválidas sem alterar as coleções.
     if (
       (action.type === "register" &&
@@ -474,6 +560,14 @@ export function mutatePortal(
       (action.type === "save-event" && next.events === state.events)
     )
       throw new AccessError(next.notice || "Operação inválida.");
+    if(action.type==="save-event"){
+      const old=state.events.find(e=>e.id===savedId);
+      if(old&&db().prepare("SELECT id FROM participant_history WHERE eventId IS NULL AND themeId=? AND eventTitle=? AND eventDate=? LIMIT 1").get(old.themeId,old.title,old.date)){
+        const unique=state.events.filter(e=>e.themeId===old.themeId&&e.title===old.title&&e.date===old.date).length===1;
+        if(!unique&&(old.title!==action.event.title||old.date!==action.event.date||old.themeId!==action.event.themeId))throw new AccessError("Há históricos antigos com identificação ambígua. Preserve título, data e temática até revisar esses vínculos.",409);
+        if(unique)db().prepare("UPDATE participant_history SET eventId=? WHERE eventId IS NULL AND themeId=? AND eventTitle=? AND eventDate=?").run(old.id,old.themeId,old.title,old.date);
+      }
+    }
     db()
       .prepare("UPDATE portal SET data=? WHERE id=1")
       .run(JSON.stringify(next));

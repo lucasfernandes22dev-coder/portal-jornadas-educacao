@@ -11,6 +11,7 @@ import {
 } from "../src/lib/domain";
 import { demoProfile } from "../src/data/demo";
 import type { Registration } from "../src/lib/types";
+import {settingsFor} from "../src/lib/journeys/model";
 function registration(): Registration {
   const state = initialState();
   return {
@@ -66,16 +67,16 @@ test("evento lotado, encerrado e futuro bloqueiam inscrição", () => {
     /não está recebendo/,
   );
 });
-test("valida vínculo dependente, oficina inexistente, duplicada e esgotada", () => {
+test("valida restrição configurada, oficina inexistente, duplicada e esgotada", () => {
   const state = initialState();
   const event = state.events[0];
   assert.match(
     registrationError(
-      event,
+      {...event,journey:{...settingsFor(event),restrictions:{...settingsFor(event).restrictions,school:event.school}}},
       { ...registration(), school: "Escola de outra GRE" },
       [],
     ),
-    /vínculo/,
+    /elegível/,
   );
   assert.match(
     registrationError(

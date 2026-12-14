@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useId, useState, type KeyboardEvent } from "react";
+import { useId, useState, useMemo, type KeyboardEvent } from "react";
 import {
   initialRecordYear,
   recordYear,
@@ -10,8 +10,10 @@ import {
 import { formatDate } from "@/lib/domain";
 import { usePortal } from "./portal-provider";
 import { EmptyState } from "./ui";
-import { ThemeSeal } from "./theme-seal";
-import { JourneyPattern } from "./journey-pattern";
+import {editionClass} from "./journeys/edition-art";
+import {editionStyle} from "@/lib/journeys/identity";
+import {JourneyCover} from "./journeys/journey-cover";
+import coverStyles from "./journeys/cover.module.css";
 
 export function ParticipantRegistrations({
   initialRecords,
@@ -21,6 +23,7 @@ export function ParticipantRegistrations({
   currentYear: number;
 }) {
   const { state, dispatch } = usePortal();
+  const editions=useMemo(()=>new Map(state.events.map(event=>[event.id,event])),[state.events]);
   const [records, setRecords] = useState(
     initialRecords.filter(
       (record) => record.registrationStatus !== "cancelado",
@@ -149,19 +152,14 @@ export function ParticipantRegistrations({
       >
         {visible.length ? (
           <div className="participant-records">
-            {visible.map((record) => (
+            {visible.map((record) => {const currentEvent=editions.get(record.eventId||"")||record.event;return (
               <article
                 key={record.id}
-                className={`event-card registration-card participant-record${record.themeId ? ` theme-${record.themeId}` : ""}`}
+                className={`event-card registration-card participant-record${record.themeId ? ` theme-${record.themeId}` : ""} ${currentEvent?editionClass(currentEvent):""}`}
+                style={currentEvent?editionStyle(currentEvent):undefined}
               >
                 {record.themeId && (
-                  <div className="event-art">
-                    <JourneyPattern theme={record.themeId} />
-                    <ThemeSeal theme={record.themeId} size={100} />
-                    <span className="art-caption">
-                      JORNADA FORMATIVA<strong>{record.journeyName}</strong>
-                    </span>
-                  </div>
+                  <div className={`event-art ${coverStyles.publicArt}`}><JourneyCover edition={currentEvent||{id:record.eventId||record.id,themeId:record.themeId}}/></div>
                 )}
                 <div className="event-body">
                   <span className="status">{record.eventStatus}</span>
@@ -215,11 +213,9 @@ export function ParticipantRegistrations({
                   </dl>
                   {record.professional && (
                     <p className="small muted">
-                      Vínculo na inscrição: {record.professional.gre} ·{" "}
-                      {record.professional.city} · {record.professional.school}
+                      Vínculo na inscrição: {[record.professional.gre,record.professional.city,record.professional.school].filter(Boolean).join(" · ")||"Não informado"}
                       <br />
-                      {record.professional.academic} ·{" "}
-                      {record.professional.representative}
+                      {[record.professional.academic,record.professional.representative].filter(Boolean).join(" · ")||"Não informado"}
                       {record.professional.enrollment && (
                         <>
                           <br />
@@ -271,7 +267,7 @@ export function ParticipantRegistrations({
                     )}
                 </div>
               </article>
-            ))}
+            );})}
           </div>
         ) : (
           <EmptyState

@@ -5,6 +5,8 @@ import { Shell } from "@/components/shell";
 import "./globals.css";
 import { currentAccount } from "@/server/auth";
 import { visibleState } from "@/server/store";
+import {headers} from "next/headers";
+import {can} from "@/lib/permissions";
 
 const montserrat = localFont({
   src: "./fonts/Montserrat-Variable.ttf",
@@ -34,7 +36,10 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const account = await currentAccount();
-  const state = visibleState(account);
+  const view=await headers();
+  const compact=account&&!account.mustChange&&can(account.role,"events:read")&&view.get("x-portal-journeys-view")==="summary";
+  // Inscrições detalhadas somente na gestão legada; demais páginas recebem a projeção pública.
+  const state = compact?{events:[],registrations:[],notice:""}:visibleState(account,{staffDetails:view.get("x-portal-registrations")==="detalhes"});
   return (
     <html lang="pt-BR" data-scroll-behavior="smooth">
       <body className={`${montserrat.variable} ${anton.variable}`}>

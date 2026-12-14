@@ -1,5 +1,41 @@
 # Histórico
 
+## 2026-12-14 — Segurança, desempenho e pacote visual 1 (branch `melhorias/seguranca-desempenho-visual`)
+
+Origem: revisão independente solicitada pelo usuário; sem servidor, banco externo ou publicação.
+
+- **Segurança.** Hash de comparação para CPF inexistente gerado aleatoriamente (não depende mais de `conta-admin-demo`, que causaria erro 500 se removida). Limites de login: 5 falhas por CPF+cliente, 20 por CPF, 30 por cliente e disjuntor global de 500 em 15 min (antes, 60 falhas globais bloqueavam todo o portal). O cliente só é identificado com `PORTAL_CLIENT_IP_HEADER` (proxy confiável); sem ele, o comportamento local equivale ao anterior. Admin de exemplo passa a exigir troca de senha quando `PORTAL_ORIGIN` está definido (portal exposto fora do loopback). Cookie `Secure` automático com `PORTAL_ORIGIN` HTTPS. Cabeçalhos globais `Content-Security-Policy` (somente origem própria), `Permissions-Policy` e `Strict-Transport-Security` (apenas com origem HTTPS); prévia incorporada preserva `frame-ancestors 'self'`.
+- **Desempenho.** Projeção enviada ao navegador agrega a ocupação de terceiros por evento/atividades (`count`), em vez de uma linha por inscrição; contagem de vagas centralizada em `activeCount`. Equipe recebe inscrições detalhadas somente em `/admin/eventos` (gestão legada) ou com `/api/portal?detalhes=1`; demais páginas não carregam dados pessoais de todas as inscrições. Rota de artes consulta somente a edição pedida via SQLite (`json_each`) e permite cache privado de 1 dia para artes de edições publicadas (IDs imutáveis); rascunhos/arquivadas continuam `no-store`.
+- **Visual (pacote 1).** Botões em pílula na cor roxa aprovada `#533A91` (contorno roxo no secundário), H1/H2 em caixa alta, texto principal `#2B2245` e secundário `#5F5679` derivados do roxo. Cores, artes e selos das quatro jornadas inalterados. Faixa "Protótipo local" mantida até homologação.
+- **Testes.** Novo `tests/hardening.test.ts` (agregação sem dados pessoais e com vagas iguais, CPF inexistente, limites por cliente, condição de exposição). E2E que liam inscrições detalhadas como equipe passam a usar `?detalhes=1`. Resultados em VALIDACAO.md.
+
+## 2026-12-14 — V1.4: capas unificadas, abas e palestrantes
+
+- Capa única reutilizada em Eventos, Gestão de Jornadas, Minhas Inscrições e prévia de identidade. Sem personalização, usa a arte original já aprovada na gestão. Substituição/restauração exige um único salvamento; banner permanece independente. Atualização de foco existente reflete a capa atual sem alterar snapshots históricos.
+- Editar evento reorganizado em Informações gerais, Identidade Visual, Programação e Palestrantes e Equipe, com formulário ativo único, rascunho preservado entre abas, rodapé fixo, teclado e indicação de pendência. Editar inscrição e cartões/filtros/ações administrativos preservados.
+- Lista existente de palestrantes ampliada com função/cargo obrigatório, instituição e foto opcionais, ordem e prévia. Fotografia com enquadramento visual, troca/remoção, processamento e armazenamento privado existentes; referência só aplicada ao salvar. Duplicação remapeia foto/palestrante; remoção conserva responsáveis e registros anteriores.
+- Detalhe público destaca palestrantes em até quatro colunas, sem seção vazia ou dados inventados; botão de inscrição junto ao título, informações em resumo compacto e programação/equipe existentes preservadas. Nenhuma alteração de regras de autenticação, formulário configurável, elegibilidade ou vagas.
+- Sem migração SQL, novos cadastros paralelos, fotos reais nos testes ou módulos futuros. Fontes, identidade, home, cabeçalho/rodapé e artes institucionais preservados. Resultados/capturas e medições em VALIDACAO.md e DESEMPENHO_CAPAS_PALESTRANTES_V1_4.md. Commit/push aguardam aprovação.
+
+## 2026-12-14 — Refinamento visual e otimização da Gestão de Jornadas V1.4
+
+- Tabela substituída por cartões responsivos em 1–4 colunas, com capas, publicação, inscrições e ocupação real; filtros compactos e ações separadas. Inscritos reutiliza a gestão existente; Mais opções consulta o estado atual antes de oferecer operações protegidas.
+- Criação compacta por modelo, título e ano. Edição pública/programação/identidade e configuração de inscrição em janelas independentes, com rolagem interna, teclado, estados de erro e proteção contra descarte. Prévia da inscrição usa alterações ainda não salvas e não cria registros.
+- Campos institucionais configuráveis, sempre somente leitura; ausência de informação exigida orienta regularização administrativa. Seis tipos de pergunta complementar, ordem/ativação/opções, validação no servidor e snapshots versionados para preservar respostas anteriores. Consulta/CSV autorizados reutilizados, sem expor respostas na projeção pública.
+- Resumos iniciais, editores/dados sob demanda, atualização somente do cartão alterado e eliminação da consulta inicial duplicada ao portal. Uploads preparados sem aplicar alterações até salvar; miniaturas privadas com autorização e cache local. Rastreamento do build exclui arquivos operacionais privados.
+- Home, cabeçalho, tipografia/paleta, layout público dos detalhes, contas, vínculos, inscrições, auditoria e restrições do supervisor preservados. Nenhum módulo futuro ou implantação. Medições e testes reais documentados em DESEMPENHO_V1_4.md/VALIDACAO.md. Commit e push aguardam aprovação.
+
+## 2026-12-10 — V1.4: Gestão, criação e personalização de Jornadas
+
+- Nova Gestão de Jornadas para admin/supervisor nos menus compartilhados; busca, filtros temáticos/anuais/publicação, ocupação real, seleção dos quatro modelos e rascunhos persistentes. Temáticas e evento histórico oculto preservados.
+- Editor incremental de informações gerais, identidade, programação/equipe e inscrições. Campos opcionais não bloqueiam rascunhos; essenciais validados na publicação. Atividades com tipos, horários, salas, responsável, vagas e inscrição específica opcional.
+- Seis artes por edição e paletas originais restauráveis; prévia imediata das cores, contraste calculado e encaixe integral das imagens. Sharp valida assinatura/MIME/extensão, decodificação, tamanho e dimensões; armazenamento privado fora do Git/public.
+- Identidade compartilhada aplicada aos cartões, detalhe, formulário/vínculos/atividades/confirmação e Minhas Inscrições. Home, fontes locais e marcas institucionais preservadas.
+- Elegibilidade opcional baseada no cadastro do servidor, aceitando vínculo apenas com INEP sem restrição adicional. Vagas, cancelamentos, reinscrição, auditoria e proteção contra duplicidade preservados.
+- Prévia protegida desktop/mobile da versão salva, sem inscrições reais. Publicação, encerramento e arquivo separados; duplicação com novos IDs e sem registros pessoais. Exclusão administrativa impedida com inscrições inclusive canceladas, históricos ou certificados.
+- Migração V4 aditiva/idempotente e metadados opcionais por edição, sem recriar eventos. API antiga não contorna publicação/identidade, e restauração preserva edições e registros associados.
+- Documentação atualizada; resultados reais da validação em VALIDACAO.md. Sem módulos futuros, dados reais, serviços externos ou implantação. Commit/push desta V1.4 aguardam aprovação.
+
 ## 2026-12-10 — envio das atualizações autorizado
 
 - Usuário autorizou commit e push da atualização atual, incluindo V1.3 de Supervisor/Colaboradores e revisões pendentes de cabeçalho e V1.2 de cadastro/importação, com testes e documentação. Repositório privado e branch main preservados; sem alterações adicionais no funcionamento ou na identidade visual.

@@ -1,5 +1,37 @@
 # Direção visual — paleta inicial aprovada em 01/12/2026
 
+## Pacote visual 1 — 14/12/2026 (autorizado pelo usuário)
+
+Referência de linguagem: site institucional da equipe (Antes que Aconteça nas Escolas), que usa as mesmas fontes. Adotados somente forma e tratamento, sem artes ou cores daquela marca.
+
+- Botões: pílula (`border-radius: 999px`), primário `#533A91` com hover `#3F2B70`; secundário com contorno e texto `#533A91`, hover `#F0EDF6`.
+- Títulos H1/H2: Anton em caixa alta, entrelinha 1,04.
+- Texto: principal `#2B2245` (substitui `#252535`) e secundário `#5F5679` (substitui `#626272`). Contraste com branco ≈ 15:1 e ≈ 6,8:1; branco sobre o roxo ≈ 8,8:1.
+- Inalterados: paleta e artes das quatro jornadas, selos, home, cabeçalho/rodapé (estrutura), faixa de protótipo.
+- Próximos pacotes sugeridos, dependentes de aprovação: seções de cor inteira por jornada, cartões de números grandes, linha do tempo e animação de entrada respeitando `prefers-reduced-motion`.
+
+## Capas, abas e palestrantes — 14/12/2026
+
+Gestão em cartões preservada. A capa da gestão torna-se a referência única em todos os cartões, inclusive o JPG original quando não há substituição; área 16:9 com encaixe integral. Banner interno permanece independente. Artes/modelos originais, paleta global, Anton/Montserrat, home e cabeçalho/rodapé não mudam.
+
+Editar evento usa quatro abas internas com conteúdo montado individualmente e rodapé fixo: Informações gerais, Identidade Visual, Programação, Palestrantes e Equipe. Identificação de seleção, teclado, foco/erro e barra horizontal móvel. Prévia de palestrante utiliza cartão real e enquadramento horizontal/vertical da fotografia.
+
+Detalhe público mantém banner/textos/dados/programação, reposiciona CTA junto ao título e informações em resumo compacto. Palestrantes destacados abaixo desse conjunto, em cartões 4:5 com até quatro colunas, fundo da edição, bordas suaves, ícone neutro sem foto e nome/cargo legíveis em base branca. Instituição/minibiografia só aparecem preenchidas. Sem preenchimentos fictícios ou seção vazia. As três imagens citadas no pedido não estavam anexadas; usadas a composição descrita e as marcas existentes, sem fotografias de terceiros.
+
+## Refinamento V1.4 — 14/12/2026
+
+Gestão de Jornadas substitui a tabela por cartões com capa integral 16:9, título, temática, ano, publicação, inscrições e barra de ocupação real. Grade por largura disponível: 1/2/3/4 colunas; contêiner amplo limitado a 1680 px apenas nesta tela. Busca e filtros permanecem compactos. Ações com ícones decorativos e rótulos curtos; operações secundárias no menu Mais opções, acessível por setas, Home/End e Esc.
+
+Janelas nativas dialog, ampla até 1120 px e criação até 580 px, com título/foco, fundo modal, rolagem interna, rodapé com ações e proteção de alterações não salvas. Editar evento reúne informações, programação e identidade; Editar inscrição reúne configuração e prévia sem salvar. Componentes reutilizam Anton 400 e Montserrat 700/400 globais, cores, artes oficiais e estados existentes. Home, cabeçalho e layout público de detalhes não foram reconstruídos. As quatro imagens citadas no novo pedido não vieram anexadas; a organização segue a descrição e a identidade existente, sem copiar marcas/estilo do Transforma.
+
+## V1.4 — identidade por edição — 10/12/2026
+
+Home, marcas institucionais, fontes e paleta geral preservadas. Gestão de Jornadas usa os componentes e tipografia globais: Anton 400, Montserrat 700/400. Editor responsivo com quatro etapas, modelos visuais das quatro temáticas, estados de erro/vazio e confirmação de ações. Navegação administrativa compartilhada desktop/mobile/cabeçalho.
+
+Cores e seis artes são exclusivas da edição, restauráveis individualmente, sem mudar outras edições/modelos. Componentes temáticos compartilhados aplicam variáveis locais nos cartões, detalhe, inscrição, vínculo, atividades, confirmação e Minhas Inscrições. Textos/botões calculam contraste; fundos decorativos não ficam atrás de texto sem base opaca. Não há CSS tipográfico local.
+
+JPGs oficiais analisados: 1920 × 1080. SVGs responsivos anteriores preservados. Recomendações finais: banner 1920 × 720 (8:3), capa 1200 × 675 (16:9), selo 800 × 800 (1:1), divulgação 1080 × 1350 (4:5), fundo 1920 × 1080 (16:9), símbolo 400 × 400 (1:1). Uploads de proporções diferentes são encaixados integralmente, sem corte/distorção. Limites e mínimos por campo em [IMPLEMENTACAO_V1_4.md](IMPLEMENTACAO_V1_4.md). Prévias desktop/mobile usam viewport real de 1100/390 px.
+
 ## V1.3 — Colaboradores e supervisor — 10/12/2026
 
 Nova página Colaboradores reutiliza AccountFrame, contagens de account-summary, filtros, tabela, formulário, cartões de consulta, confirmação e estados de erro/vazio da identidade existente. Listagem apresenta nome, CPF, e-mail, perfil, situação e consulta das ações; sem logs/históricos. Tabela móvel é uma região com foco para rolagem por teclado. Formulário não apresenta campos escolares.

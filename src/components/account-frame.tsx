@@ -15,10 +15,12 @@ export function AccountFrame({
   account,
   title,
   children,
+  className="",
 }: {
   account: AccountView;
   title: string;
   children: ReactNode;
+  className?:string;
 }) {
   const pathname = usePathname();
   const [error, setError] = useState("");
@@ -69,7 +71,7 @@ export function AccountFrame({
   }
   const pending = account.mustChange;
   return (
-    <div className="container page-content account-page">
+    <div className={`container page-content account-page ${className}`}>
       <div className="page-heading">
         <div className="eyebrow">
           {isStaffRole(account.role)

@@ -1,5 +1,25 @@
 # Requisitos iniciais
 
+## Capas unificadas e apresentação de palestrantes — 14/12/2026
+
+Escopo vigente: ESPECIFICACAO_CAPAS_PALESTRANTES_V1_4.md. Compartilhar cover por edição entre Eventos/Gestão/Minhas Inscrições, com original aprovado como fallback e banner independente. Preservar grade/filtros/ações administrativos. Editor em quatro abas, estado não salvo conservado, rodapé fixo e validação de abas fechadas; Editar inscrição independente.
+
+Ampliar presenters existente: nome/função obrigatórios, foto/instituição/minibiografia opcionais, ordem, edição/remoção e prévia. Upload privado seguro, proporção 4:5 recomendada, sem distorção, enquadramento visual. Página pública destaca palestrantes quando existentes, CTA perto do título e resumo compacto sem perder dados ou inscrição. Preservar autenticação/permissões/registros e regras de vagas/elegibilidade/cancelamento/reinscrição; sem módulos futuros. Testes, capturas sintéticas, comparação real de desempenho e aprovação antes de Git.
+
+## Refinamento V1.4 — 14/12/2026
+
+Escopo atual em [ESPECIFICACAO_REFINAMENTO_V1_4.md](ESPECIFICACAO_REFINAMENTO_V1_4.md), substituindo o editor principal por etapas: cartões responsivos com indicadores reais, criação compacta e duas janelas independentes de evento/inscrição. Manter gestão de inscritos existente e ações protegidas de publicação/duplicação/encerramento/arquivo/exclusão. Personalização dos seis slots continua por edição e só é aplicada ao salvar nas novas janelas.
+
+Configurar campos institucionais somente para leitura e seis tipos de pergunta; validação integral no servidor, regularização administrativa de campo ausente, respostas versionadas com interpretação original, prévia não salva sem inscrição real. Preservar obrigatórios institucionais, vínculos, vagas, cancelamentos, reinscrição, registros e permissões anteriores. Resumos iniciais, editores sob demanda, miniaturas privadas e atualização localizada após salvar. Medir antes/depois separando desenvolvimento/compilado. Regras e limites em IMPLEMENTACAO_V1_4.md; resultados em VALIDACAO.md e DESEMPENHO_V1_4.md. Nenhum módulo futuro nem commit/push sem aprovação.
+
+## V1.4 — Gestão de Jornadas — 10/12/2026
+
+Implementação da [especificação recebida](ESPECIFICACAO_V1_4.md): menu e gestão para administrador/supervisor; quatro modelos fixos e múltiplas edições; rascunhos incompletos; editor por etapas; artes/cores por edição; programação/palestrantes/atividades; vagas e janela com horários; elegibilidade opcional conferida no servidor; prévia sem inscrições; publicação, encerramento, arquivamento, duplicação e exclusão protegida.
+
+Rascunhos ficam fora da agenda; arquivadas não recebem novas inscrições, preservando registros do titular. Duplicação não copia registros pessoais ou publicação. Exclusão só administrador sem nenhuma associação, incluindo cancelamentos. Revisões impedem sobrescrita concorrente. Participante não edita dados institucionais; informações profissionais opcionais não bloqueiam inscrição sem restrição configurada. Regras de vagas, cancelamento, reinscrição e auditoria preservadas.
+
+Upload JPG/PNG/WebP validado pelo conteúdo e dimensões, persistente fora de public/Git. Nenhum módulo futuro, nova temática ou mudança na home. Critérios detalhados, recomendações de imagens e limites em [IMPLEMENTACAO_V1_4.md](IMPLEMENTACAO_V1_4.md); matriz em [PERMISSOES.md](PERMISSOES.md).
+
 ## V1.3 — Supervisor e Gestão de Colaboradores — 10/12/2026
 
 Escopo vigente em [ESPECIFICACAO_V1_3.md](ESPECIFICACAO_V1_3.md) e matriz em [PERMISSOES.md](PERMISSOES.md). Reutilizar autenticação/senha obrigatória para três perfis. Administrador gerencia colaboradores/participantes; supervisor consulta participantes e opera eventos existentes/inscrições conforme regras, sem criação/restauração de eventos, importação, alterações cadastrais ou gestão de contas. Restrições no servidor e nos menus; sem aba Eventos e Inscrições ou módulos futuros.

@@ -1,0 +1,29 @@
+"use client";
+import {useEffect,useRef,useState} from "react";
+import {Archive,Copy,MoreHorizontal,PauseCircle,Send,Trash2,EyeOff} from "lucide-react";
+import type {JourneySummary} from "@/lib/journeys/summary";
+import {postJson} from "@/lib/api-client";
+import {EditorDialog} from "./editor-dialog";
+import styles from "./management.module.css";
+type Action="publish"|"unpublish"|"archive"|"close"|"duplicate"|"delete";
+const labels:Record<Action,string>={publish:"Publicar",unpublish:"Retirar de publicação",archive:"Arquivar",close:"Encerrar inscrições",duplicate:"Duplicar edição",delete:"Excluir definitivamente"};
+const icons={publish:Send,unpublish:EyeOff,archive:Archive,close:PauseCircle,duplicate:Copy,delete:Trash2};
+export function JourneyActions({journey,onChanged}:{journey:JourneySummary;onChanged:(summary:JourneySummary|undefined,deletedId?:string)=>void}){
+ const [open,setOpen]=useState(false),[confirmation,setConfirmation]=useState<Action|null>(null),[pending,setPending]=useState(false),[error,setError]=useState("");
+ const root=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),menu=useRef<HTMLDivElement>(null);
+ const [refreshing,setRefreshing]=useState(false),keyboard=useRef(false);
+ async function openMenu(focusFirst:boolean){
+  keyboard.current=focusFirst;setOpen(true);setRefreshing(true);setError("");
+  try{const response=await fetch(`/api/admin/jornadas?summary=1&id=${encodeURIComponent(journey.id)}`,{cache:"no-store"});const data=await response.json();if(!response.ok)throw new Error(data.error||"Não foi possível atualizar as ações.");if(data.journeys[0])onChanged(data.journeys[0]);else onChanged(undefined,journey.id);}
+  catch(error){setError((error as Error).message);setOpen(false);}finally{setRefreshing(false);}
+ }
+ useEffect(()=>{if(open&&!refreshing&&keyboard.current){menu.current?.querySelector<HTMLButtonElement>("button")?.focus();keyboard.current=false;}},[open,refreshing]);
+ function cancel(){setConfirmation(null);requestAnimationFrame(()=>trigger.current?.focus());}
+ useEffect(()=>{if(!open)return;const outside=(event:PointerEvent)=>{if(!root.current?.contains(event.target as Node))setOpen(false);};document.addEventListener("pointerdown",outside);return()=>document.removeEventListener("pointerdown",outside);},[open]);
+ async function act(){if(!confirmation)return;setPending(true);setError("");try{const result=await postJson("/api/admin/jornadas",{action:confirmation,id:journey.id,expectedRevision:journey.revision});setConfirmation(null);onChanged(result.summary,confirmation==="delete"?journey.id:undefined);}catch(failure){setError((failure as Error).message);}finally{setPending(false);}}
+ const options:Action[]=["duplicate",...(journey.publication!=="published"?["publish" as const]:journey.canUnpublish?["unpublish" as const]:[]),...(journey.registrationStatus!=="Inscrições encerradas"?["close" as const]:[]),...(journey.publication!=="archived"?["archive" as const]:[]),...(journey.canDelete?["delete" as const]:[])];
+ return <div className={styles.more} ref={root} onKeyDown={event=>{if(event.key==="Escape"&&open&&!event.defaultPrevented){event.preventDefault();setOpen(false);trigger.current?.focus();}}} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node))setOpen(false);}}><button ref={trigger} className={styles.action} type="button" aria-haspopup="menu" aria-expanded={open} aria-label="Mais opções" onClick={()=>{if(open)setOpen(false);else void openMenu(false);}} onKeyDown={event=>{if(event.key==="ArrowDown"){event.preventDefault();void openMenu(true);}}}><MoreHorizontal size={16} aria-hidden="true"/>Mais opções</button>
+ {open&&<div ref={menu} className={styles.menu} role="menu" aria-label="Ações da jornada" onKeyDown={event=>{if(event.key==="Escape"){event.preventDefault();setOpen(false);trigger.current?.focus();}else if(["ArrowDown","ArrowUp","Home","End"].includes(event.key)){event.preventDefault();const buttons=Array.from(menu.current!.querySelectorAll<HTMLButtonElement>("button")),index=buttons.indexOf(document.activeElement as HTMLButtonElement),next=event.key==="Home"?0:event.key==="End"?buttons.length-1:(index+(event.key==="ArrowDown"?1:-1)+buttons.length)%buttons.length;buttons[next]?.focus();}}}>{refreshing?<p role="status">Atualizando ações…</p>:options.map(action=>{const Icon=icons[action];return <button type="button" role="menuitem" key={action} onClick={()=>{setOpen(false);setError("");setConfirmation(action);}}><Icon size={16} aria-hidden="true"/>{labels[action]}</button>;})}</div>}
+ {error&&!confirmation&&<p role="alert" className="error-message">{error}</p>}{confirmation&&<EditorDialog title={labels[confirmation]} compact busy={pending} onRequestClose={cancel} footer={<><button type="button" className="button button-outline" disabled={pending} onClick={cancel}>Cancelar</button><button type="button" className={`button ${confirmation==="delete"?"button-danger":""}`} disabled={pending} onClick={()=>void act()}>{pending?"Processando…":"Confirmar ação"}</button></>}><p><strong>{journey.title||"Edição sem título"}</strong></p><p>{confirmation==="delete"?"A exclusão é definitiva e só será permitida sem inscrições, participações ou certificados associados.":confirmation==="duplicate"?"A nova edição começará como rascunho, sem inscrições ou históricos. Revise datas, horários e vagas antes de publicar.":confirmation==="archive"?"A edição sairá da agenda e não aceitará novas inscrições. Todos os registros serão preservados.":confirmation==="unpublish"?"A edição voltará a ser um rascunho, fora da agenda pública. A operação será recusada se houver registros associados.":confirmation==="publish"?"As informações indispensáveis serão conferidas antes de apresentar a edição no portal.":"Novas inscrições serão encerradas. Os registros existentes serão preservados."}</p>{error&&<p role="alert" className="error-message">{error}</p>}</EditorDialog>}
+ </div>;
+}

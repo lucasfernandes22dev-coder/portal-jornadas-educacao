@@ -24,7 +24,12 @@ export const permissionRoles = {
   "collaborators:status": admin,
   "events:read": staff,
   "events:update": staff,
-  "events:create": admin,
+  "events:create": staff,
+  "events:publish": staff,
+  "events:duplicate": staff,
+  "events:archive": staff,
+  "events:identity": staff,
+  "events:restore": admin,
   "events:delete": admin,
   "registrations:read": staff,
   "registrations:manage": staff,
@@ -40,6 +45,9 @@ export function can(role: Role, permission: Permission) {
   return (permissionRoles[permission] as readonly Role[]).includes(role);
 }
 const navigation = [
+  {
+    href: "/admin/jornadas", label: "Gestão de Jornadas", profileLabel: "Gestão de Jornadas", permission: "events:read",
+  },
   {
     href: "/admin/participantes",
     label: "Gestão de participantes",

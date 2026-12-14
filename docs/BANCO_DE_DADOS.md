@@ -1,5 +1,25 @@
 # Dados — implementação local e modelo futuro
 
+## Fotografias e campos de palestrantes — 14/12/2026
+
+Schema SQL permanece 4, sem nova migração ou tabela. Campos opcionais de journey.presenters: role, institution, photoId, photoPosition {x,y}. Nome/biography/ID e ordem do array permanecem. journey_assets armazena fotografia com slot presenter:<id>, mesmo armazenamento privado e limites. Referência só é aplicada ao salvar; validar eventId/slot antes de aceitar photoId. Duplicação remapeia pessoa técnica da edição e metadado da foto, sem criar registro em people/accounts. Nenhum participante, inscrição ou histórico é excluído ou regravado automaticamente. Snapshots de inscrições não são alterados pela atualização de capa. Backup inclui fotos, artes, miniaturas e banco; todos ignorados pelo Git.
+
+## Refinamento V1.4 — 14/12/2026
+
+Nenhuma migração SQL adicional: permanece user_version=4. Metadados opcionais no JSON existente: event.journey.registration (versão, regras de campos, perguntas e mensagens), registration.answers (resposta e snapshot original da pergunta/opções), formVersion e formSnapshot (campos/mensagens vigentes). Registros anteriores não são regravados na inicialização. Alterações posteriores da pergunta não apagam nem reinterpretam respostas antigas. O pedido não altera cadastro/importação ou seus quatro obrigatórios.
+
+Uploads preparados ficam na journey_assets existente e privados até aplicação da referência; cancelar não modifica evento, mas mantém o arquivo/metadado para retenção. Miniaturas derivadas ficam no armazenamento privado. Backup inclui banco e arquivos. A projeção pública retorna explicitamente somente os campos já públicos das inscrições, sem answers/formSnapshot. Autorização/revisão e transações preservam integridade, cancelamentos e histórico.
+
+## V1.4 — 10/12/2026
+
+Migração V4 aditiva e idempotente em transação: `journey_assets` (ID opaco, evento, slot, chave privada, MIME, dimensões, bytes, autor e criação) e coluna nullable `participant_history.eventId` com índice. As colunas antigas, seus valores e o JSON `portal` não são regravados pela migração. Eventos continuam no documento existente; `event.journey` é metadado opcional por edição, criado somente em ação explícita de gestão. Ausência de metadado mantém o comportamento legado.
+
+Temáticas/modelos originais ficam em código. A edição guarda publicação, revisão, calendário, campos gerais, equipe, elegibilidade e identidade. Arquivos em `.local/jornadas-artes` ou `PORTAL_UPLOADS_PATH` privado; duplicações usam novas referências sobre bytes imutáveis, sem copiar inscrições/participações/certificados. Backup deve incluir banco e arquivos. Uploads, SQLite e backups continuam fora do Git.
+
+Publicação/edição/cancelamento/vagas são verificadas em transação, com revisão para ações da equipe e titularidade para inscrições. Cancelamentos não são apagados. Arquivamento altera somente publicação. Exclusão definitiva exige administrador sem nenhuma inscrição ou histórico/certificado associado, incluindo correspondência conservadora de históricos antigos por temática/título/data. Restauração dos exemplos preserva edições personalizadas e registros associados. Ver [implementação](IMPLEMENTACAO_V1_4.md).
+
+Históricos antigos sem eventId conservam o snapshot original. Ao editar uma edição com correspondência única por temática, título e data, somente o novo vínculo técnico é preenchido para preservar a associação após renomear ou alterar datas. Identificações ambíguas impedem alterar esses três campos até revisão dos vínculos; não são associadas automaticamente.
+
 ## V1.3 — identidade única e acessos separados — 10/12/2026
 
 Migração aditiva e transacional `migrateAccessRoles`, após a migração V1.2, com `PRAGMA user_version=3`. Nenhuma tabela anterior é removida, recriada ou apagada. Cada conta anterior recebe explicitamente o vínculo correspondente ao seu perfil/situação; administradores existentes recebem perfil de colaborador com seus contatos preservados. Não é criado supervisor ou vínculo participante adicional automaticamente.

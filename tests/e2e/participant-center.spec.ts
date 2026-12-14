@@ -15,12 +15,13 @@ test("cancelamento do último registro de um ano adicional preserva a aba e o va
 }) => {
   await onboard(page.request);
   await loginAdmin(page.request);
-  const state = await (await page.request.get("/api/portal")).json();
+  const state = await (await page.request.get("/api/portal?detalhes=1")).json();
   const event = {
     ...state.events[0],
     id: "evento-ano-adicional",
     title: "Encontro Exemplo de ano adicional",
     date: "2028-01-20",
+    registrationStart:"2020-01-01",registrationEnd:"2028-01-19",
     activities: [],
   };
   expect(
@@ -28,6 +29,7 @@ test("cancelamento do último registro de um ano adicional preserva a aba e o va
       await apiPost(page.request, "/api/portal", { type: "save-event", event })
     ).status(),
   ).toBe(200);
+  expect((await apiPost(page.request,"/api/admin/jornadas",{action:"publish",id:event.id,expectedRevision:1})).status()).toBe(200);
   await loginParticipant(page.request);
   const { account } = await (await page.request.get("/api/acesso")).json();
   const registration = {

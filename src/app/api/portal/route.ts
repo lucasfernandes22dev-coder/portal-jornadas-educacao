@@ -3,10 +3,12 @@ import { ready, visibleState, mutatePortal } from "@/server/store";
 import { portalActionSchema } from "@/server/portal-schema";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export async function GET() {
+export async function GET(request: Request) {
   try {
     await ready();
-    return Response.json(visibleState(await currentAccount()), {
+    // ?detalhes=1 só tem efeito para quem pode ler inscrições (verificado em visibleState).
+    const staffDetails = new URL(request.url).searchParams.get("detalhes") === "1";
+    return Response.json(visibleState(await currentAccount(), { staffDetails }), {
       headers: noStore,
     });
   } catch (e) {

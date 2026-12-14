@@ -12,6 +12,7 @@ type HistoryRow = {
   personId: string | null;
   cpf: string;
   registrationId: string | null;
+  eventId: string | null;
   themeId: ThemeId;
   journeyName: string;
   eventTitle: string;
@@ -99,11 +100,12 @@ export function participantRecords(account: AccountView): ParticipantRecord[] {
         id: `portal:${r.id}`,
         source: "portal",
         eventId: event?.id || null,
+        ...(event?.journey?{event}:{}),
         registrationId: r.id,
         themeId: theme?.id || null,
         journeyName: theme?.title || "Jornada não informada",
         title: event?.title || "Evento indisponível",
-        edition: "",
+        edition: event?.journey?.year?String(event.journey.year):"",
         date: event?.date || "",
         location: event?.location || "",
         registrationStatus: r.status,
@@ -129,12 +131,12 @@ export function participantRecords(account: AccountView): ParticipantRecord[] {
     });
   const historyRecords: ParticipantRecord[] = history.map((h) => {
     const registration = own.find((r) => r.id === h.registrationId);
-    const event =
-      registration && state.events.find((e) => e.id === registration.eventId);
+    const event = state.events.find((e) => e.id === (registration?.eventId||h.eventId));
     return {
       id: `historico:${h.id}`,
       source: "historico",
       eventId: event?.id || null,
+      ...(event?.journey?{event}:{}),
       registrationId: registration?.id || null,
       themeId: themes.some((t) => t.id === h.themeId) ? h.themeId : null,
       journeyName: h.journeyName || "Jornada não informada",

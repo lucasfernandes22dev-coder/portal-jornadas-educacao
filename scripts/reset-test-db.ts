@@ -10,6 +10,7 @@ async function reset() {
   transaction(() => {
     for (const table of [
       "sessions",
+      "journey_assets",
       "participant_certificates",
       "participant_history",
       "links",

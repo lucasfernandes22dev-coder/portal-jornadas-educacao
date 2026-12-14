@@ -47,3 +47,15 @@ export function migrateAccessRoles(conn: DatabaseSync) {
     PRAGMA user_version=3;
     COMMIT;`);
 }
+export function migrateJourneyAssets(conn:DatabaseSync) {
+  if(Number(conn.prepare("PRAGMA user_version").get()?.user_version)>=4)return;
+  conn.exec(`BEGIN IMMEDIATE;
+    CREATE TABLE journey_assets(id TEXT PRIMARY KEY,eventId TEXT NOT NULL,slot TEXT NOT NULL,
+      storageKey TEXT NOT NULL,mime TEXT NOT NULL,width INTEGER NOT NULL,height INTEGER NOT NULL,
+      bytes INTEGER NOT NULL,createdBy TEXT NOT NULL REFERENCES accounts(id),createdAt TEXT NOT NULL);
+    CREATE INDEX journey_assets_event ON journey_assets(eventId);
+    CREATE INDEX journey_assets_key ON journey_assets(storageKey);
+    ALTER TABLE participant_history ADD COLUMN eventId TEXT;
+    CREATE INDEX participant_history_event ON participant_history(eventId);
+    PRAGMA user_version=4;COMMIT;`);
+}

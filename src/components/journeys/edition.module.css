@@ -1,0 +1,20 @@
+.image { width:100%; height:100%; object-fit:contain; display:block; }
+.background { position:absolute; inset:0; opacity:.2; pointer-events:none; }
+.preview { position:relative; overflow:hidden; display:flex; justify-content:center; align-items:center; max-height:260px; background:var(--theme-soft); color:var(--edition-ink,var(--ink)); border-radius:12px; }
+.preview > svg { position:relative; }
+.preview > :global(.journey-pattern) { position:absolute; }
+.preview :global(.journey-artwork) { width:100%; height:100%; object-fit:contain; }
+.scope :global(.button):not(:global(.button-outline)) { background:var(--theme); color:var(--theme-text); border-color:var(--theme); }
+.scope :global(.button-outline), .scope :global(.text-link) { color:var(--ink); }
+.scope :global(.event-art), .scope :global(.detail-banner) { background:var(--theme-soft); color:var(--edition-ink); }
+.scope :global(.detail-copy), .scope :global(.art-caption) { background:var(--theme-soft); color:var(--edition-ink); border-radius:8px; position:relative; }
+.scope :global(.detail-copy) { padding:12px; }
+.scope :global(.art-caption) { padding:5px 10px; }
+.scope :global(.activity-card), .scope :global(.booking-card), .scope :global(.success-card) { border-color:var(--theme); }
+.scope :global(legend), .scope :global(.eyebrow) { color:var(--ink); }
+.scope :global(input[type=checkbox]) { accent-color:var(--theme); }
+.scope :global(.program-dot) { background:var(--theme); }
+.scope :global(.form-card) { border-top:5px solid var(--theme); }
+.scope :global(.event-art) > .image { position:relative; z-index:1; aspect-ratio:16/9; max-height:260px; }
+.scope :global(.detail-banner) > .image { max-height:480px; }
+.scope :global(.detail-banner):has(> .image) { flex-wrap:wrap; }

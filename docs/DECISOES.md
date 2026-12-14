@@ -1,5 +1,43 @@
 # Registro de decisões
 
+## Segurança, desempenho e pacote visual 1 — 14/12/2026
+
+- Portal continua local; servidor dedicado será definido depois. Por isso as proteções de exposição são condicionadas a `PORTAL_ORIGIN`, sem alterar o fluxo local documentado das contas de exemplo.
+- Limite global de login deixa de ser bloqueio de negação de serviço e vira disjuntor alto. Limites por cliente dependem de cabeçalho de proxy explicitamente configurado; cabeçalhos do navegador não são confiados.
+- Projeção pública de inscrições passa a ser agregada (`count`), mantendo a forma `Registration` para não reconstruir as telas. Normalização de eventos/inscrições em tabelas continua recomendada, mas fica para etapa própria, após teste de volume.
+- Dados detalhados de inscrições para equipe somente na tela que os usa (gestão legada) ou por pedido explícito à API; autorização continua no servidor.
+- Linguagem visual alinhada ao site institucional de referência da equipe (pílulas, caixa alta, texto arroxeado), sem copiar artes, ilustrações ou a paleta rosa da referência, que no portal é identidade da jornada Violência Contra a Mulher.
+
+## Capa única e palestrantes por edição — 14/12/2026
+
+- Reutilizar cover e JourneyCover para eliminar divergência visual entre cartões; fallback é a arte JPG já aprovada na gestão. Banner não é derivado da capa e continua personalizável separadamente.
+- Usar quatro abas internas com estado da edição acima dos painéis; montar somente o painel ativo e carregar o editor de palestrantes sob demanda. Validar também dados de painéis não montados; rascunhos gerais incompletos continuam possíveis.
+- Ampliar presenters existente, sem cadastro de pessoas paralelo ou regravação de legado. Cargo ausente não é inventado. Responsáveis das atividades permanecem texto já armazenado, sem apagar referências na remoção do palestrante.
+- Fotos reutilizam journey_assets com slot individual presenter:<id>; nenhuma migração SQL. Preparação privada até salvar, verificação de titularidade técnica no servidor, ID imutável, miniaturas autorizadas e retenção anterior. Duplicação remapeia IDs de palestrante/foto e mantém bytes compartilhados.
+- Enquadramento é object-position na apresentação 4:5, com fonte normalizada preservada; sem editor de pixels ou serviço externo. Ícone neutro substitui foto ausente. Fotos reais de terceiros não são criadas nem usadas nos testes.
+- CTA no banner e resumo compacto liberam espaço para os cartões de palestrantes. Preservar os dados e as regras existentes; não redesenhar home, cabeçalho, gestão ou módulos futuros.
+
+## Refinamento V1.4 — 14/12/2026
+
+- Preservar eventos/inscrições no documento portal existente; configuração opcional e snapshots das respostas, sem nova tabela ou migração SQL nesta revisão.
+- Separar salvamento público e de inscrição no servidor. Não confiar em escopos da interface para preservar configuração/identidade; validar revisão e permissões em cada operação.
+- Enviar somente resumos na primeira renderização administrativa, mantendo autenticação no servidor. Remover a consulta redundante ao estado completo e carregar editores/dados de uma edição sob demanda; sem relaxar autorização.
+- Preparar uploads nas novas janelas e aplicar referências somente ao salvar; arquivos imutáveis retidos inclusive após cancelar, sem expurgo automático. Miniaturas com tamanhos enumerados e autorização antes de qualquer cache.
+- Respostas são da inscrição, nunca do cadastro: capturar versão, enunciados e opções originais. Campos institucionais continuam somente para leitura e vêm do vínculo selecionado no servidor. Nacionalidade/gênero ocultos por padrão; nenhuma pergunta sensível pré-criada.
+- Medir a fixture pequena sem atribuir a lentidão ao SQLite: relatório diferencia cache frio/aquecido, dev/compilado e tamanho descompactado/transferência. Sem inferir contagem de renderizações não instrumentada. Rastreamento do build exclui dados privados e resolve diretório de execução sem enumeração estática do workspace.
+
+## V1.4 — 10/12/2026
+
+- Reutilizar PortalEvent/portal JSON e inscrições existentes, com metadado opcional por edição. Sem tabela paralela ou regravação automática das jornadas legadas. Temáticas/paletas originais são modelos fixos; personalizações não alteram os modelos.
+- Migração V4 adiciona metadados de artes e vínculo histórico opcional. Arquivos privados WebP normalizados, imutáveis e fora do Git/public; duplicação cria referências novas sobre os mesmos bytes. Retenção sem expurgo automático nesta etapa.
+- Publicação independente das inscrições; rascunhos incompletos e validação ao publicar/editar publicada. Relógio real para novas edições; exemplos antigos conservam DEMO_TODAY até edição explícita de calendário.
+- Capacidade e titularidade verificadas em transação. Dados de vínculo/formação vêm do servidor, sem listas fictícias obrigatórias na elegibilidade. Restrições opcionais só exigem dados dos quais dependem.
+- Prévia autenticada da versão salva, reutilizando componentes reais e viewports desktop/mobile. Confirmação de inscrição desativada e bloqueada no handler; contexto colaborador não se inscreve pela API.
+- Todas as ações verificam permissões/revisão. Exclusão bloqueada com qualquer inscrição ou histórico/certificado associado; restauro antigo preserva registros e edições personalizadas. As permissões anteriores de participantes/colaboradores/importação permanecem.
+- Artes preservam proporção com contain. Dimensões recomendadas e mínimos documentados em IMPLEMENTACAO_V1_4.md, sem obrigar corte das artes originais 1920 × 1080.
+
+Históricos antigos sem eventId conservam o snapshot original. Ao editar uma edição com correspondência única por temática, título e data, somente o novo vínculo técnico é preenchido para preservar a associação após renomear ou alterar datas. Identificações ambíguas impedem alterar esses três campos até revisão dos vínculos; não são associadas automaticamente.
+
 ## V1.3 — identidade, contexto e autorização — 10/12/2026
 
 Escolhidas uma credencial por CPF/pessoa e associações de acesso, em vez de duplicar contas/senhas ou transformar participante automaticamente em colaborador. Account_roles separa vínculo participante e um papel de colaborador. Collaborators mantém contatos operacionais independentes dos dados institucionais. Accounts.role/status antigos são compatibilidade; fonte da autorização é o vínculo ativo e sessions.accessRole. Migração apenas adiciona estruturas e copia vínculos existentes, preservando todos os valores anteriores.

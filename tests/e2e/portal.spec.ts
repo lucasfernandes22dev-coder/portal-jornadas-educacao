@@ -175,6 +175,7 @@ test("home, navegação pública, eventos sem filtros, links e página inexisten
   ).toBe(true);
   await page.reload();
   await expect(page.locator(".event-card")).toHaveCount(4);
+  await expect(page.getByRole("link", { name: "Conhecer o evento", exact: true })).toHaveCount(4);
   const eventLinks = await page
     .getByRole("link", { name: "Conhecer o evento", exact: true })
     .evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
@@ -322,7 +323,9 @@ test("inscrição com oficina, cancelamento invisível, reinscrição e históri
   await page.goto("/eventos/dialogos-para-a-paz");
   await expect(page.getByText("79 disponíveis de 80")).toBeVisible();
   await loginAdmin(page.request);
-  const adminState = await (await page.request.get("/api/portal")).json();
+  const adminState = await (
+    await page.request.get("/api/portal?detalhes=1")
+  ).json();
   expect(
     adminState.registrations.find((r: { id: string }) => r.id === canceled.id)
       ?.status,
@@ -403,7 +406,7 @@ test("requisições simultâneas criam somente uma inscrição ativa", async ({
   ).toHaveCount(1);
 });
 
-test("admin cria e edita evento com oficina, exporta CSV e restaura memória", async ({
+test("admin cria rascunho, edita com a nova gestão, exporta CSV e preserva a edição ao restaurar", async ({
   page,
 }) => {
   await page.goto("/admin/eventos");
@@ -426,9 +429,9 @@ test("admin cria e edita evento com oficina, exporta CSV e restaura memória", a
     })
     .click();
   await page
-    .getByLabel("Título *", { exact: true })
+    .getByLabel("Título específico da edição *", { exact: true })
     .fill("Encontro Fictício Editado");
-  await page.getByRole("button", { name: "Salvar evento localmente" }).click();
+  await page.getByRole("button", { name: "Salvar rascunho" }).click();
   await expect(
     page.getByRole("link", { name: "Encontro Fictício Editado", exact: true }),
   ).toBeVisible();
@@ -440,7 +443,7 @@ test("admin cria e edita evento com oficina, exporta CSV e restaura memória", a
   await page.getByRole("button", { name: "Confirmar restauração" }).click();
   await expect(
     page.getByRole("link", { name: "Encontro Fictício Editado", exact: true }),
-  ).toHaveCount(0);
+  ).toHaveCount(1);
 });
 
 test("acessibilidade automatizada e ausência de rolagem horizontal nas telas principais", async ({

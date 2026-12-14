@@ -1,6 +1,7 @@
 import type { ThemeId } from "./types";
 
 export type ParticipantRecord = {
+  event?: import("./types").PortalEvent;
   id: string;
   source: "portal" | "historico";
   eventId: string | null;

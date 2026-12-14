@@ -6,6 +6,7 @@ import {
   noStore,
   setSession,
   clearSession,
+  clientAddress,
   COOKIE,
 } from "@/server/auth";
 import {
@@ -48,6 +49,7 @@ export async function POST(request: Request) {
         normalizeCpf(input.cpf),
         input.password,
         input.role,
+        clientAddress(request),
       );
       const old = (await cookies()).get(COOKIE)?.value;
       if (old) revokeToken(old);

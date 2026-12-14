@@ -75,13 +75,13 @@ test("matriz central nega toda escrita de participantes/colaboradores ao supervi
     "future:reports:read",
   ] as const)
     assert.equal(can("supervisor", permission), true);
-  assert.equal(can("supervisor", "events:create"), false);
+  assert.equal(can("supervisor", "events:create"), true);
   assert.equal(can("supervisor", "events:delete"), false);
   assert.deepEqual(
     staffNavigation("supervisor").map((n) => n.href),
-    ["/admin/participantes", "/admin/alterar-senha"],
+    ["/admin/jornadas", "/admin/participantes", "/admin/alterar-senha"],
   );
-  assert.equal(staffNavigation("admin").length, 4);
+  assert.equal(staffNavigation("admin").length, 5);
   assert.equal(staffNavigation("participante").length, 0);
   assert.throws(() =>
     requirePermission(
@@ -160,21 +160,18 @@ test("login administrativo resolve papel no banco, exige senha inicial e context
   );
 });
 
-test("supervisor edita somente evento existente e gerencia cancelamento, sem criar/restaurar formações", () => {
+test("supervisor edita eventos, cria rascunhos e gerencia cancelamento, sem restaurar a base", () => {
   const supervisor = accountView(supervisorId, "supervisor")!,
     state = portalState(),
     event = state.events[0];
   const edited = { ...event, title: "Evento Sintético Revisado" };
   mutatePortal(supervisor, { type: "save-event", event: edited });
   assert.equal(portalState().events[0].title, edited.title);
-  assert.throws(
-    () =>
-      mutatePortal(supervisor, {
+  mutatePortal(supervisor, {
         type: "save-event",
         event: { ...event, id: "novo-supervisor" },
-      }),
-    /autorizado/,
-  );
+      });
+  assert.equal(portalState().events.find(e=>e.id==="novo-supervisor")?.journey?.publication,"draft");
   assert.throws(
     () => mutatePortal(supervisor, { type: "reset" }),
     /autorizado/,

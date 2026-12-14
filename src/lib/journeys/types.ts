@@ -1,0 +1,28 @@
+import type { ThemeId } from "../types";
+export type Publication = "draft" | "published" | "archived";
+export type ArtSlot = "banner" | "cover" | "seal" | "poster" | "background" | "icon";
+export type Palette = { primary: string; secondary: string; accent: string; complementary: string; background: string };
+export type EditionIdentity = { palette: Palette; arts: Partial<Record<ArtSlot, string>> };
+export type Presenter = { id:string; name:string; biography:string; role?:string; institution?:string; photoId?:string; photoPosition?:{x:number;y:number} };
+export type PhotoSlot = `presenter:${string}`;
+export type UploadSlot = ArtSlot | PhotoSlot;
+export type JourneySettings = {
+  registration?:import("./registration-config").RegistrationConfig;
+  publication: Publication;
+  revision: number;
+  clock: "demo" | "live";
+  name: string;
+  year: number;
+  endDate: string;
+  hours: number;
+  longDescription: string;
+  audience: string;
+  address: string;
+  extra: string;
+  registrationOpenTime: string;
+  registrationCloseTime: string;
+  restrictions: { gre: string; city: string; school: string; functions: string[]; academic: string[] };
+  presenters: Presenter[];
+  identity: EditionIdentity;
+};
+export const themeIds: readonly ThemeId[] = ["paz", "antirracista", "sustentavel", "mulher"];

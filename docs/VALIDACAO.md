@@ -1,5 +1,87 @@
 # Validação local
 
+## Segurança, desempenho e pacote visual 1 — 14/12/2026
+
+| Verificação | Resultado real |
+|---|---|
+| `npm.cmd run lint` | Aprovado, sem avisos |
+| `npm.cmd run typecheck` | Aprovado |
+| `npm.cmd test` | 55/55 aprovados (51 anteriores + 4 em `hardening.test.ts`) |
+| Servidor de desenvolvimento existente (127.0.0.1:3000), Chromium | `/`, `/eventos`, detalhe, `/entrar`, `/admin/entrar`: 200, CSP e Permissions-Policy presentes, 0 erros de console/página |
+| Capturas 1440 px e 390 px | Home, eventos, detalhe e entrar conferidos visualmente; sem sobreposição observada |
+| `npm.cmd run test:e2e` e `npm.cmd run build` | **Não executados**: exigem encerrar o servidor de desenvolvimento em uso (mesmo `.next`), iniciado pelo usuário. Pendentes |
+| Áreas autenticadas (admin/participante) com o novo visual | Não capturadas manualmente para não gravar sessões na base local; cobertas pelo E2E pendente |
+
+## Capas, abas e palestrantes — V1.4 — 14/12/2026
+
+| Verificação | Resultado real |
+|---|---|
+| Lint final | npm.cmd run lint aprovado, sem erros/avisos |
+| Unidades finais | npm.cmd test: 51 aprovados, 7,02 s |
+| E2E completo | npm.cmd run test:e2e: 82 aprovados, 6,7 min, desktop e celular Chromium |
+| Complemento final de abas | Oito cenários desktop/mobile aprovados, 58,9 s, após limitar a rolagem automática à barra horizontal das abas |
+| Build final | Next.js 16.4.6/Turbopack aprovado; compilação 2,0 s, sem alertas |
+| Tipos após build | npm.cmd run typecheck aprovado |
+| Execução compilada | Upload privado de foto, decodificação/persistência, aplicação ao palestrante, acesso público somente após publicação e recusa após arquivo; aba de palestrantes sob demanda, ambos os editores e prévia protegida. Larguras 320/390/768/1440 px sem rolagem horizontal da página; zero erros JavaScript observados |
+| Capas | Original de cada temática idêntico em Eventos/Gestão; substituição e restauração refletidas nos três ambientes, inclusive por atualização de foco sem recarregar a página ou alterar a aba anual selecionada |
+| Abas/rascunho | Quatro abas, início em Informações gerais, apenas um painel de campos montado, dados preservados entre abas, erro em aba não aberta indicado e selecionado, rodapé com ações, cancelamento sem aplicar alterações e proteção contra descarte |
+| Palestrantes/fotos | Quatro cartões, nome/função/instituição, ordem, biografia opcional, foto preparada sem salvar, enquadramento, substituição/remoção, cancelamento da remoção, lista vazia sem seção pública e texto de responsável de atividade preservado |
+| Permissões e segurança | Administrador/supervisor gerenciam; participante/visitante não enviam foto; origem externa, revisão antiga, arquivo inválido, referência de outra edição/palestrante e campos obrigatórios ausentes recusados pelo servidor |
+| Acessibilidade | Axe WCAG 2/2.1 A/AA, abas por teclado, foco, menu, cores das quatro temáticas e ausência de rolagem horizontal nos cenários testados. Ícone neutro sem foto; contraste calculado para fundo personalizado |
+| Banco | Schema 4 sem migração nova; integrity_check=ok e foreign_key_check sem ocorrências. People, links, account_roles, collaborators, portal, participant_history, participant_certificates e journey_assets idênticos ao backup. Contas preservadas exceto timestamps normais de login; 49 auditorias anteriores intactas e 2 registros adicionais de autenticação |
+| Código/arquivos | 139 arquivos anteriores conferidos, nenhum removido; home, abertura, cabeçalho, fontes, ativos e CSS global preservados. Mudanças públicas de capa/detalhe e integração em Minhas Inscrições são as solicitadas |
+| Rastreamento | 43 manifests conferidos, zero arquivos privados de .local/, tmp/, temp/, referencias/, Artes das Jornadas/, .git/ ou ambientes |
+| Desempenho | Antes/depois real em DESEMPENHO_CAPAS_PALESTRANTES_V1_4.md. Listagem estável; abertura do editor praticamente estável no compilado final e mais cara no desenvolvimento. Sem alegação de ganho uniforme ou causa não confirmada |
+| Segredos/Git | 207 arquivos elegíveis revisados com Gitleaks, nenhum segredo detectado. Bancos, backups, fotografias, capturas e referências privadas continuam ignorados; sem commit/push |
+| Documentação | 26 documentos conferidos, sem links locais quebrados |
+| Execução local final | Atalho Portal das Jornadas preservado; servidor reiniciado em 127.0.0.1:3000, home 200 com Aprender juntos, gestão sem sessão redireciona 307 e API retorna 401 |
+
+Unidades novas verificam fotos preparadas sem alterar evento, transparência, dimensões de miniatura, decodificação/mínimos, autorização e titularidade técnica, duplicação com remapeamento de IDs sem criar pessoas/inscrições, preservação de responsáveis da programação, campos obrigatórios e validação de abas não montadas. Configurar inscrição permanece possível para legado sem cargo, sem regravar sua lista; editar/publicar palestrantes exige nome/função. As 47 unidades anteriores permanecem na suíte.
+
+E2E completo inclui os 74 cenários anteriores de autenticação/primeira senha/reset, perfil institucional somente consulta, vínculos, inscrição/cancelamento/reinscrição/concorrência, certificados vazios, agenda/detalhes, administração, importação, colaboradores/supervisor e primeira revisão de jornadas. Os oito novos cobrem capa compartilhada, abas, palestrantes/fotos e as quatro identidades. Não foram usados participantes ou fotografias reais nos testes.
+
+Falhas iniciais: um ID de temática incorreto no roteiro de comparação de capas; espera por registro de 2030 depois de reload que selecionava novamente o ano atual; seletor que incluía uma árvore oculta temporária do streaming React. Corrigidos ID/escopo visível e teste de atualização por foco, preservando o ano selecionado. Uma unidade inicial exigia ano coerente em rascunho incompleto; a validação voltou a manter essa exigência somente na edição publicada, preservando a regra aprovada. Lint encontrou duas variáveis que deveriam ser const, corrigidas. Resultados acima são das rodadas após as correções; falhas iniciais não contam como aprovações.
+
+A rodada intermediária detectou primeira abertura mais lenta; foi verificada a rolagem e substituída a movimentação geral por atualização somente da barra das abas. No build final, a observação foi 375,2 ms, contra 385,9 ms antes; no desenvolvimento, 880,3 ms contra 402,0 ms. Não se atribui essa diferença do compilado ao ajuste sem isolamento causal. A causa do aumento não foi isolada por profiler, e não se afirma que a rolagem ou o carregamento de fotos o explique. Medições intermediárias ficaram preservadas em tmp/refino-perf-capas-depois-antes-ajuste-rolagem-{dev,build}.json; relatório usa a versão final.
+
+Capturas locais ignoradas e inspecionadas: tmp/capas-{desktop,mobile}-{gestao,eventos,aba-identidade,aba-palestrantes,detalhe}.png. Os retratos de teste são imagens de cor sólida sintéticas; os demais cartões usam o ícone neutro. Não representam pessoas reais nem são adicionados à base principal. A referência de três imagens citada no pedido não estava no anexo; layout segue sua descrição e a identidade existente.
+
+Artefatos ignorados: tmp/capas-{unit-final,lint-final,e2e-completo,e2e-rolagem-final,build-final,types-final,build-smoke}.log, tmp/capas-integridade-resultado.json, tmp/capas-build-resultado.json e medições do relatório. Bancos e imagens mutáveis de testes são isolados; base principal recebeu apenas leitura e login demonstrativo nas medições. Backup consistente anterior em .local/backups/.
+
+Limites: Chromium/celular emulado, sem aparelho físico/leitor de tela humano, teste de carga ou homologação de produção. Fotografias/miniaturas seguem a retenção privada existente, sem expurgo novo. Primeira abertura do editor em desenvolvimento permanece mais lenta nessa medição local; no compilado final ficou praticamente estável. Não implementados módulos futuros, serviços externos, publicação ou commit/push. Entrega local para revisão; Git depende de aprovação.
+
+## V1.4 e refinamento — 14/12/2026
+
+| Verificação | Resultado real |
+|---|---|
+| Lint final | npm.cmd run lint: aprovado, sem erros/avisos |
+| Unidades finais | npm.cmd test: 47 aprovados, 6,98 s |
+| E2E direcionado | 14 cenários de jornadas aprovados, 1,1 min, desktop/celular |
+| E2E completo | npm.cmd run test:e2e: 74 aprovados, 6,7 min, desktop/celular Chromium |
+| Build final | Next.js 16.4.6/Turbopack: aprovado, compilação 6,0 s, sem alertas |
+| Tipos após build | npm.cmd run typecheck: aprovado |
+| Execução compilada | Cartões, ambas as janelas e prévia não salva, editor anterior compatível, arte privada normalizada/persistente, publicação/arquivo, prévia em frame protegido; larguras 320/390/768/1440 px sem rolagem horizontal; zero erros JavaScript observados |
+| Responsividade da grade | E2E confere 4/3/2/1 colunas em 1920/1440/1024/390 px; capturas de cartões e janelas inspecionadas |
+| Acessibilidade | Axe WCAG 2/2.1 A/AA nos cenários existentes e novas interfaces; teclado, foco, Esc, menu e proteção de alterações não salvas |
+| Migração V1.4 original | V4 aditiva/idempotente: onze tabelas anteriores com valores/contagens preservados; sem regravação automática dos eventos; backup consistente |
+| Banco após refinamento | schema 4, integrity_check=ok, foreign_key_check sem ocorrências. Dados de people, links, account_roles, collaborators, portal, participant_history, participant_certificates e journey_assets idênticos ao backup anterior. Hashes/estados da conta preservados; lastAccess/updatedAt, sessões e tentativas mudam somente pelo uso normal de login. Quarenta auditorias anteriores intactas, quatro novas de autenticação |
+| Código anterior ao refinamento | 124 arquivos anteriores conferidos, nenhum removido; home, abertura, cabeçalho, cartões/detalhe público, Minhas Inscrições, ativos, fontes e CSS global idênticos. Alterações limitadas aos módulos/integrações descritos na implementação |
+| Arquivos privados no build | 42 manifests conferidos; zero referências a .local/, tmp/, temp/, referencias/, Artes das Jornadas/, .git/ ou ambientes |
+| Segredos/versionamento | Arquivos elegíveis revisados com Gitleaks, nenhum segredo detectado; bancos, uploads, backups e referências continuam ignorados. Commit/push não realizados |
+| Desempenho | Comparativo completo, método e limites em DESEMPENHO_V1_4.md; sem alegação de ganho uniforme |
+| Documentação | 24 documentos conferidos, sem links locais quebrados |
+| Portal local ao concluir | Lançador reiniciado em 127.0.0.1:3000, home 200 com Aprender juntos, gestão sem sessão redireciona 307 e API retorna 401. Atalho Portal das Jornadas da Área de Trabalho preservado |
+
+Regras novas cobertas: rascunho/publicação/arquivo/duplicação/exclusão conforme perfil e registros, revisão concorrente, campos opcionais/elegibilidade institucional, atividades e contagem de vagas/cancelamento/reinscrição, seis slots de identidade e restauração, assinatura/decodificação/formatos/limites de arquivos, upload preparado sem aplicar evento, miniaturas inclusive de arte vertical com dois eixos limitados e cache protegido. Perguntas dos seis tipos, validação de alternativas/obrigatórios/zero/Não, configuração de campos, versão desatualizada, snapshots originais preservados, privacidade da projeção pública, separação dos escopos de salvamento, prévia não salva sem inscrição real, falha de salvamento sem perda de rascunho e regularização administrativa de dado ausente, com API de edição recusada ao participante.
+
+E2E completo preserva os cenários anteriores de login/senha obrigatória/reset, cabeçalho autenticado, perfil somente leitura, múltiplos vínculos, menus, inscrições por ano, cancelamento sem cartão e liberação de vaga, reinscrição/concorrência, certificados vazios, quatro jornadas públicas, navegação/detalhe, gestão administrativa, importação e colaboradores/supervisor. Testes mutáveis usam exclusivamente bancos e armazenamento de artes isolados. Base principal foi usada apenas para migração conservadora, leitura e login de demonstração nas medições/inspeção.
+
+Falhas iniciais foram corrigidas antes dos resultados acima: seletores antigos incompatíveis com os cartões; espera pela lista móvel antes de coletar links; ações com permissões de exclusão desatualizadas após inscrição em outra sessão; fechamento de Mais opções por Esc quando o foco permanecia no acionador. A expectativa de acesso público a arte sem referência foi atualizada para 404, mantendo consulta da equipe autorizada. Após as correções, rodada direcionada passou 14 e completa passou 74. A primeira inspeção de rastreamento identificou dados privados incluídos por enumeração estática do diretório; build final foi refeito e seus 42 manifests passaram sem esses caminhos. Nenhuma falha inicial é contada como aprovação.
+
+Artefatos locais ignorados: tmp/refino-{unidades-final,lint-final,types-final,build-final,e2e-completo,build-smoke}.log, tmp/refino-integridade-resultado.json, tmp/refino-build-resultado.json, tmp/refino-segredos.json, capturas refino-*.png e medições descritas no relatório. Backups anteriores permanecem em .local/backups/.
+
+Limites: testes em Chromium e celular emulado, sem dispositivo físico/leitor de tela humano ou teste de carga. As quatro novas imagens citadas na especificação não estavam anexadas; a interface segue a descrição e a identidade do portal. SQLite/arquivos permanecem locais, sem serviço externo, publicação ou liberação para produção. Credenciamento, avaliações e emissão de certificados não foram implementados. Arquivos preparados e cancelados permanecem privados, sem rotina nova de expurgo. Versão disponível para revisão local; Git depende de aprovação.
+
 ## V1.3 — Supervisor e Colaboradores — 10/12/2026
 
 | Verificação | Resultado real |

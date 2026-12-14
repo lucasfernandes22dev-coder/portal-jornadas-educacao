@@ -266,7 +266,7 @@ test("nome extenso vem da conta e perfil cabe em celulares e tablets sem alterar
     page
       .getByRole("navigation", { name: "Menu administrativo", exact: true })
       .getByRole("link"),
-  ).toHaveCount(4);
+  ).toHaveCount(5);
   await expect(header.locator("#menu-principal > a")).toHaveText([
     "Início",
     "Sobre o portal",

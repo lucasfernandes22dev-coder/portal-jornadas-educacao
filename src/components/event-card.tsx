@@ -1,26 +1,18 @@
 "use client";
 import Link from "next/link";
 import { CalendarDays, MapPin } from "lucide-react";
-import { themes } from "@/data/demo";
 import { eventStatus, formatDate } from "@/lib/domain";
 import type { PortalEvent } from "@/lib/types";
-import { ThemeSeal } from "./theme-seal";
-import { JourneyPattern } from "./journey-pattern";
+import {editionClass} from "./journeys/edition-art";
+import {editionStyle} from "@/lib/journeys/identity";
+import {JourneyCover} from "./journeys/journey-cover";
+import coverStyles from "./journeys/cover.module.css";
 import { usePortal } from "./portal-provider";
 export function EventCard({ event }: { event: PortalEvent }) {
   const { state } = usePortal();
-  const theme = themes.find((t) => t.id === event.themeId)!;
   return (
-    <article className={`event-card theme-${event.themeId}`}>
-      <div className="event-art">
-        <JourneyPattern theme={event.themeId} />
-        <ThemeSeal theme={event.themeId} size={116} />
-        <span className="art-caption">
-          JORNADA FORMATIVA
-          <br />
-          <strong>{theme.short}</strong>
-        </span>
-      </div>
+    <article className={`event-card theme-${event.themeId} ${editionClass(event)}`} style={editionStyle(event)}>
+      <div className={`event-art ${coverStyles.publicArt}`}><JourneyCover edition={event}/></div>
       <div className="event-body">
         <div className="flex-between">
           <span className="small muted">{event.modality}</span>

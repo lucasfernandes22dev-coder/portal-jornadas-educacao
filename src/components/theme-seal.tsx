@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type CSSProperties } from "react";
 import { themes } from "@/data/demo";
 import type { ThemeId } from "@/lib/types";
 import { ThemeSymbol } from "./theme-symbol";
@@ -8,15 +8,20 @@ import { ThemeSymbol } from "./theme-symbol";
 export function ThemeSeal({
   theme,
   size = 144,
+  style,
+  iconUrl,
 }: {
   theme: ThemeId;
   size?: number;
+  style?: CSSProperties;
+  iconUrl?: string;
 }) {
   const ringId = useId();
   const title = themes.find((item) => item.id === theme)!.title;
   return (
     <svg
       className={`theme-seal theme-${theme}`}
+      style={style}
       width={size}
       height={size}
       viewBox="0 0 200 200"
@@ -24,7 +29,7 @@ export function ThemeSeal({
       focusable="false"
     >
       <circle cx="100" cy="100" r="99" fill="var(--seal-color)" />
-      <g fill="none" stroke="#17171f" strokeWidth="1.2">
+      <g fill="none" stroke="var(--seal-ink, #17171f)" strokeWidth="1.2">
         <circle cx="100" cy="100" r="85" />
         <circle cx="100" cy="100" r="54" />
       </g>
@@ -35,7 +40,7 @@ export function ThemeSeal({
         />
       </defs>
       <text
-        fill="#17171f"
+        fill="var(--seal-ink, #17171f)"
         fontSize="8.8"
         textLength="412"
         lengthAdjust="spacingAndGlyphs"
@@ -45,9 +50,9 @@ export function ThemeSeal({
           {" · JORNADA FORMATIVA · EDUCAÇÃO SEM BARREIRAS · "}
         </textPath>
       </text>
-      <g transform="translate(62 62) scale(.76)" color="#ffffff">
+      {iconUrl ? <image href={iconUrl} x="62" y="62" width="76" height="76" preserveAspectRatio="xMidYMid meet"/> : <g transform="translate(62 62) scale(.76)" color="var(--seal-symbol, #ffffff)">
         <ThemeSymbol theme={theme} size={100} />
-      </g>
+      </g>}
     </svg>
   );
 }

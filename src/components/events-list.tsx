@@ -3,10 +3,11 @@ import { unlistedDemoEventIds } from "@/data/demo";
 import { EventCard } from "./event-card";
 import { usePortal } from "./portal-provider";
 import { Breadcrumb, EmptyState, PageHeading } from "./ui";
+import { publicationOf } from "@/lib/journeys/model";
 export function EventsList() {
   const { state } = usePortal();
   const events = state.events
-    .filter((event) => !unlistedDemoEventIds.has(event.id))
+    .filter((event) => publicationOf(event) === "published" && !unlistedDemoEventIds.has(event.id))
     .sort((a, b) => a.date.localeCompare(b.date));
   return (
     <div className="container page-content">

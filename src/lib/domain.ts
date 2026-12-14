@@ -10,6 +10,7 @@ import type {
   PortalState,
   Registration,
 } from "./types";
+import { publicationOf } from "./journeys/model";
 
 export function initialState(): PortalState {
   return {
@@ -18,16 +19,36 @@ export function initialState(): PortalState {
     notice: "",
   };
 }
-export function seats(event: PortalEvent, registrations: Registration[]) {
-  return Math.max(
-    0,
-    event.capacity -
-      registrations.filter(
-        (r) => r.eventId === event.id && r.status === "inscrito",
-      ).length,
-  );
+/**
+ * Inscrições ativas de um evento (ou de uma atividade). Linhas agregadas da projeção
+ * pública trazem `count`; registros completos valem 1.
+ */
+export function activeCount(
+  registrations: Registration[],
+  eventId: string,
+  activityId?: string,
+) {
+  let total = 0;
+  for (const r of registrations)
+    if (
+      r.eventId === eventId &&
+      r.status === "inscrito" &&
+      (!activityId || r.activityIds.includes(activityId))
+    )
+      total += r.count ?? 1;
+  return total;
 }
-export function eventStatus(event: PortalEvent, registrations: Registration[]) {
+export function seats(event: PortalEvent, registrations: Registration[]) {
+  return Math.max(0, event.capacity - activeCount(registrations, event.id));
+}
+export function eventStatus(event: PortalEvent, registrations: Registration[], reference=new Date()) {
+  if (publicationOf(event) !== "published") return "Inscrições encerradas";
+  if(event.journey?.clock==="live"){
+    const now=new Intl.DateTimeFormat("sv-SE",{timeZone:"America/Fortaleza",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(reference).replace(" ","T");
+    if(event.closed||now>=`${event.registrationEnd}T${event.journey.registrationCloseTime}`||now>=`${event.journey.endDate}T${event.endTime}`)return "Inscrições encerradas";
+    if(now<`${event.registrationStart}T${event.journey.registrationOpenTime}`)return "Em breve";
+    return seats(event,registrations)>0?"Inscrições abertas":"Vagas esgotadas";
+  }
   if (
     event.closed ||
     event.registrationEnd < DEMO_TODAY ||
@@ -56,11 +77,8 @@ export function registrationError(
     )
   )
     return "Você já tem uma inscrição ativa neste evento.";
-  const city = institutions
-    .find((g) => g.gre === registration.gre)
-    ?.cities.find((c) => c.name === registration.city);
-  if (!city?.schools.includes(registration.school))
-    return "Selecione um vínculo institucional de exemplo válido.";
+  const restriction=event.journey?.restrictions;
+  if(restriction&&((restriction.gre&&restriction.gre!==registration.gre)||(restriction.city&&restriction.city!==registration.city)||(restriction.school&&restriction.school!==registration.school)||(restriction.functions.length&&!restriction.functions.includes(registration.function||""))||(restriction.academic.length&&!restriction.academic.includes(registration.academic))))return "Seu vínculo institucional não atende ao público elegível desta edição.";
   if (
     new Set(registration.activityIds).size !== registration.activityIds.length
   )
@@ -68,14 +86,8 @@ export function registrationError(
   for (const id of registration.activityIds) {
     const activity = event.activities.find((a) => a.id === id);
     if (!activity) return "Atividade não encontrada.";
-    if (
-      registrations.filter(
-        (r) =>
-          r.eventId === event.id &&
-          r.status === "inscrito" &&
-          r.activityIds.includes(id),
-      ).length >= activity.capacity
-    )
+    if(activity.requiresRegistration===false)return "Esta atividade integra a programação e não recebe inscrições específicas.";
+    if (activeCount(registrations, event.id, id) >= activity.capacity)
       return "Uma atividade selecionada está sem vagas.";
   }
   return "";
@@ -120,10 +132,7 @@ export function eventError(
     event.capacity > 10000
   )
     return "A capacidade deve ser um número inteiro entre 1 e 10000.";
-  const active = registrations.filter(
-    (r) => r.eventId === event.id && r.status === "inscrito",
-  );
-  if (event.capacity < active.length)
+  if (event.capacity < activeCount(registrations, event.id))
     return "A capacidade não pode ser menor que a quantidade de inscritos ativos.";
   const city = institutions
     .find((g) => g.gre === event.gre)
@@ -147,7 +156,7 @@ export function eventError(
       return "As vagas de cada oficina devem ser um número inteiro entre 1 e 10000.";
   }
   for (const activity of existing?.activities || []) {
-    const used = active.filter((r) => r.activityIds.includes(activity.id)).length;
+    const used = activeCount(registrations, event.id, activity.id);
     const next = event.activities.find((a) => a.id === activity.id);
     if (used && (!next || next.capacity < used))
       return "Uma atividade com inscritos ativos não pode ser removida ou ter capacidade menor que suas inscrições.";
@@ -197,6 +206,7 @@ export function portalReducer(
       };
 }
 export function formatDate(value: string) {
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||Number.isNaN(Date.parse(`${value}T12:00:00Z`)))return "Data não informada";
   return new Intl.DateTimeFormat("pt-BR", {
     day: "2-digit",
     month: "long",

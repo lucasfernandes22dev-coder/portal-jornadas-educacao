@@ -14,13 +14,13 @@ test("admin abre gestão por padrão, usa perfil acessível e mantém eventos in
   await trigger.focus();
   await page.keyboard.press("ArrowDown");
   const menu = header.getByRole("navigation", { name: "Menu do perfil", exact: true });
-  await expect(menu.getByRole("link")).toHaveText(["Gestão de Participantes", "Colaboradores", "Importar Base", "Alterar senha"]);
+  await expect(menu.getByRole("link")).toHaveText(["Gestão de Jornadas", "Gestão de Participantes", "Colaboradores", "Importar Base", "Alterar senha"]);
   await expect(header.getByText("Administrador", { exact: true }).last()).toBeVisible();
   await expect(menu.getByRole("link").first()).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
   const sidebar = page.getByRole("navigation", { name: "Menu administrativo", exact: true });
-  await expect(sidebar.getByRole("link")).toHaveText(["Gestão de participantes", "Colaboradores", "Importar base", "Alterar senha"]);
+  await expect(sidebar.getByRole("link")).toHaveText(["Gestão de Jornadas", "Gestão de participantes", "Colaboradores", "Importar base", "Alterar senha"]);
   await expect(page.getByRole("link", { name: "Eventos e inscrições", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Ver Participante Exemplo", exact: true }).click();
   await expect(page.getByRole("region", { name: "Cadastro individual" })).not.toContainText("Histórico de alterações");

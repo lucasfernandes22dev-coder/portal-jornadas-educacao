@@ -161,6 +161,7 @@ test("supervisor conclui senha inicial, consulta participantes e usa menu própr
     exact: true,
   });
   await expect(menu.getByRole("link")).toHaveText([
+    "Gestão de Jornadas",
     "Gestão de Participantes",
     "Alterar senha",
   ]);
@@ -173,7 +174,7 @@ test("supervisor conclui senha inicial, consulta participantes e usa menu própr
     page
       .getByRole("navigation", { name: "Menu administrativo", exact: true })
       .getByRole("link"),
-  ).toHaveText(["Gestão de participantes", "Alterar senha"]);
+  ).toHaveText(["Gestão de Jornadas", "Gestão de participantes", "Alterar senha"]);
   await expect(
     page.getByRole("button", { name: "Novo participante", exact: true }),
   ).toHaveCount(0);
@@ -244,11 +245,11 @@ test("supervisor conclui senha inicial, consulta participantes e usa menu própr
   await page.goto("/admin/eventos");
   await expect(
     page.getByRole("button", { name: "Novo evento", exact: true }),
-  ).toHaveCount(0);
+  ).toHaveCount(1);
   await expect(
     page.getByRole("button", { name: "Restaurar demonstração", exact: true }),
   ).toHaveCount(0);
-  const state = await (await page.request.get("/api/portal")).json(),
+  const state = await (await page.request.get("/api/portal?detalhes=1")).json(),
     event = state.events[0];
   expect(
     (
@@ -265,7 +266,8 @@ test("supervisor conclui senha inicial, consulta participantes e usa menu própr
         event: { ...event, id: "novo-supervisor" },
       })
     ).status(),
-  ).toBe(403);
+  ).toBe(200);
+  expect((await (await page.request.get("/api/admin/jornadas?id=novo-supervisor")).json()).event.journey.publication).toBe("draft");
   expect(
     (await apiPost(page.request, "/api/portal", { type: "reset" })).status(),
   ).toBe(403);
@@ -469,7 +471,7 @@ test("último administrador protegido na interface e API; participante não aces
   expect((await (await page.request.get("/api/acesso")).json()).account).toBeNull();
   expect((await staffLogin(page.request, "99999999999", "AdminLocal@2026!")).account.role).toBe("supervisor");
   await page.goto("/admin/participantes");
-  await expect(page.getByRole("navigation", { name: "Menu administrativo", exact: true }).getByRole("link")).toHaveText(["Gestão de participantes", "Alterar senha"]);
+  await expect(page.getByRole("navigation", { name: "Menu administrativo", exact: true }).getByRole("link")).toHaveText(["Gestão de Jornadas", "Gestão de participantes", "Alterar senha"]);
 });
 
 test("CPF participante recebe acesso de supervisor com a mesma credencial e contatos independentes", async ({

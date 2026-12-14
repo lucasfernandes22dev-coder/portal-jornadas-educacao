@@ -1,3 +1,4 @@
+import type { JourneySettings } from "./journeys/types";
 export type ThemeId = "paz" | "antirracista" | "sustentavel" | "mulher";
 export type Activity = {
   id: string;
@@ -5,6 +6,12 @@ export type Activity = {
   time: string;
   speaker: string;
   capacity: number;
+  kind?: "palestra" | "oficina" | "mesa" | "intervalo" | "abertura" | "encerramento" | "outra";
+  description?: string;
+  date?: string;
+  endTime?: string;
+  room?: string;
+  requiresRegistration?: boolean;
 };
 export type PortalEvent = {
   id: string;
@@ -15,7 +22,7 @@ export type PortalEvent = {
   time: string;
   endTime: string;
   location: string;
-  modality: "Presencial" | "Online";
+  modality: "Presencial" | "Online" | "Híbrida";
   capacity: number;
   registrationStart: string;
   registrationEnd: string;
@@ -26,8 +33,15 @@ export type PortalEvent = {
   program: string;
   speakers: string;
   activities: Activity[];
+  journey?: JourneySettings;
 };
 export type Registration = {
+  answerValues?:Record<string,import("./journeys/registration-config").AnswerValue>;
+  answers?:import("./journeys/registration-config").AnswerSnapshot[];
+  formVersion?:number;
+  formSnapshot?:Pick<import("./journeys/registration-config").RegistrationConfig,"version"|"fields"|"instructions"|"rules"|"confirmation">;
+  function?: string;
+  inep?: string;
   professionalLinkId?: string;
   enrollment?: string;
   id: string;
@@ -35,6 +49,8 @@ export type Registration = {
   participantId: string;
   activityIds: string[];
   status: "inscrito" | "cancelado";
+  /** Somente na projeção pública de ocupação: quantas inscrições ativas a linha agrega. */
+  count?: number;
   gre: string;
   city: string;
   school: string;

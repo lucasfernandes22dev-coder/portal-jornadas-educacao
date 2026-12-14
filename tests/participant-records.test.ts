@@ -52,7 +52,7 @@ test("histórico por CPF preserva snapshot, não precisa de inscrição e respei
     mustChange: false,
   };
   const insert = db().prepare(
-    "INSERT INTO participant_history VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+    "INSERT INTO participant_history(id,personId,cpf,registrationId,themeId,journeyName,eventTitle,edition,eventDate,location,participation,professionalSnapshot,createdAt) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
   );
   const snapshot = JSON.stringify({
     enrollment: "000087",

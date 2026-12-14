@@ -1,5 +1,9 @@
 # Implementação da etapa 1 — 01/12/2026
 
+## V1.4 refinada — 14/12/2026
+
+Estado atual, rotas, limites, configuração de campos/perguntas, artes privadas e operação em [IMPLEMENTACAO_V1_4.md](IMPLEMENTACAO_V1_4.md). Nova gestão reutiliza eventos/inscrições existentes; cartões resumidos, criação compacta e janelas independentes carregadas sob demanda. Não recria autenticação ou cadastros. [Validação real](VALIDACAO.md) e [medições antes/depois](DESEMPENHO_V1_4.md). As seções abaixo registram versões históricas.
+
 ## V1.3 — 10/12/2026
 
 Permissões e navegação centralizadas em lib/permissions.ts; regras/rotas em [PERMISSOES.md](PERMISSOES.md), modelo/migração em BANCO_DE_DADOS.md. server/collaborators.ts concentra cadastro, edição, situação, perfil, reset, auditoria e proteção transacional do último administrador; API/página protegidas em admin/colaboradores. CollaboratorManager reutiliza o layout existente; ParticipantManager tem modo de consulta. Autenticação/sessões preservadas com contexto de acesso explícito, sem sistema paralelo.

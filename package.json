@@ -2,14 +2,18 @@
   "name": "portal-jornadas-educacao",
   "version": "0.1.0",
   "private": true,
-  "overrides": { "exceljs": { "uuid": "11.1.1" } },
+  "overrides": {
+    "exceljs": {
+      "uuid": "11.1.1"
+    }
+  },
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/domain.test.ts tests/account.test.ts tests/participant-records.test.ts tests/admin-v12.test.ts tests/supervisor.test.ts",
+    "test": "tsx --test tests/domain.test.ts tests/account.test.ts tests/participant-records.test.ts tests/admin-v12.test.ts tests/supervisor.test.ts tests/journeys.test.ts tests/journey-registration.test.ts tests/hardening.test.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -19,6 +23,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
+    "sharp": "0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

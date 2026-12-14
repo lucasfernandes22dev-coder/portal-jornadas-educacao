@@ -1,4 +1,5 @@
 import { z } from "zod";
+import {answerValuesSchema} from "@/lib/journeys/registration-schema";
 const text = z.string().max(20000);
 const activity = z.object({
   id: text,
@@ -29,6 +30,8 @@ const event = z.object({
   activities: z.array(activity).max(100),
 });
 const registration = z.object({
+  answerValues:answerValuesSchema.optional(),
+  formVersion:z.number().int().min(0).optional(),
   id: text.min(1),
   eventId: text.min(1),
   participantId: text.min(1),
@@ -36,11 +39,11 @@ const registration = z.object({
   enrollment: text.optional(),
   activityIds: z.array(text).max(100),
   status: z.literal("inscrito"),
-  gre: text.min(1),
-  city: text.min(1),
-  school: text.min(1),
-  academic: text.min(1),
-  representative: text.min(1),
+  gre: text.default(""),
+  city: text.default(""),
+  school: text.default(""),
+  academic: text.default(""),
+  representative: text.default(""),
   nationality: text,
   gender: text,
 });

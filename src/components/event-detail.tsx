@@ -1,12 +1,15 @@
 "use client";
 import Link from "next/link";
-import { CalendarDays, Clock3, MapPin, UsersRound } from "lucide-react";
 import { themes } from "@/data/demo";
-import { eventStatus, formatDate, seats } from "@/lib/domain";
+import { activeCount, eventStatus, formatDate } from "@/lib/domain";
 import { usePortal } from "./portal-provider";
-import { ThemeSeal } from "./theme-seal";
-import { JourneyPattern } from "./journey-pattern";
+import {EditionSeal,EditionImage,EditionBackground,editionClass} from "./journeys/edition-art";
+import {artUrl,editionStyle} from "@/lib/journeys/identity";
+import type {PortalEvent,Registration} from "@/lib/types";
 import { Breadcrumb, EmptyState } from "./ui";
+import {PresentersSection} from "./journeys/presenter-card";
+import {EventOverview,RegistrationCallToAction} from "./journeys/event-overview";
+import overviewStyles from "./journeys/event-overview.module.css";
 export function EventDetail({ id }: { id: string }) {
   const { state } = usePortal();
   const event = state.events.find((e) => e.id === id);
@@ -19,33 +22,45 @@ export function EventDetail({ id }: { id: string }) {
         </EmptyState>
       </div>
     );
+  return <EventDetailView event={event} registrations={state.registrations}/>;
+}
+export function EventDetailView({event,registrations,preview=false}:{event:PortalEvent;registrations:Registration[];preview?:boolean}){
   const theme = themes.find((t) => t.id === event.themeId)!;
-  const status = eventStatus(event, state.registrations);
+  const status = eventStatus(event, registrations);
   return (
-    <div className="container page-content">
+    <div className={`container page-content ${editionClass(event)}`} style={editionStyle(event)}>
       <Breadcrumb current="Detalhe do evento" />
-      <div className={`detail-banner theme-${event.themeId}`}>
-        <JourneyPattern theme={event.themeId} />
+      <div className={`detail-banner theme-${event.themeId}`} style={editionStyle(event)}>
+        {artUrl(event,"banner")?<EditionImage event={event} slot="banner" alt={`Arte de ${event.title}`}/>:<EditionBackground event={event}/>}
         <div className="detail-copy">
           <div className="eyebrow">EVENTO DEMONSTRATIVO · {theme.short}</div>
           <h1>{event.title}</h1>
           <p>
             {event.modality} · {formatDate(event.date)}
           </p>
+          <RegistrationCallToAction event={event} status={status} preview={preview}/>
         </div>
-        <ThemeSeal theme={event.themeId} size={154} />
+        <EditionSeal event={event} size={154} />
       </div>
-      <div className="detail-grid">
+      <EventOverview event={event} registrations={registrations}/>
+      <PresentersSection event={event}/>
+      <div className={overviewStyles.content}>
         <div>
           <section className="content-section">
             <h2>Sobre este encontro</h2>
             <p className="lead muted">{event.description}</p>
+            {event.journey?.longDescription&&<p style={{whiteSpace:"pre-line"}}>{event.journey.longDescription}</p>}
+            {event.journey?.audience&&<p><strong>Público-alvo:</strong> {event.journey.audience}</p>}
+            {!!event.journey?.hours&&<p><strong>Carga horária:</strong> {event.journey.hours} horas</p>}
+            {event.journey?.address&&<p><strong>Endereço:</strong> {event.journey.address}</p>}
+            {event.journey?.extra&&<p style={{whiteSpace:"pre-line"}}>{event.journey.extra}</p>}
+            {artUrl(event,"poster")&&<div style={{maxWidth:450}}><EditionImage event={event} slot="poster" alt={`Divulgação de ${event.title}`}/></div>}
             <p className="small muted">
               Local, equipe, vagas e vínculos são exemplos fictícios. Nenhuma
               inscrição tem validade institucional.
             </p>
           </section>
-          <section className="content-section">
+          {event.program.trim()&&<section className="content-section">
             <h2>Programação</h2>
             <div className="program">
               {event.program
@@ -58,11 +73,11 @@ export function EventDetail({ id }: { id: string }) {
                   </div>
                 ))}
             </div>
-          </section>
-          <section className="content-section">
+          </section>}
+          {event.speakers.trim()&&<section className="content-section">
             <h2>Equipe formadora</h2>
             <p className="muted">{event.speakers}</p>
-          </section>
+          </section>}
           <section className="content-section">
             <h2>Atividades internas</h2>
             {event.activities.length ? (
@@ -75,19 +90,15 @@ export function EventDetail({ id }: { id: string }) {
                   <article className="activity-card" key={a.id}>
                     <span className="eyebrow">{a.time}</span>
                     <h3>{a.title}</h3>
+                    {a.description&&<p>{a.description}</p>}{a.date&&<p>{formatDate(a.date)} {a.endTime&&`até ${a.endTime}`}</p>}{a.room&&<p>{a.room}</p>}
                     <p>
                       {a.speaker} ·{" "}
+                      {a.requiresRegistration===false?"Atividade da programação, sem inscrição específica":<>
                       {Math.max(
                         0,
-                        a.capacity -
-                          state.registrations.filter(
-                            (r) =>
-                              r.eventId === event.id &&
-                              r.status === "inscrito" &&
-                              r.activityIds.includes(a.id),
-                          ).length,
+                        a.capacity - activeCount(registrations, event.id, a.id),
                       )}{" "}
-                      vagas demonstrativas disponíveis
+                      vagas demonstrativas disponíveis</>}
                     </p>
                   </article>
                 ))}
@@ -100,67 +111,8 @@ export function EventDetail({ id }: { id: string }) {
             )}
           </section>
         </div>
-        <aside className="booking-card">
-          <span className="status">{status}</span>
-          <h2>Participe desta jornada</h2>
-          <dl className="event-facts">
-            <div>
-              <dt>
-                <CalendarDays aria-hidden="true" />
-                Data
-              </dt>
-              <dd>{formatDate(event.date)}</dd>
-            </div>
-            <div>
-              <dt>
-                <Clock3 aria-hidden="true" />
-                Horário
-              </dt>
-              <dd>
-                {event.time} às {event.endTime} · Brasília
-              </dd>
-            </div>
-            <div>
-              <dt>
-                <MapPin aria-hidden="true" />
-                Local
-              </dt>
-              <dd>{event.location}</dd>
-            </div>
-            <div>
-              <dt>
-                <UsersRound aria-hidden="true" />
-                Vagas de exemplo
-              </dt>
-              <dd>
-                {seats(event, state.registrations)} disponíveis de{" "}
-                {event.capacity}
-              </dd>
-            </div>
-          </dl>
-          <p className="small muted">
-            Inscrições de {formatDate(event.registrationStart)} a{" "}
-            {formatDate(event.registrationEnd)}. Referência da simulação:
-            01/12/2026.
-          </p>
-          {status === "Inscrições abertas" ? (
-            <Link
-              href={`/eventos/${event.id}/inscricao`}
-              className="button full-width"
-            >
-              Simular inscrição
-            </Link>
-          ) : (
-            <p className="notice">{status}. Escolha outro evento na agenda.</p>
-          )}
-          <p className="small muted">
-            Sem reserva temporária de vaga nesta etapa. A regra de reserva ainda
-            depende de definição institucional.
-          </p>
-          <Link href="/eventos" className="text-link">
-            Voltar aos eventos
-          </Link>
-        </aside>
+        <Link href="/eventos" className="text-link">Voltar aos eventos</Link>
+
       </div>
     </div>
   );

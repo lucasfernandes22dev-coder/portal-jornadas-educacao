@@ -1,5 +1,15 @@
 # Roadmap
 
+## Revisão entregue localmente — 14/12/2026
+
+V1.4 refinada com cartões, criação compacta, janelas separadas, campos institucionais somente leitura, perguntas versionadas, prévia não salva e carregamento sob demanda. Medições e validação registradas em DESEMPENHO_V1_4.md/VALIDACAO.md. Entrega local para revisão; envio ao GitHub depende de aprovação. Credenciamento, avaliação, emissão de certificados e demais módulos futuros permanecem fora do escopo.
+
+## V1.4 solicitada — 10/12/2026
+
+Gestão, criação e personalização de Jornadas implementadas em quatro entregas internas, conforme ESPECIFICACAO_V1_4.md e IMPLEMENTACAO_V1_4.md. Esta numeração substitui somente a nomenclatura histórica: não implementa certificados. Credenciamento, QR Code, presença, avaliações, certificação, e-mails, WhatsApp e dashboard gerencial continuam futuros, dependentes de solicitação.
+
+Armazenamento local privado isolado em adaptador; infraestrutura institucional, política de retenção/limpeza e homologação são decisões posteriores. Commit/push desta revisão aguardam aprovação.
+
 ## V1.3 solicitada — 10/12/2026
 
 Supervisor e Gestão de Colaboradores conforme ESPECIFICACAO_V1_3.md; matriz PERMISSOES.md. O número solicitado não implementa o antigo módulo V1.3 de relatórios do planejamento histórico. Apenas capacidades futuras reservadas; credenciamento, avaliações, relatórios e emissão de certificados continuam futuros. Gestão de eventos preservada internamente e fora dos menus, sem retomar sua expansão.

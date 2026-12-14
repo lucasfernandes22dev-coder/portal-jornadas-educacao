@@ -14,12 +14,15 @@ import { EventEditor } from "@/components/event-editor";
 import { usePortal } from "@/components/portal-provider";
 import { EmptyState } from "@/components/ui";
 import { can } from "@/lib/permissions";
-export function LegacyAdmin({ participants }: { participants: AccountView[] }) {
+import {JourneyEditor} from "./journeys/journey-editor";
+import {answerText} from "@/lib/journeys/registration-config";
+export function LegacyAdmin({ participants,initialEventId="" }: { participants: AccountView[];initialEventId?:string }) {
   const { state, dispatch, account } = usePortal();
   const createAllowed = !!account && can(account.role, "events:create");
+  const restoreAllowed=!!account&&can(account.role,"events:restore");
   const exportAllowed = !!account && can(account.role, "registrations:export");
   const [editor, setEditor] = useState<string | null>(null);
-  const [filter, setFilter] = useState("");
+  const [filter, setFilter] = useState(initialEventId);
   const [status, setStatus] = useState("");
   const [resetConfirm, setResetConfirm] = useState(false);
   const [cancelId, setCancelId] = useState("");
@@ -39,6 +42,7 @@ export function LegacyAdmin({ participants }: { participants: AccountView[] }) {
         "Município fictício",
         "Escola de exemplo",
         "Atividades",
+        "Respostas complementares",
       ],
       ...registrations.map((r) => [
         r.id,
@@ -57,6 +61,7 @@ export function LegacyAdmin({ participants }: { participants: AccountView[] }) {
                 ?.activities.find((a) => a.id === id)?.title || "",
           )
           .join(" | "),
+        (r.answers||[]).map(answer=>`${answer.title}: ${answerText(answer)}`).join("\n"),
       ]),
     ];
     const url = URL.createObjectURL(
@@ -73,6 +78,8 @@ export function LegacyAdmin({ participants }: { participants: AccountView[] }) {
   }
   return (
     <div className="legacy-admin">
+      {initialEventId&&<><Link className="text-link" href="/admin/jornadas">Voltar à Gestão de Jornadas</Link><h2>Inscritos da jornada</h2><p role="status">{state.notice}</p></>}
+      {!initialEventId&&<>
       <h2>Eventos e inscrições de exemplo</h2>
       <p className="notice">
         Ambiente local autenticado. Eventos e inscrições ficam na base deste
@@ -112,7 +119,7 @@ export function LegacyAdmin({ participants }: { participants: AccountView[] }) {
           Novo evento
         </button>}
       </div>
-      {editor !== null && (
+      {editor !== null && (state.events.find(e=>e.id===editor)?.journey?<JourneyEditor key={editor} initial={state.events.find(e=>e.id===editor)!}/>:
         <EventEditor
           key={editor}
           existing={state.events.find((e) => e.id === editor)}
@@ -164,7 +171,8 @@ export function LegacyAdmin({ participants }: { participants: AccountView[] }) {
           </tbody>
         </table>
       </div>
-      <section className="section">
+      </>}
+      <section className="section" id="inscricoes">
         <div className="section-heading">
           <h2>Inscrições fictícias</h2>
           {exportAllowed && <button
@@ -218,6 +226,7 @@ export function LegacyAdmin({ participants }: { participants: AccountView[] }) {
                     <td>
                       {participants.find((p) => p.personId === r.participantId)
                         ?.name || "Participante de exemplo"}
+                      {!!r.answers?.length&&<details><summary className="text-link">Respostas da inscrição</summary><dl>{r.answers.map(answer=><div key={answer.id}><dt>{answer.title}</dt><dd style={{whiteSpace:"pre-line"}}>{answerText(answer)}</dd></div>)}</dl></details>}
                     </td>
                     <td>
                       {state.events.find((e) => e.id === r.eventId)?.title}
@@ -269,7 +278,7 @@ export function LegacyAdmin({ participants }: { participants: AccountView[] }) {
           </EmptyState>
         )}
       </section>
-      {createAllowed && <div className="reset-panel">
+      {restoreAllowed && !initialEventId&& <div className="reset-panel">
         <p className="muted">
           Restaure os exemplos para começar uma nova rodada de validação.
         </p>

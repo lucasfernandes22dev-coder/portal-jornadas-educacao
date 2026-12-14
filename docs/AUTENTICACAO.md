@@ -1,5 +1,21 @@
 # Autenticação, participantes e colaboradores — V1.3 local
 
+## Fotografias de palestrantes — 14/12/2026
+
+Reutiliza autenticação de equipe existente, sem novo tipo de conta. POST /api/admin/jornadas/[id]/palestrantes/[presenterId]/foto exige events:identity, origem e revisão atual; revalida sessão após processamento assíncrono. Participante/visitante não fazem upload, mesmo por chamada direta. Fotos não são avatares de participantes e não alteram perfil institucional. Consulta usa a rota privada de artes existente, com referência vigente/publicação/titularidade. Limites e operação em IMPLEMENTACAO_V1_4.md.
+
+## Refinamento V1.4 — 14/12/2026
+
+Autenticação, troca obrigatória de senha, cadastro institucional somente consulta e contexto da sessão não mudam. Administrador/supervisor gerenciam campos e perguntas por jornada com as permissões de eventos existentes; isso não concede edição de participantes ao supervisor. Inscrição lê dados da pessoa/vínculo no servidor, valida campos exigidos e respostas conforme a versão atual; campo institucional ausente exige suporte administrativo. Prévia não cria inscrições. Detalhes em IMPLEMENTACAO_V1_4.md e PERMISSOES.md.
+
+## V1.4 — autorização na Gestão de Jornadas — 10/12/2026
+
+Mesma sessão/autenticação e primeiro acesso. Gestão de Jornadas aparece para administrador/supervisor; ambos podem criar/editar/personalizar/programar/publicar/arquivar/duplicar. Exclusão definitiva só administrador sem registros associados; restauração antiga tem permissão independente. Escrita de cadastro institucional, colaboradores, importação e reset de senha de terceiros continuam exclusivos do administrador.
+
+APIs novas em `/api/admin/jornadas`, uploads em `/api/admin/jornadas/[id]/artes/[slot]`, prévia protegida em `/admin/jornadas/[id]/previsualizar`. Conferência de origem, sessão, permissão atual e revisão, inclusive nova autorização após processamento de imagem. Publicação não pode ser forjada no salvamento; contrato legado não sobrescreve edições personalizadas.
+
+Inscrição continua usando vínculo do próprio titular. Formação acadêmica e snapshot profissional são obtidos do cadastro no servidor. Um vínculo só com INEP pode se inscrever se as restrições específicas não dependerem de outras informações opcionais. Participante não altera dados institucionais. Prévia usa somente dados sintéticos e nunca cria inscrição. Artes privadas/publicadas e armazenamento em IMPLEMENTACAO_V1_4.md.
+
 ## Supervisor e colaboradores — 10/12/2026
 
 Matriz vigente em [PERMISSOES.md](PERMISSOES.md), substituindo a restrição histórica a dois perfis. Uma única infraestrutura de contas, hash, sessão HttpOnly, origem, senha obrigatória, limitação de login e auditoria atende admin, supervisor e participante. O servidor determina o papel permitido no contexto autenticado; parâmetro no navegador não concede acesso.
@@ -157,7 +173,8 @@ Confirmação exige `confirmed=true` e o token da prévia; dados arbitrários en
 - Hash scrypt com sal aleatório de 16 bytes, N=131072, r=8, p=1; verificação com comparação de tamanho fixo. Senhas não são armazenadas em texto puro na base ou auditoria. A política longa foi escolhida para o ambiente local e pode ser refinada institucionalmente.
 - Tokens aleatórios de 32 bytes; somente SHA-256 do token na base. Cookie host-only, HttpOnly, SameSite=Lax, caminho `/`. Sessão de até 8 horas e 30 minutos de inatividade, ambas verificadas no servidor.
 - Cookie `Secure` configurável por `PORTAL_COOKIE_SECURE=true`. No HTTP de loopback, o padrão local é false. Produção exige HTTPS e configuração explícita, não autorizada nesta tarefa.
-- Cinco falhas por CPF/perfil em 15 minutos, com limite global de 60 falhas. Mensagem igual para senha incorreta, CPF inexistente ou conta bloqueada. Limites persistem na base, não apenas na memória do processo.
+- Em 15 minutos: cinco falhas por CPF/perfil e cliente, 20 por CPF/perfil, 30 por cliente e disjuntor global de 500 (14/12/2026; antes, 60 falhas globais bloqueavam todos). Cliente identificado somente por `PORTAL_CLIENT_IP_HEADER` de proxy confiável; sem configuração, vale o limite de cinco por CPF/perfil. Mensagem igual para senha incorreta, CPF inexistente ou conta bloqueada; CPF inexistente usa hash aleatório próprio. Limites persistem na base, não apenas na memória do processo.
+- Com `PORTAL_ORIGIN` definido (portal fora do loopback), o administrador de exemplo criado em base nova exige troca de senha e o cookie recebe `Secure` quando a origem é HTTPS.
 - Perfil e titularidade verificados em cada operação; corpo validado no servidor; parâmetros SQLite vinculados; transações para alterações; respostas sensíveis com no-store. Origem das operações comparada ao Host de loopback ou `PORTAL_ORIGIN` explícito, sem confiar em forwarded headers.
 - Logs registram ator, operação, alvo e data; não contêm senhas ou tokens. A interface conserva datas do cadastro/último acesso/redefinição, sem lista de logs ou histórico de alterações.
 
