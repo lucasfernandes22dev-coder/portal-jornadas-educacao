@@ -9,8 +9,9 @@
 | `npm.cmd test` | 55/55 aprovados (51 anteriores + 4 em `hardening.test.ts`) |
 | Servidor de desenvolvimento existente (127.0.0.1:3000), Chromium | `/`, `/eventos`, detalhe, `/entrar`, `/admin/entrar`: 200, CSP e Permissions-Policy presentes, 0 erros de console/página |
 | Capturas 1440 px e 390 px | Home, eventos, detalhe e entrar conferidos visualmente; sem sobreposição observada |
-| `npm.cmd run test:e2e` e `npm.cmd run build` | **Não executados**: exigem encerrar o servidor de desenvolvimento em uso (mesmo `.next`), iniciado pelo usuário. Pendentes |
-| Áreas autenticadas (admin/participante) com o novo visual | Não capturadas manualmente para não gravar sessões na base local; cobertas pelo E2E pendente |
+| `npm.cmd run build` | Aprovado (Next.js 16.4.6/Turbopack), após encerrar o servidor de desenvolvimento com autorização do usuário |
+| `npm.cmd run test:e2e` | 82 aprovados, 6,7 min, desktop e celular Chromium |
+| Áreas autenticadas (admin/participante) com o novo visual | Não capturadas manualmente para não gravar sessões na base local; cobertas pelo E2E completo |
 
 ## Capas, abas e palestrantes — V1.4 — 14/12/2026
 
