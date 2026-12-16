@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { themes } from "@/data/demo";
+import { categoryOf, formationOf } from "@/data/formations";
 import { activeCount, eventStatus, formatDate } from "@/lib/domain";
 import { usePortal } from "./portal-provider";
 import {EditionSeal,EditionImage,EditionBackground,editionClass} from "./journeys/edition-art";
@@ -25,15 +25,15 @@ export function EventDetail({ id }: { id: string }) {
   return <EventDetailView event={event} registrations={state.registrations}/>;
 }
 export function EventDetailView({event,registrations,preview=false}:{event:PortalEvent;registrations:Registration[];preview?:boolean}){
-  const theme = themes.find((t) => t.id === event.themeId)!;
+  const formation = formationOf(event.themeId);
   const status = eventStatus(event, registrations);
   return (
     <div className={`container page-content ${editionClass(event)}`} style={editionStyle(event)}>
       <Breadcrumb current="Detalhe do evento" />
-      <div className={`detail-banner theme-${event.themeId}`} style={editionStyle(event)}>
+      <div id="inscricao" className={`detail-banner theme-${event.themeId}`} style={editionStyle(event)}>
         {artUrl(event,"banner")?<EditionImage event={event} slot="banner" alt={`Arte de ${event.title}`}/>:<EditionBackground event={event}/>}
         <div className="detail-copy">
-          <div className="eyebrow">EVENTO DEMONSTRATIVO · {theme.short}</div>
+          <div className="eyebrow">{categoryOf(event.themeId).title} · {formation.short}</div>
           <h1>{event.title}</h1>
           <p>
             {event.modality} · {formatDate(event.date)}

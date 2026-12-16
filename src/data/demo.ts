@@ -1,57 +1,6 @@
-import type { PortalEvent, Registration, ThemeId } from "@/lib/types";
+import type { PortalEvent, Registration } from "@/lib/types";
 
 export const DEMO_TODAY = "2026-12-01";
-export const themes: {
-  id: ThemeId;
-  title: string;
-  titleLead: string;
-  titleEmphasis: string;
-  short: string;
-  description: string;
-  color: string;
-}[] = [
-  {
-    id: "paz",
-    title: "Cultura de Paz nas Escolas",
-    titleLead: "Cultura de",
-    titleEmphasis: "Paz nas Escolas",
-    short: "Cultura de paz",
-    description:
-      "Escuta, diálogo e convivência para transformar o cotidiano escolar.",
-    color: "#533A91",
-  },
-  {
-    id: "antirracista",
-    title: "Minha Escola é Antirracista",
-    titleLead: "Minha Escola",
-    titleEmphasis: "é Antirracista",
-    short: "Educação antirracista",
-    description:
-      "Práticas pedagógicas que reconhecem identidades e promovem a equidade.",
-    color: "#EE8662",
-  },
-  {
-    id: "sustentavel",
-    title: "Escola Sustentável",
-    titleLead: "Escola",
-    titleEmphasis: "Sustentável",
-    short: "Sustentabilidade",
-    description:
-      "Novos olhares para o cuidado com a vida e com o nosso território.",
-    color: "#49D6C4",
-  },
-  {
-    id: "mulher",
-    title: "Prevenção e Enfrentamento à Violência Contra a Mulher",
-    titleLead: "Prevenção e",
-    titleEmphasis: "Enfrentamento à Violência Contra a Mulher",
-    short: "Proteção às mulheres",
-    description:
-      "Educação, acolhimento e prevenção para uma sociedade mais justa.",
-    color: "#EE8AE5",
-  },
-];
-
 // Referências inteiramente inventadas. Não representam a rede estadual.
 export const institutions = [
   {

@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Role } from "@/lib/account-types";
 import { ready, sessionAccount, destination, AccessError } from "./store";
+import { withReturnPath } from "@/lib/return-path";
 import { can, isStaffRole, type Permission } from "@/lib/permissions";
 export const COOKIE = "portal_session";
 export async function currentAccount(touch = true) {
@@ -10,11 +11,11 @@ export async function currentAccount(touch = true) {
   await ready();
   return sessionAccount(token, touch);
 }
-export async function requirePage(role: Role | "staff", onboarding = false) {
+export async function requirePage(role: Role | "staff", onboarding = false, returnPath?: string) {
   const account = await currentAccount();
   if (!account || (role === "staff" ? !isStaffRole(account.role) : account.role !== role))
-    redirect(role !== "participante" ? "/admin/entrar" : "/entrar");
-  if (!onboarding && account.mustChange) redirect(destination(account));
+    redirect(role !== "participante" ? "/admin/entrar" : withReturnPath("/entrar", returnPath));
+  if (!onboarding && account.mustChange) redirect(withReturnPath(destination(account), returnPath));
   return account;
 }
 export async function requirePagePermission(permission: Permission) {

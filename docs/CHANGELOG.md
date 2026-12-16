@@ -1,5 +1,16 @@
 # Histórico
 
+## 2026-12-16 — Reestruturação para Portal de Formações, etapas 1 a 3
+
+Origem: ESPECIFICACAO_REESTRUTURACAO_FORMACOES.md. Etapas 4 a 8 não iniciadas (ROADMAP.md).
+
+- **Categorias, formações e eventos.** Novo catálogo único `src/data/formations.ts`: três categorias e nove formações. Tipos, validações do servidor, paletas e telas derivam dele. O campo existente `themeId` do evento passa a identificar a formação; sem migração SQL e sem regravar eventos, inscrições ou históricos. "Nova Jornada Formativa" fica disponível na gestão e fora do catálogo público até ter temática.
+- **Home dinâmica.** A abertura destaca os eventos publicados do mês (fuso de Fortaleza), com capa e cores da edição, alternância manual entre eles, Inscrever-se e Conhecer o evento. Inscrições em breve, encerradas ou esgotadas substituem o botão por mensagem. Sem evento no mês, permanece a abertura "Aprender juntos", até o envio da imagem institucional padrão.
+- **Login com retorno.** Quem inicia a inscrição sem sessão faz login, troca a senha se necessário e volta ao formulário do evento. O destino aceita somente páginas de evento do portal, sem redirecionamento externo.
+- **Eventos e gestão.** Agenda em seções por categoria, sem filtros públicos. Gestão de Jornadas renomeada para Gestão de Formações, com filtros de categoria e formação e criação agrupada; endereços `/admin/jornadas` e permissões inalterados. "Simular inscrição" passa a "Inscrever-se".
+- **Identidade.** As quatro jornadas não mudam. As demais formações usam tons neutros, símbolos e capa provisórios, sem simular marcas oficiais.
+- **Testes.** Novos `tests/formations.test.ts` e `tests/e2e/formations.spec.ts`; testes anteriores ajustados aos novos nomes e quantidades. Resultados em VALIDACAO.md.
+
 ## 2026-12-14 — Segurança, desempenho e pacote visual 1 (branch `melhorias/seguranca-desempenho-visual`)
 
 Origem: revisão independente solicitada pelo usuário; sem servidor, banco externo ou publicação.

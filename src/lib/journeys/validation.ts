@@ -18,7 +18,7 @@ export function associationError(event:PortalEvent,registrations:Registration[],
 export function publicationError(event:PortalEvent,validatePresenters=true){
  const registrationError=configError(registrationConfigFor(event),true);if(registrationError)return registrationError;
  const j=settingsFor(event);
- if(![j.name,event.title,event.description].every(s=>s.trim()))return "Preencha nome da jornada, título e descrição resumida antes de publicar.";
+ if(![j.name,event.title,event.description].every(s=>s.trim()))return "Preencha nome da formação, título e descrição resumida antes de publicar.";
  if(![event.date,j.endDate,event.registrationStart,event.registrationEnd].every(validDate))return "Informe datas válidas para a edição e para as inscrições.";
  if(![event.time,event.endTime,j.registrationOpenTime,j.registrationCloseTime].every(validTime))return "Informe horários válidos para a edição e para as inscrições.";
  if(j.year!==Number(event.date.slice(0,4)))return "O ano da edição deve corresponder à data inicial.";

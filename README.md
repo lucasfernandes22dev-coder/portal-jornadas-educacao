@@ -1,5 +1,9 @@
 # Portal das Jornadas de Educação — SEE-PB
 
+## Portal de Formações — 16/12/2026
+
+O portal passa a reunir três categorias: Jornadas Formativas, Formação de Lideranças e Talk & Learn. Cada evento pertence a uma formação do catálogo `src/data/formations.ts`. A home destaca os eventos do mês, a agenda é organizada por categoria e o login devolve o participante ao evento escolhido. A antiga Gestão de Jornadas chama-se **Gestão de Formações**, no mesmo endereço; use **Criar novo evento**. Onde os textos abaixo divergirem, vale esta seção. [Especificação](docs/ESPECIFICACAO_REESTRUTURACAO_FORMACOES.md) e [andamento](docs/ROADMAP.md).
+
 ## Segurança, desempenho e pacote visual 1 — 14/12/2026
 
 Na branch `melhorias/seguranca-desempenho-visual` (sem commit, aguardando aprovação): limites de login que não bloqueiam o portal inteiro, CSP/Permissions-Policy, proteções condicionadas a `PORTAL_ORIGIN` para uma futura implantação, ocupação pública agregada sem dados pessoais, cache das artes publicadas e botões em pílula/títulos em caixa alta/texto arroxeado. O uso local e as contas de teste abaixo não mudam. Variáveis novas e opcionais: `PORTAL_CLIENT_IP_HEADER` (cabeçalho do proxy confiável com o IP do cliente). Detalhes em [CHANGELOG](docs/CHANGELOG.md) e [DESIGN](docs/DESIGN.md).

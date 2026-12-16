@@ -78,7 +78,7 @@ export function LegacyAdmin({ participants,initialEventId="" }: { participants: 
   }
   return (
     <div className="legacy-admin">
-      {initialEventId&&<><Link className="text-link" href="/admin/jornadas">Voltar à Gestão de Jornadas</Link><h2>Inscritos da jornada</h2><p role="status">{state.notice}</p></>}
+      {initialEventId&&<><Link className="text-link" href="/admin/jornadas">Voltar à Gestão de Formações</Link><h2>Inscritos do evento</h2><p role="status">{state.notice}</p></>}
       {!initialEventId&&<>
       <h2>Eventos e inscrições de exemplo</h2>
       <p className="notice">

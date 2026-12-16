@@ -1,6 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { institutions, themes } from "@/data/demo";
+import { institutions } from "@/data/demo";
+import { themes } from "@/data/formations";
 import type { PortalEvent } from "@/lib/types";
 import { eventError } from "@/lib/domain";
 import { InstitutionFields } from "./institution-fields";

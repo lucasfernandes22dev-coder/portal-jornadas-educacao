@@ -1,4 +1,5 @@
 import { z } from "zod";
+import {formationIds} from "@/data/formations";
 import {answerValuesSchema} from "@/lib/journeys/registration-schema";
 const text = z.string().max(20000);
 const activity = z.object({
@@ -11,7 +12,7 @@ const activity = z.object({
 const event = z.object({
   id: text,
   title: text,
-  themeId: z.enum(["paz", "antirracista", "sustentavel", "mulher"]),
+  themeId: z.enum(formationIds),
   description: text,
   date: text,
   time: text,

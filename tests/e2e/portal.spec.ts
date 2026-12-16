@@ -79,10 +79,8 @@ test("home, navegação pública, eventos sem filtros, links e página inexisten
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Transformar",
-  );
-  await expect(page.locator(".theme-card")).toHaveCount(4);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator(".theme-card")).toHaveCount(8);
   await expect(page.locator("footer")).toHaveCount(1);
   await expect(page.locator('a[href="/formacoes"]')).toHaveCount(0);
   await expect(page.locator("#menu-principal > a")).toHaveText([
@@ -93,9 +91,7 @@ test("home, navegação pública, eventos sem filtros, links e página inexisten
   await expect(
     page.locator(".site-header").getByRole("button", { name: /^Perfil de / }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Conhecer as jornadas" }).click();
-  await expect(page).toHaveURL(/\/#jornadas$/);
-  await expect(page.locator("#jornadas .theme-seal")).toHaveCount(4);
+  await expect(page.locator("#jornadas .theme-seal")).toHaveCount(8);
   const publicLinks = await page
     .locator('a[href^="/"]')
     .evaluateAll((links) => [
@@ -116,8 +112,8 @@ test("home, navegação pública, eventos sem filtros, links e página inexisten
     fullPage: true,
   });
   await page.goto("/formacoes");
-  await expect(page.locator(".theme-card")).toHaveCount(4);
-  await expect(page.locator(".theme-card .theme-seal")).toHaveCount(4);
+  await expect(page.locator(".theme-card")).toHaveCount(8);
+  await expect(page.locator(".theme-card .theme-seal")).toHaveCount(8);
   await expect(page.locator('a[href="/formacoes"]')).toHaveCount(0);
   const navigation = page.getByRole("navigation", {
     name: "Navegação principal",
@@ -210,7 +206,7 @@ test("inscrição com oficina, cancelamento invisível, reinscrição e históri
   page,
 }) => {
   await page.goto("/eventos/dialogos-para-a-paz");
-  await page.getByRole("link", { name: "Simular inscrição" }).click();
+  await page.getByRole("link", { name: "Inscrever-se" }).click();
   await expect(page.getByLabel("CPF demonstrativo")).toHaveAttribute(
     "readonly",
     "",
@@ -250,7 +246,7 @@ test("inscrição com oficina, cancelamento invisível, reinscrição e históri
     .getByRole("link")
     .click();
   await expect(page.getByText("79 disponíveis de 80")).toBeVisible();
-  await page.getByRole("link", { name: "Simular inscrição" }).click();
+  await page.getByRole("link", { name: "Inscrever-se" }).click();
   await expect(
     page.getByRole("heading", { name: "Você já está nesta jornada." }),
   ).toBeVisible();
@@ -287,7 +283,7 @@ test("inscrição com oficina, cancelamento invisível, reinscrição e históri
       .locator(".activity-card")
       .filter({ hasText: "Oficina de escuta e diálogo" }),
   ).toContainText("30 vagas demonstrativas disponíveis");
-  await page.getByRole("link", { name: "Simular inscrição" }).click();
+  await page.getByRole("link", { name: "Inscrever-se" }).click();
   await page
     .getByRole("button", { name: "Preencher com dados de exemplo" })
     .click();
@@ -347,7 +343,7 @@ test("evento sem oficinas, lotado e encerrado", async ({ page }) => {
   ).toBeVisible();
   await page.goto("/eventos/encontro-de-saberes");
   await expect(
-    page.getByRole("link", { name: "Simular inscrição" }),
+    page.getByRole("link", { name: "Inscrever-se" }),
   ).toHaveCount(0);
   await page.goto("/eventos/praticas-antirracistas/inscricao");
   await expect(page.getByText("Evento sem atividades internas")).toBeVisible();

@@ -1,4 +1,3 @@
-import type { ThemeId } from "../types";
 export type Publication = "draft" | "published" | "archived";
 export type ArtSlot = "banner" | "cover" | "seal" | "poster" | "background" | "icon";
 export type Palette = { primary: string; secondary: string; accent: string; complementary: string; background: string };
@@ -25,4 +24,3 @@ export type JourneySettings = {
   presenters: Presenter[];
   identity: EditionIdentity;
 };
-export const themeIds: readonly ThemeId[] = ["paz", "antirracista", "sustentavel", "mulher"];

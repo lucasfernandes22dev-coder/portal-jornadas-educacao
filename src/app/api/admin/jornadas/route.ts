@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { formationIds } from "@/data/formations";
 import { currentAccount, apiError, jsonBody, noStore } from "@/server/auth";
 import { AccessError, portalState, requirePermission } from "@/server/store";
 import { createJourney, findJourney, saveJourney,journeyAction } from "@/server/journeys";
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
     const body = await jsonBody(request);
     const actor = requirePermission(await currentAccount(), "events:read");
     if (body.action === "create") {
-      const themeId = z.enum(["paz","antirracista","sustentavel","mulher"]).parse(body.themeId);
+      const themeId = z.enum(formationIds).parse(body.themeId);
       const basics=body.title!==undefined||body.year!==undefined?{title:z.string().trim().min(1).max(200).parse(body.title),year:z.number().int().min(1900).max(2200).parse(body.year)}:undefined;
       const event=createJourney(actor,themeId,basics);
       return Response.json({event,summary:journeySummaries(actor,event.id)[0]}, {headers:noStore});

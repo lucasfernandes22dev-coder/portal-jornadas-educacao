@@ -4,7 +4,7 @@ import type {PortalEvent,Registration} from "@/lib/types";
 import {eventStatus,formatDate,seats} from "@/lib/domain";
 import styles from "./event-overview.module.css";
 export function RegistrationCallToAction({event,status,preview}:{event:PortalEvent;status:ReturnType<typeof eventStatus>;preview:boolean}){
- return <div className={styles.cta}>{preview?<button className="button" disabled>Prévia: inscrições desativadas</button>:status==="Inscrições abertas"?<Link className="button" href={`/eventos/${event.id}/inscricao`}>Simular inscrição</Link>:<p className="small">{status}. Escolha outro evento na agenda.</p>}</div>;
+ return <div className={styles.cta}>{preview?<button className="button" disabled>Prévia: inscrições desativadas</button>:status==="Inscrições abertas"?<Link className="button" href={`/eventos/${event.id}/inscricao`}>Inscrever-se</Link>:<p className="small">{status}. Escolha outro evento na agenda.</p>}</div>;
 }
 export function EventOverview({event,registrations}:{event:PortalEvent;registrations:Registration[]}){
  return <section className={`${styles.overview} theme-${event.themeId}`} aria-label="Informações do evento"><span className="status">{eventStatus(event,registrations)}</span>

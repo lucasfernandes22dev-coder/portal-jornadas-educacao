@@ -20,7 +20,7 @@ const admin=()=>accountView("conta-admin-demo","admin")!;
 let supervisorId:string;
 before(async()=>{await ready();const created=await manageCollaborator(admin(),{action:"create",collaborator:{name:"Supervisor Sintético",cpf:"00000000411",email:"supervisor@example.com",role:"supervisor"}},async()=>admin());supervisorId=created.collaborator!.id;db().prepare("UPDATE accounts SET mustChange=0 WHERE id=?").run(supervisorId);});
 after(()=>db().close());
-test("V1.4.1: administrador e supervisor criam rascunhos; participante e novas temáticas são recusados",()=>{
+test("V1.4.1: administrador e supervisor criam rascunhos; participante e formações inexistentes são recusados",()=>{
  assert.equal(can("supervisor","events:create"),true);assert.equal(can("supervisor","events:delete"),false);
  assert.equal(staffNavigation("supervisor")[0].href,"/admin/jornadas");
  const original=portalState();
@@ -53,7 +53,7 @@ test("V1.4.4: publicação, arquivo, duplicação e exclusão preservam associa�
  journeyAction(admin(),archived.id,"delete",archived.journey!.revision);assert.throws(()=>findJourney(archived.id));assert.equal((await authorizedArtwork(null,event.id,event.journey.identity.arts.seal!)).mime,"image/webp");
  const associated=findJourney("educar-para-proteger");mutatePortal(admin(),{type:"cancel",id:"inscricao-demo-1"});
  assert.throws(()=>journeyAction(admin(),associated.id,"delete",associated.journey.revision),/registros históricos/);
- assert.throws(()=>mutatePortal(admin(),{type:"save-event",event}),/Gestão de Jornadas/);
+ assert.throws(()=>mutatePortal(admin(),{type:"save-event",event}),/Gestão de Formações/);
  const protectedState=portalState();mutatePortal(admin(),{type:"reset"});assert.deepEqual(portalState().registrations,protectedState.registrations);assert.deepEqual(findJourney(event.id),event);
  published=journeyAction(supervisor,incomplete.id,"duplicate",incomplete.journey!.revision).event!;assert.equal(published.journey!.publication,"draft");
  assert.ok(Number(db().prepare("SELECT count(*) AS n FROM audit WHERE action LIKE 'jornada_%'").get()?.n)>10);

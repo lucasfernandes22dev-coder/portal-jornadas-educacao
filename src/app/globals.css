@@ -452,6 +452,34 @@ svg {
   --ribbon-3: #ee8ae5;
   --ribbon-4: #e31a98;
 }
+/* Identidades a definir: tons neutros do portal, com textos claros. */
+.theme-nova-jornada,
+.theme-diretores,
+.theme-gerencias-regionais,
+.theme-lingua-inglesa,
+.theme-espanhol {
+  --theme: #2b2245;
+  --theme-text: white;
+  --theme-soft: #f5f5f8;
+  --seal-color: #2b2245;
+  --seal-ink: white;
+  --ribbon-1: #2b2245;
+  --ribbon-2: #5f5679;
+  --ribbon-3: #a995c7;
+  --ribbon-4: #5f5679;
+}
+.category-group + .category-group {
+  margin-top: 40px;
+}
+.category-title {
+  margin-bottom: 18px;
+}
+.event-category + .event-category {
+  margin-top: 56px;
+}
+.event-category > h2 {
+  margin-bottom: 24px;
+}
 .event-art,
 .detail-banner {
   background: var(--theme);

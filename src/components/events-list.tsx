@@ -1,20 +1,20 @@
 "use client";
-import { unlistedDemoEventIds } from "@/data/demo";
+import { categories, formationOf } from "@/data/formations";
+import { isListed } from "@/lib/highlights";
 import { EventCard } from "./event-card";
 import { usePortal } from "./portal-provider";
 import { Breadcrumb, EmptyState, PageHeading } from "./ui";
-import { publicationOf } from "@/lib/journeys/model";
 export function EventsList() {
   const { state } = usePortal();
   const events = state.events
-    .filter((event) => publicationOf(event) === "published" && !unlistedDemoEventIds.has(event.id))
+    .filter(isListed)
     .sort((a, b) => a.date.localeCompare(b.date));
   return (
     <div className="container page-content">
       <Breadcrumb current="Eventos" />
       <PageHeading
         eyebrow="AGENDA FORMATIVA"
-        title="Encontre sua próxima jornada."
+        title="Encontre sua próxima formação."
       >
         <p>
           Conheça os encontros cadastrados. Agenda fictícia, com data de
@@ -26,11 +26,32 @@ export function EventsList() {
         {events.length === 1 ? "evento encontrado" : "eventos encontrados"}
       </p>
       {events.length ? (
-        <div className="event-grid">
-          {events.map((e) => (
-            <EventCard key={e.id} event={e} />
-          ))}
-        </div>
+        categories.map((category) => {
+          const items = events.filter(
+            (event) => formationOf(event.themeId).categoryId === category.id,
+          );
+          return (
+            <section
+              key={category.id}
+              id={category.id}
+              className="event-category"
+              aria-labelledby={`categoria-${category.id}`}
+            >
+              <h2 id={`categoria-${category.id}`}>{category.title}</h2>
+              {items.length ? (
+                <div className="event-grid">
+                  {items.map((event) => (
+                    <EventCard key={event.id} event={event} />
+                  ))}
+                </div>
+              ) : (
+                <p className="muted">
+                  Nenhum evento publicado nesta categoria no momento.
+                </p>
+              )}
+            </section>
+          );
+        })
       ) : (
         <EmptyState title="Nenhum encontro por aqui.">
           Ainda não há eventos cadastrados na agenda.

@@ -1,5 +1,7 @@
 import type { JourneySettings } from "./journeys/types";
-export type ThemeId = "paz" | "antirracista" | "sustentavel" | "mulher";
+import type { FormationId } from "../data/formations";
+/** Identificador da formação permanente à qual o evento pertence. */
+export type ThemeId = FormationId;
 export type Activity = {
   id: string;
   title: string;

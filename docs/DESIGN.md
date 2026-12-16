@@ -1,5 +1,9 @@
 # Direção visual — paleta inicial aprovada em 01/12/2026
 
+## Formações sem identidade definida — 16/12/2026
+
+Nova Jornada, Formação de Lideranças e Talk & Learn usam provisoriamente #2B2245, #5F5679, #A995C7 e fundo #F5F5F8, com símbolos genéricos e capa composta pelo nome da formação. Para aplicar a identidade oficial: paleta em `src/data/formations.ts`, classe `theme-<id>` em `globals.css`, símbolo em `theme-symbol.tsx` e arte em `journey-artwork.tsx`. A abertura da home usa a capa e as cores do evento destacado.
+
 ## Pacote visual 1 — 14/12/2026 (autorizado pelo usuário)
 
 Referência de linguagem: site institucional da equipe (Antes que Aconteça nas Escolas), que usa as mesmas fontes. Adotados somente forma e tratamento, sem artes ou cores daquela marca.

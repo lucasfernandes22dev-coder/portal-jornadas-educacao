@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { BookOpen, Layers3 } from "lucide-react";
 import { ThemeCards } from "@/components/theme-cards";
+import { categories, publicFormations } from "@/data/formations";
 import { usePortal } from "@/components/portal-provider";
 export function HomeSections() {
   const { state } = usePortal();
@@ -18,9 +19,9 @@ export function HomeSections() {
             </h2>
           </div>
           <p className="muted">
-            Conheça as quatro temáticas que
+            Conheça as formações, organizadas
             <br />
-            orientam nossas jornadas formativas.
+            em {categories.length} categorias.
           </p>
         </div>
         <ThemeCards />
@@ -35,7 +36,7 @@ export function HomeSections() {
           </h2>
           <p className="muted lead">
             Um espaço permanente para aproximar a comunidade escolar das
-            jornadas de formação da SEE-PB, reunindo a descoberta dos eventos e
+            ações de formação da SEE-PB, reunindo a descoberta dos eventos e
             o acompanhamento das inscrições.
           </p>
           <Link className="text-link" href="/participante">
@@ -44,8 +45,10 @@ export function HomeSections() {
         </div>
         <div className="overview-grid">
           <div>
-            <strong>04</strong>
-            <span>temáticas formativas</span>
+            <strong>
+              {publicFormations.length.toString().padStart(2, "0")}
+            </strong>
+            <span>formações no catálogo</span>
           </div>
           <div>
             <strong>{state.events.length.toString().padStart(2, "0")}</strong>

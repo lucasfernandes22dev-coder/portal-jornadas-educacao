@@ -1,5 +1,20 @@
 # Validação local
 
+## Reestruturação para Portal de Formações, etapas 1 a 3 — 16/12/2026
+
+| Verificação | Resultado real |
+|---|---|
+| `npm.cmd run test:e2e` | 90 aprovados, 7,2 min, desktop e celular Chromium (82 anteriores + 8 em `formations.spec.ts`) |
+| `npm.cmd run build` | Aprovado (Next.js 16.4.6/Turbopack) |
+| `npm.cmd run typecheck` e `npm.cmd run lint`, após o build | Aprovados, sem avisos |
+| `npm.cmd test` | 59/59 aprovados |
+| Capturas conferidas visualmente | Desktop: home, destaque do mês, agenda por categoria, gestão e criação de evento. Celular: destaque do mês e gestão |
+| Segredos | Busca por padrões nos arquivos alterados: somente senhas sintéticas de teste já existentes. Gitleaks não executado nesta rodada |
+
+Falha inicial: o cenário "agenda separa as três categorias" falhou em desktop e celular por um seletor do próprio teste; corrigido e aprovado na rodada completa. As capturas intermediárias mostraram evento online sem texto de local e filtros da gestão desalinhados; ambos corrigidos e conferidos em novas capturas.
+
+Testes anteriores foram ajustados aos novos nomes e quantidades. Limites: celular emulado, sem aparelho físico, leitor de tela humano ou medição de desempenho antes/depois. Base principal não aberta nem alterada pelos testes, que usam `.local/e2e.sqlite`.
+
 ## Segurança, desempenho e pacote visual 1 — 14/12/2026
 
 | Verificação | Resultado real |

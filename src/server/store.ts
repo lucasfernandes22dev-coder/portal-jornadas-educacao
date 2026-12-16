@@ -541,7 +541,7 @@ export function mutatePortal(
         throw new AccessError("Inscrição não encontrada.", 404);
     } else if (action.type === "save-event") {
       const eventId = action.event.id;
-      if(state.events.find(event=>event.id===eventId)?.journey)throw new AccessError("Use Gestão de Jornadas para editar esta edição.",409);
+      if(state.events.find(event=>event.id===eventId)?.journey)throw new AccessError("Use Gestão de Formações para editar esta edição.",409);
       requirePermission(actor, state.events.some((event) => event.id === eventId) ? "events:update" : "events:create");
     } else requirePermission(actor, "events:restore");
     let next = portalReducer(state, action);

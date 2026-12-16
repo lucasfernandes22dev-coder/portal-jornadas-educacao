@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { AccountView } from "@/lib/account-types";
 import type { PortalEvent, ThemeId } from "@/lib/types";
+import { formationIds } from "@/data/formations";
 import { newDraft, publicationOf, revisionOf, settingsFor } from "@/lib/journeys/model";
 import { journeyDraftSchema } from "@/lib/journeys/schema";
 import { AccessError, accountView, audit, db, portalState, requirePermission, transaction } from "./store";
@@ -17,13 +18,13 @@ export function journeyActor(actor: AccountView, permission: Permission) {
 }
 export function findJourney(id: string) {
   const row=db().prepare("SELECT value FROM portal,json_each(portal.data,'$.events') WHERE portal.id=1 AND json_extract(value,'$.id')=? LIMIT 1").get(id);
-  if (!row) throw new AccessError("Jornada não encontrada.", 404);
+  if (!row) throw new AccessError("Evento não encontrado.", 404);
   const event=JSON.parse(String(row.value)) as PortalEvent;
   return { ...event, journey: settingsFor(event) };
 }
 export function createJourney(actor: AccountView, themeId: ThemeId,details?:{title:string;year:number}) {
   journeyActor(actor, "events:create");
-  z.enum(["paz", "antirracista", "sustentavel", "mulher"]).parse(themeId);
+  z.enum(formationIds).parse(themeId);
   const basics=details?z.object({title:z.string().trim().min(1).max(200),year:z.number().int().min(1900).max(2200)}).parse(details):null;
   return transaction(() => {
     journeyActor(actor, "events:create");
@@ -42,7 +43,7 @@ export function saveJourney(actor: AccountView, input: unknown, expectedRevision
   return transaction(() => {
     journeyActor(actor, "events:update");
     const state = portalState(), old = state.events.find((event) => event.id === parsed.id);
-    if (!old) throw new AccessError("Jornada não encontrada.", 404);
+    if (!old) throw new AccessError("Evento não encontrado.", 404);
     if (revisionOf(old) !== expectedRevision) throw new AccessError("A edição mudou em outra sessão. Recarregue antes de salvar.", 409);
     const previous=settingsFor(old);
     if(scope==="event")parsed={...parsed,capacity:old.capacity,registrationStart:old.registrationStart,registrationEnd:old.registrationEnd,closed:old.closed,journey:{...parsed.journey,registration:previous.registration,restrictions:previous.restrictions,registrationOpenTime:previous.registrationOpenTime,registrationCloseTime:previous.registrationCloseTime},activities:parsed.activities.map(a=>{const existing=old.activities.find(item=>item.id===a.id);return {...a,capacity:existing?.capacity||0,requiresRegistration:existing?existing.requiresRegistration!==false:false};})};
@@ -89,10 +90,10 @@ export function journeyAction(actor:AccountView,id:string,action:"publish"|"unpu
  journeyActor(actor,permission[action]);
  return transaction(()=>{
   journeyActor(actor,permission[action]);const state=portalState(),old=state.events.find(e=>e.id===id);
-  if(!old)throw new AccessError("Jornada não encontrada.",404);
+  if(!old)throw new AccessError("Evento não encontrado.",404);
   if(revisionOf(old)!==expectedRevision)throw new AccessError("A edição mudou em outra sessão. Recarregue antes de continuar.",409);
   if(action==="delete"){
-   if(hasJourneyRecords(old))throw new AccessError("Esta jornada possui inscrições ou registros históricos e não pode ser excluída. Utilize Arquivar.",409);
+   if(hasJourneyRecords(old))throw new AccessError("Este evento possui inscrições ou registros históricos e não pode ser excluído. Utilize Arquivar.",409);
    state.events=state.events.filter(e=>e.id!==id);
    // Arquivos imutáveis podem ser compartilhados por duplicações. Não apagar o armazenamento.
    db().prepare("DELETE FROM journey_assets WHERE eventId=?").run(id);

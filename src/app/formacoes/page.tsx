@@ -7,18 +7,18 @@ export default function Formacoes() {
       <Breadcrumb current="Formações" />
       <PageHeading
         eyebrow="EDUCAÇÃO SEM BARREIRAS"
-        title="Quatro caminhos para transformar."
+        title="Caminhos para transformar."
       >
         <p>
-          Explore cada temática e encontre seus eventos demonstrativos. As
-          jornadas podem ser independentes ou incluir atividades internas.
+          Explore as formações de cada categoria e encontre seus eventos
+          demonstrativos.
         </p>
       </PageHeading>
       <FormationIdentity eager />
       <ThemeCards />
       <p className="muted mt-8">
-        Identidade visual inicial para validação. As referências originais
-        permanecem privadas.
+        Identidade visual inicial para validação. As identidades da Formação de
+        Lideranças e do Talk & Learn ainda serão definidas.
       </p>
     </div>
   );

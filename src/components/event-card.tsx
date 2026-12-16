@@ -29,7 +29,7 @@ export function EventCard({ event }: { event: PortalEvent }) {
         </p>
         <p className="event-meta">
           <MapPin size={17} />
-          {event.location}
+          {event.location || event.modality}
         </p>
         <Link className="text-link" href={`/eventos/${event.id}`}>
           Conhecer o evento

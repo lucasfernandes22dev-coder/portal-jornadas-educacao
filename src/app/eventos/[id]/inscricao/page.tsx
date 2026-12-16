@@ -5,7 +5,11 @@ export default async function Inscricao({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const account = await requirePage("participante");
   const { id } = await params;
+  const account = await requirePage(
+    "participante",
+    false,
+    `/eventos/${id}/inscricao`,
+  );
   return <RegistrationForm eventId={id} account={account} />;
 }

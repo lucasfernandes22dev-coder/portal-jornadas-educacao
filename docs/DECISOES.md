@@ -1,5 +1,13 @@
 # Registro de decisões
 
+## Reestruturação para Portal de Formações — 16/12/2026
+
+- Reaproveitar `themeId` como identificador da formação permanente, em vez de criar campo ou tabela. Preserva eventos, históricos e artes. O ID não muda quando a formação recebe nome definitivo.
+- Catálogo em código nesta etapa; a edição de conteúdos pela administração pertence às etapas 5 e 6.
+- Entre alternância e prioridade administrativa, a especificação admite uma ou outra: adotada alternância manual, sem rotação automática, por acessibilidade. Próximos eventos primeiro; encerrados no mês ao final.
+- Retorno do login por lista restrita de caminhos (`src/lib/return-path.ts`), e não por bloqueio de endereços externos.
+- Endereços `/admin/jornadas` e nomes internos conservados para não quebrar atalhos.
+
 ## Segurança, desempenho e pacote visual 1 — 14/12/2026
 
 - Portal continua local; servidor dedicado será definido depois. Por isso as proteções de exposição são condicionadas a `PORTAL_ORIGIN`, sem alterar o fluxo local documentado das contas de exemplo.

@@ -1,10 +1,11 @@
 import { z } from "zod";
+import {formationIds} from "@/data/formations";
 import {registrationConfigSchema} from "./registration-schema";
 const short = z.string().max(200);
 const long = z.string().max(20000);
 const color = z.string().regex(/^#[0-9a-f]{6}$/i);
 export const journeyDraftSchema = z.object({
-  id: short.min(1), themeId: z.enum(["paz", "antirracista", "sustentavel", "mulher"]),
+  id: short.min(1), themeId: z.enum(formationIds),
   title: short, description: long, date: short, time: short, endTime: short, location: short,
   modality: z.enum(["Presencial", "Online", "Híbrida"]), capacity: z.number().int().min(0).max(10000),
   registrationStart: short, registrationEnd: short, closed: z.boolean(), gre: short, city: short, school: short,

@@ -3,7 +3,14 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import type { AccountView, Role } from "@/lib/account-types";
 import { postJson } from "@/lib/api-client";
-export function LoginForm({ role }: { role: Role }) {
+import { withReturnPath } from "@/lib/return-path";
+export function LoginForm({
+  role,
+  returnPath,
+}: {
+  role: Role;
+  returnPath?: string;
+}) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -18,7 +25,12 @@ export function LoginForm({ role }: { role: Role }) {
         cpf: form.get("cpf"),
         password: form.get("password"),
       });
-      window.location.assign(data.next);
+      // A troca obrigatória de senha vem antes e leva o mesmo destino adiante.
+      window.location.assign(
+        data.account.mustChange
+          ? withReturnPath(data.next, returnPath)
+          : returnPath || data.next,
+      );
     } catch (e) {
       setError((e as Error).message);
       setPending(false);
@@ -33,6 +45,12 @@ export function LoginForm({ role }: { role: Role }) {
             ? "Entrar na administração"
             : "Entrar como participante"}
         </h1>
+        {returnPath && (
+          <p className="notice">
+            Entre para continuar sua inscrição. Você voltará ao evento
+            selecionado.
+          </p>
+        )}
         <p>Use somente as contas fictícias. Nenhum e-mail será enviado.</p>
         <form onSubmit={submit}>
           <label>
@@ -101,7 +119,13 @@ export function LoginForm({ role }: { role: Role }) {
     </div>
   );
 }
-export function PasswordForm({ account }: { account: AccountView }) {
+export function PasswordForm({
+  account,
+  returnPath,
+}: {
+  account: AccountView;
+  returnPath?: string;
+}) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -116,7 +140,7 @@ export function PasswordForm({ account }: { account: AccountView }) {
         password: form.get("password"),
         confirmation: form.get("confirmation"),
       });
-      window.location.assign(result.next);
+      window.location.assign(returnPath || result.next);
     } catch (e) {
       setError((e as Error).message);
       setPending(false);

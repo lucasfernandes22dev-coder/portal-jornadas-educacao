@@ -46,7 +46,7 @@ export function can(role: Role, permission: Permission) {
 }
 const navigation = [
   {
-    href: "/admin/jornadas", label: "Gestão de Jornadas", profileLabel: "Gestão de Jornadas", permission: "events:read",
+    href: "/admin/jornadas", label: "Gestão de Formações", profileLabel: "Gestão de Formações", permission: "events:read",
   },
   {
     href: "/admin/participantes",

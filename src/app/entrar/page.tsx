@@ -1,4 +1,14 @@
 import { LoginForm } from "@/components/auth-forms";
-export default function Entrar() {
-  return <LoginForm role="participante" />;
+import { safeReturnPath } from "@/lib/return-path";
+export default async function Entrar({
+  searchParams,
+}: {
+  searchParams: Promise<{ proximo?: string | string[] }>;
+}) {
+  return (
+    <LoginForm
+      role="participante"
+      returnPath={safeReturnPath((await searchParams).proximo)}
+    />
+  );
 }

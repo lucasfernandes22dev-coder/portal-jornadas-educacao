@@ -3,7 +3,7 @@ import path from "node:path";
 import type { AccountView } from "@/lib/account-types";
 import type { ParticipantRecord } from "@/lib/participant-records";
 import type { ThemeId } from "@/lib/types";
-import { themes } from "@/data/demo";
+import { themes } from "@/data/formations";
 import { eventStatus } from "@/lib/domain";
 import { db, portalState, requireRole } from "./store";
 

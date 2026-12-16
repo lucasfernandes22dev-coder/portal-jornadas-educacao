@@ -2,7 +2,7 @@
 .board { container-type:inline-size; }
 .toolbar { display:flex; gap:16px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:18px; }
 .toolbar h2 { margin:0; }
-.filters { display:grid; grid-template-columns: minmax(180px,2fr) repeat(3,minmax(130px,1fr)); gap:12px; margin-bottom:24px; }
+.filters { display:grid; grid-template-columns: minmax(180px,2fr) repeat(4,minmax(120px,1fr)); gap:12px; align-items:end; margin-bottom:24px; }
 .filters label { display:flex; flex-direction:column; gap:6px; font-size:.8rem; min-width:0; }
 .grid { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; }
 .card { min-width:0; border:1px solid var(--line); border-radius:18px; background:white; display:flex; flex-direction:column; position:relative; }
@@ -39,6 +39,7 @@
 .dialogSection { margin:0 0 28px; padding:0 0 28px; border-bottom:1px solid var(--line); min-width:0; }
 .dialogSection:last-child { margin-bottom:0; border-bottom:0; }
 .dialogSection h3 { font-size:1.15rem; margin-bottom:14px; }
+.modelGroup { font-size:.8rem; margin:18px 0 0; }
 .models { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:16px 0; }
 .model { border:2px solid var(--line); border-radius:12px; padding:12px; display:flex; align-items:center; gap:10px; text-align:left; font-size:.8rem; background:var(--theme-soft); color:var(--ink); }
 .model[aria-pressed=true] { border-color:var(--brand); outline:2px solid var(--brand); outline-offset:2px; }

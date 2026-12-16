@@ -10,9 +10,9 @@ import { ThemeSeal } from "./theme-seal";
 import { JourneyBrand } from "./journey-brand";
 import { GefdpLogo } from "./brand-assets";
 
-export function HomeIntro() {
+/** Abertura padrão, usada quando não há evento publicado no mês. */
+export function InstitutionalHero() {
   return (
-    <>
       <section className="container hero">
         <div className="hero-copy">
           <div className="eyebrow">
@@ -79,6 +79,10 @@ export function HomeIntro() {
           </div>
         </div>
       </section>
+  );
+}
+export function InstitutionalStrip() {
+  return (
       <div className="institutional">
         <div className="container institutional-inner">
           <span>
@@ -100,6 +104,5 @@ export function HomeIntro() {
           </div>
         </div>
       </div>
-    </>
   );
 }

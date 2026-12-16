@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, type CSSProperties } from "react";
-import { themes } from "@/data/demo";
+import { categoryOf, formationOf } from "@/data/formations";
 import type { ThemeId } from "@/lib/types";
 import { ThemeSymbol } from "./theme-symbol";
 
@@ -17,7 +17,12 @@ export function ThemeSeal({
   iconUrl?: string;
 }) {
   const ringId = useId();
-  const title = themes.find((item) => item.id === theme)!.title;
+  const title = formationOf(theme).title;
+  const category = categoryOf(theme);
+  const ring =
+    category.id === "jornadas"
+      ? " · JORNADA FORMATIVA · EDUCAÇÃO SEM BARREIRAS · "
+      : ` · ${category.label.toLocaleUpperCase("pt-BR")} · GEFDP · SEE-PB · `;
   return (
     <svg
       className={`theme-seal theme-${theme}`}
@@ -47,7 +52,7 @@ export function ThemeSeal({
       >
         <textPath href={`#${ringId}`}>
           <tspan>{title.toLocaleUpperCase("pt-BR")}</tspan>
-          {" · JORNADA FORMATIVA · EDUCAÇÃO SEM BARREIRAS · "}
+          {ring}
         </textPath>
       </text>
       {iconUrl ? <image href={iconUrl} x="62" y="62" width="76" height="76" preserveAspectRatio="xMidYMid meet"/> : <g transform="translate(62 62) scale(.76)" color="var(--seal-symbol, #ffffff)">

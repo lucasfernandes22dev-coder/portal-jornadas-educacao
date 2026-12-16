@@ -1,5 +1,20 @@
 # Roadmap
 
+## Reestruturação para Portal de Formações — iniciada em 16/12/2026
+
+Ordem definida em ESPECIFICACAO_REESTRUTURACAO_FORMACOES.md. Esta lista prevalece sobre os planejamentos abaixo.
+
+| Etapa | Situação |
+|---|---|
+| 1. Categorias, formações e eventos | Entregue localmente |
+| 2. Página inicial dinâmica | Entregue localmente; falta a imagem institucional padrão |
+| 3. Login com retorno à inscrição | Entregue localmente |
+| 4. Páginas institucionais das formações | Pendente |
+| 5. Ampliação da Gestão de Formações | Parcial: nome, filtros e criação por categoria |
+| 6. Materiais e galerias | Pendente |
+| 7. Gestão de inscritos e credenciamento | Pendente |
+| 8. Avaliações e certificação | Pendente |
+
 ## Revisão entregue localmente — 14/12/2026
 
 V1.4 refinada com cartões, criação compacta, janelas separadas, campos institucionais somente leitura, perguntas versionadas, prévia não salva e carregamento sob demanda. Medições e validação registradas em DESEMPENHO_V1_4.md/VALIDACAO.md. Entrega local para revisão; envio ao GitHub depende de aprovação. Credenciamento, avaliação, emissão de certificados e demais módulos futuros permanecem fora do escopo.
