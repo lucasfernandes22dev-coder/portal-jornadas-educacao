@@ -30,7 +30,7 @@ export function EventDetailView({event,registrations,preview=false}:{event:Porta
   return (
     <div className={`container page-content ${editionClass(event)}`} style={editionStyle(event)}>
       <Breadcrumb current="Detalhe do evento" />
-      <div id="inscricao" className={`detail-banner theme-${event.themeId}`} style={editionStyle(event)}>
+      <div className={`detail-banner theme-${event.themeId}`} style={editionStyle(event)}>
         {artUrl(event,"banner")?<EditionImage event={event} slot="banner" alt={`Arte de ${event.title}`}/>:<EditionBackground event={event}/>}
         <div className="detail-copy">
           <div className="eyebrow">{categoryOf(event.themeId).title} · {formation.short}</div>

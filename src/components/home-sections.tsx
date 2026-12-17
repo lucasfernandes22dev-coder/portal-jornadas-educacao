@@ -1,8 +1,10 @@
 "use client";
 import Link from "next/link";
 import { BookOpen, Layers3 } from "lucide-react";
-import { ThemeCards } from "@/components/theme-cards";
-import { categories, publicFormations } from "@/data/formations";
+import { InstitutionalSections } from "@/components/institutional-sections";
+import { publicFormations } from "@/data/formations";
+import { homeContent } from "@/data/institutional";
+import { filledSections } from "@/lib/institutional";
 import { usePortal } from "@/components/portal-provider";
 export function HomeSections() {
   const { state } = usePortal();
@@ -11,20 +13,29 @@ export function HomeSections() {
       <section className="container section" id="jornadas">
         <div className="section-heading">
           <div>
-            <div className="eyebrow">NOSSAS FORMAÇÕES</div>
+            <div className="eyebrow">JORNADAS FORMATIVAS</div>
             <h2>
               Uma escola melhor começa
               <br />
               com novos olhares.
             </h2>
           </div>
-          <p className="muted">
-            Conheça as formações, organizadas
-            <br />
-            em {categories.length} categorias.
-          </p>
+          <Link className="text-link" href="/como-funciona">
+            Como funcionam as formações
+          </Link>
         </div>
-        <ThemeCards />
+        {filledSections(homeContent).length ? (
+          <InstitutionalSections
+            content={homeContent}
+            heading="h3"
+            idPrefix="jornadas-"
+          />
+        ) : (
+          <p className="notice">
+            A apresentação geral, os objetivos, o histórico e os resultados das
+            Jornadas Formativas serão publicados aqui pela equipe responsável.
+          </p>
+        )}
       </section>
       <section className="container section about-section" id="sobre">
         <div>

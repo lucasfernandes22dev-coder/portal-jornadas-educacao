@@ -1,38 +1,28 @@
-import { DEMO_TODAY, unlistedDemoEventIds } from "../data/demo";
+import { unlistedDemoEventIds } from "../data/demo";
+import { eventStatus } from "./domain";
 import { publicationOf } from "./journeys/model";
-import type { PortalEvent } from "./types";
-
-/** Data civil no fuso institucional (AAAA-MM-DD). */
-export const portalToday = (reference = new Date()) =>
-  new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Fortaleza" }).format(
-    reference,
-  );
+import type { PortalEvent, Registration } from "./types";
 
 export const isListed = (event: PortalEvent) =>
   publicationOf(event) === "published" && !unlistedDemoEventIds.has(event.id);
 
 /**
- * Eventos publicados que acontecem no mês de `today`, inclusive os que atravessam meses.
- * Os próximos vêm primeiro, por data; os já encerrados ficam ao final.
+ * Eventos publicados com inscrições abertas e vagas disponíveis. A data de realização não
+ * participa da escolha: vem primeiro quem encerra as inscrições antes.
  */
-export function monthHighlights(events: PortalEvent[], today: string) {
-  const month = today.slice(0, 7);
-  const end = (event: PortalEvent) => event.journey?.endDate || event.date;
-  // Exemplos legados seguem a data de referência fixa, como em eventStatus.
-  const ended = (event: PortalEvent) =>
-    end(event) < (event.journey?.clock === "live" ? today : DEMO_TODAY);
-  return events
+export const openEvents = (
+  events: PortalEvent[],
+  registrations: Registration[],
+  reference = new Date(),
+) =>
+  events
     .filter(
       (event) =>
         isListed(event) &&
-        !!event.date &&
-        event.date.slice(0, 7) <= month &&
-        end(event).slice(0, 7) >= month,
+        eventStatus(event, registrations, reference) === "Inscrições abertas",
     )
     .sort(
       (a, b) =>
-        Number(ended(a)) - Number(ended(b)) ||
-        a.date.localeCompare(b.date) ||
+        a.registrationEnd.localeCompare(b.registrationEnd) ||
         a.title.localeCompare(b.title, "pt-BR"),
     );
-}

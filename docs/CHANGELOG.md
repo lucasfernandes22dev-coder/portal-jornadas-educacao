@@ -1,5 +1,31 @@
 # Histórico
 
+## 2026-12-16 — Página institucional das Jornadas Formativas
+
+Origem: ESPECIFICACAO_JORNADAS_INSTITUCIONAL.md. Entrega local, sem commit ou push até a aprovação. Altera somente a aba Jornadas Formativas de Como Funciona.
+
+- **Seções visíveis.** Abertura, visão geral com parceria institucional, quatro pilares, fluxo até a prática escolar, linha do tempo (2024 e 2025), quatro temáticas e realização institucional.
+- **Seções preparadas e ocultas.** Números, avaliações, galeria e materiais não geram marcação enquanto não houver conteúdo oficial. Os anos 2026 e 2027 da linha do tempo aparecem quando tiverem título e texto.
+- **Estrutura.** Componentes em `src/components/institutional/jornadas/`, textos em `src/data/institutional/jornadas.ts` e tipos em `src/lib/jornadas-content.ts`. `src/data/institutional.ts` passou a `src/data/institutional/index.ts`.
+- **Movimento.** A pedido do usuário, animações curtas em CSS (`src/app/motion.css`): troca de abas, anos e eventos, abertura de menus e janelas, resposta dos botões e cartões que surgem na rolagem. Sem biblioteca nova; a preferência de movimento reduzido desliga tudo.
+- **Cabeçalho de todo o portal.** A pedido do usuário, sai a faixa "Protótipo local" e a logo da GEFDP ocupa o canto superior esquerdo, no lugar da logo da Jornada Formativa, com link para a home. A logo da Jornada Formativa e o aviso de protótipo continuam no rodapé.
+- **Topo de Como Funciona.** A pedido do usuário, saem o caminho "Início / Como Funciona" e o título visível, e o texto passa a "Conheça nossos projetos e formações". "Educação sem Barreiras" ficou maior e com menos espaço ao redor. O título continua disponível para leitores de tela.
+- **Abertura das Jornadas.** A pedido do usuário, a imagem roxa dá lugar à logo da Jornada Formativa com os quatro selos das temáticas.
+- **Substituições na aba.** Os cartões com selo dão lugar às artes oficiais, com botão Conhecer a formação. Sem banco de dados, dependência ou área administrativa nova.
+
+## 2026-12-16 — Página inicial por inscrições abertas, Como Funciona e páginas das formações
+
+Origem: ESPECIFICACAO_INICIO_COMO_FUNCIONA.md. Entrega local, sem commit ou push até a aprovação.
+
+- **Menu.** Início, Sobre o Portal, Como Funciona e Eventos, em desktop e celular. Área do participante e menu de perfil preservados.
+- **Abertura da home.** Passa a mostrar eventos publicados com inscrições abertas e vagas, sem considerar a data de realização; substitui a regra do mês vigente da entrega anterior. Encerrados, lotados e "em breve" saem da abertura. Sem inscrições abertas, permanece "Aprender juntos".
+- **Botões.** Inscrever-se leva à página do evento, passando pelo login e pela troca de senha quando preciso. Conhecer o evento leva à página institucional da formação.
+- **Restante da home.** Saem os cartões por categoria; entra o espaço institucional das Jornadas Formativas, com aviso de conteúdo a publicar.
+- **Como Funciona** (`/como-funciona`). Três abas acessíveis por teclado e por endereço (`?aba=`). `/formacoes` redireciona para lá.
+- **Páginas institucionais** (`/formacoes/<id>`). Oito páginas permanentes, com identidade, cabeçalho temático fixo, atalhos, escolha entre edições abertas e "Em breve". Blocos sem conteúdo não aparecem.
+- **Estrutura de conteúdo.** Tipo em `src/lib/institutional.ts` e dados em `src/data/institutional.ts`, vazios até o envio da equipe.
+- **Formações sem identidade oficial.** Removidos os selos, símbolos, faixas e descrições provisórios da entrega anterior. A apresentação agora é neutra, só com o nome.
+
 ## 2026-12-16 — Reestruturação para Portal de Formações, etapas 1 a 3
 
 Origem: ESPECIFICACAO_REESTRUTURACAO_FORMACOES.md. Etapas 4 a 8 não iniciadas (ROADMAP.md).

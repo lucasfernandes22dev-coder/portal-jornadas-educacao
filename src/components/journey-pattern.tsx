@@ -1,6 +1,8 @@
+import { formationOf } from "@/data/formations";
 import type { ThemeId } from "@/lib/types";
 
 export function JourneyPattern({ theme }: { theme: ThemeId }) {
+  if (formationOf(theme).provisional) return null;
   return (
     <svg
       className="journey-pattern"

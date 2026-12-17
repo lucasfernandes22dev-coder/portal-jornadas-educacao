@@ -18,7 +18,7 @@ async function checkTypography(page: Page) {
     ).fontFamily;
     const errors: string[] = [];
     for (const element of document.querySelectorAll(
-      ".demo-bar *, .site-header *, main *, footer *",
+      ".site-header *, main *, footer *",
     )) {
       if (
         !Array.from(element.childNodes).some(
@@ -80,18 +80,19 @@ test("home, navegação pública, eventos sem filtros, links e página inexisten
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.locator(".theme-card")).toHaveCount(8);
+  await expect(page.locator(".theme-card")).toHaveCount(0);
   await expect(page.locator("footer")).toHaveCount(1);
   await expect(page.locator('a[href="/formacoes"]')).toHaveCount(0);
   await expect(page.locator("#menu-principal > a")).toHaveText([
     "Início",
-    "Sobre o portal",
+    "Sobre o Portal",
+    "Como Funciona",
     "Eventos",
   ]);
   await expect(
     page.locator(".site-header").getByRole("button", { name: /^Perfil de / }),
   ).toBeVisible();
-  await expect(page.locator("#jornadas .theme-seal")).toHaveCount(8);
+  await expect(page.locator("#jornadas")).toContainText("serão publicados aqui");
   const publicLinks = await page
     .locator('a[href^="/"]')
     .evaluateAll((links) => [
@@ -112,8 +113,9 @@ test("home, navegação pública, eventos sem filtros, links e página inexisten
     fullPage: true,
   });
   await page.goto("/formacoes");
-  await expect(page.locator(".theme-card")).toHaveCount(8);
-  await expect(page.locator(".theme-card .theme-seal")).toHaveCount(8);
+  await expect(page).toHaveURL(/\/como-funciona$/);
+  await expect(page.locator(".theme-card")).toHaveCount(4);
+  await expect(page.locator("#tematicas").getByRole("link")).toHaveCount(4);
   await expect(page.locator('a[href="/formacoes"]')).toHaveCount(0);
   const navigation = page.getByRole("navigation", {
     name: "Navegação principal",
@@ -125,7 +127,8 @@ test("home, navegação pública, eventos sem filtros, links e página inexisten
     await page.getByRole("button", { name: "Abrir menu" }).click();
     await expect(page.locator("#menu-principal > a")).toHaveText([
       "Início",
-      "Sobre o portal",
+      "Sobre o Portal",
+    "Como Funciona",
       "Eventos",
     ]);
     await page
@@ -447,7 +450,7 @@ test("acessibilidade automatizada e ausência de rolagem horizontal nas telas pr
 }, testInfo) => {
   for (const [index, route] of [
     "/",
-    "/formacoes",
+    "/como-funciona",
     "/eventos",
     "/eventos/dialogos-para-a-paz",
     "/eventos/dialogos-para-a-paz/inscricao",
@@ -464,6 +467,9 @@ test("acessibilidade automatizada e ausência de rolagem horizontal nas telas pr
     "/admin/importar",
     "/entrar",
     "/admin/entrar",
+    "/formacoes/paz",
+    "/formacoes/mulher",
+    "/formacoes/diretores",
   ].entries()) {
     if (route.startsWith("/admin")) await loginAdmin(page.context().request);
     else if (route.startsWith("/participante"))

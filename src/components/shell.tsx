@@ -15,7 +15,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const profile = account && !account.mustChange ? account : null;
   const links = [
     { href: "/", label: "Início" },
-    { href: "/#sobre", label: "Sobre o portal" },
+    { href: "/#sobre", label: "Sobre o Portal" },
+    { href: "/como-funciona", label: "Como Funciona" },
     { href: "/eventos", label: "Eventos" },
   ];
   return (
@@ -23,19 +24,12 @@ export function Shell({ children }: { children: ReactNode }) {
       <a className="skip-link" href="#conteudo">
         Pular para o conteúdo
       </a>
-      <div className="demo-bar">
-        PROTÓTIPO LOCAL{" "}
-        <span>
-          Dados fictícios · contas locais de teste · sem publicação
-          institucional
-        </span>
-      </div>
       <header className="site-header">
         <div
           className={`container header-inner${profile ? ` ${profileStyles.header}` : ""}`}
         >
-          <Link href="/" className="brand">
-            <JourneyBrand />
+          <Link href="/" className="header-logo">
+            <GefdpLogo eager />
             <span className="sr-only"> — início do portal</span>
           </Link>
           <button

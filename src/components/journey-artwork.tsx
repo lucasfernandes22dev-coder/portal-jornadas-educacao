@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { categoryOf, formationOf } from "@/data/formations";
 import type { ThemeId } from "@/lib/types";
-import { JourneyPattern } from "./journey-pattern";
 import jornada from "@/assets/journeys/jornada-formativa.jpg";
 import paz from "@/assets/journeys/paz.jpg";
 import antirracista from "@/assets/journeys/antirracista.jpg";
@@ -38,7 +37,6 @@ export function JourneyArtwork({
         aria-label={alt || undefined}
         aria-hidden={alt ? undefined : true}
       >
-        <JourneyPattern theme={theme} />
         <div className={styles.copy}>
           <span>{categoryOf(theme).label}</span>
           <strong>{formationOf(theme).title}</strong>

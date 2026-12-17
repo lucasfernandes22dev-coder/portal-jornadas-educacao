@@ -17,12 +17,14 @@ export function ThemeSeal({
   iconUrl?: string;
 }) {
   const ringId = useId();
-  const title = formationOf(theme).title;
+  const { title, provisional } = formationOf(theme);
   const category = categoryOf(theme);
   const ring =
     category.id === "jornadas"
       ? " · JORNADA FORMATIVA · EDUCAÇÃO SEM BARREIRAS · "
       : ` · ${category.label.toLocaleUpperCase("pt-BR")} · GEFDP · SEE-PB · `;
+  // Sem identidade oficial não há selo, a não ser com símbolo enviado pela gestão.
+  if (provisional && !iconUrl) return null;
   return (
     <svg
       className={`theme-seal theme-${theme}`}

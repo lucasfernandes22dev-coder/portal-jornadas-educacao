@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { formationOf } from "@/data/formations";
 import type { PortalEvent } from "@/lib/types";
 import type { ArtSlot } from "@/lib/journeys/types";
 import {artSpecs,artUrl,editionStyle} from "@/lib/journeys/identity";
@@ -20,7 +21,7 @@ export function EditionBackground({event}:{event:PortalEvent}){
 }
 export function ArtPreview({event,slot}:{event:PortalEvent;slot:ArtSlot}){
  return <div className={`${styles.preview} theme-${event.themeId}`} style={{...editionStyle(event),aspectRatio:`${artSpecs[slot].width}/${artSpecs[slot].height}`}}>
-  {slot==="cover"?<JourneyCover edition={event}/>:artUrl(event,slot)?<EditionImage event={event} slot={slot} thumbnail alt={`Prévia: ${artSpecs[slot].label}`}/>:slot==="seal"?<EditionSeal event={event}/>:slot==="poster"?<JourneyArtwork theme={event.themeId}/>:slot==="icon"?<ThemeSymbol theme={event.themeId} size={90}/>:<><EditionBackground event={event}/><EditionSeal event={event} size={90}/></>}
+  {slot==="cover"?<JourneyCover edition={event}/>:artUrl(event,slot)?<EditionImage event={event} slot={slot} thumbnail alt={`Prévia: ${artSpecs[slot].label}`}/>:formationOf(event.themeId).provisional&&(slot==="icon"||(slot==="seal"&&!artUrl(event,"icon")))?<span className="small">Sem arte definida</span>:slot==="seal"?<EditionSeal event={event}/>:slot==="poster"?<JourneyArtwork theme={event.themeId}/>:slot==="icon"?<ThemeSymbol theme={event.themeId} size={90}/>:<><EditionBackground event={event}/><EditionSeal event={event} size={90}/></>}
  </div>;
 }
 export const editionClass=(event:PortalEvent)=>event.journey?styles.scope:"";

@@ -31,11 +31,23 @@ export function EmptyState({
     </div>
   );
 }
-export function Breadcrumb({ current }: { current: string }) {
+export function Breadcrumb({
+  current,
+  parent,
+}: {
+  current: string;
+  parent?: { href: string; label: string };
+}) {
   return (
     <nav className="breadcrumb" aria-label="Caminho de navegação">
       <Link href="/">Início</Link>
       <span aria-hidden="true">/</span>
+      {parent && (
+        <>
+          <Link href={parent.href}>{parent.label}</Link>
+          <span aria-hidden="true">/</span>
+        </>
+      )}
       <span>{current}</span>
     </nav>
   );

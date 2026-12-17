@@ -2,7 +2,7 @@
 
 ## Portal de Formações — 16/12/2026
 
-O portal passa a reunir três categorias: Jornadas Formativas, Formação de Lideranças e Talk & Learn. Cada evento pertence a uma formação do catálogo `src/data/formations.ts`. A home destaca os eventos do mês, a agenda é organizada por categoria e o login devolve o participante ao evento escolhido. A antiga Gestão de Jornadas chama-se **Gestão de Formações**, no mesmo endereço; use **Criar novo evento**. Onde os textos abaixo divergirem, vale esta seção. [Especificação](docs/ESPECIFICACAO_REESTRUTURACAO_FORMACOES.md) e [andamento](docs/ROADMAP.md).
+O portal passa a reunir três categorias: Jornadas Formativas, Formação de Lideranças e Talk & Learn. Cada evento pertence a uma formação do catálogo `src/data/formations.ts`. A home apresenta os eventos com inscrições abertas, **Como Funciona** reúne as categorias, cada formação tem página própria em `/formacoes/<id>`, a agenda é organizada por categoria e o login devolve o participante ao evento escolhido. Os conteúdos institucionais entram em `src/data/institutional/index.ts`. A antiga Gestão de Jornadas chama-se **Gestão de Formações**, no mesmo endereço; use **Criar novo evento**. Onde os textos abaixo divergirem, vale esta seção. [Especificação](docs/ESPECIFICACAO_REESTRUTURACAO_FORMACOES.md) e [andamento](docs/ROADMAP.md). Os textos, números, fotos e materiais da página das Jornadas Formativas ficam em `src/data/institutional/jornadas.ts`; lista vazia mantém a seção oculta.
 
 ## Segurança, desempenho e pacote visual 1 — 14/12/2026
 

@@ -1,5 +1,15 @@
 # Requisitos iniciais
 
+## Regras de negócio da página inicial e das formações — 16/12/2026
+
+Escopo em [ESPECIFICACAO_INICIO_COMO_FUNCIONA.md](ESPECIFICACAO_INICIO_COMO_FUNCIONA.md).
+
+- Aparece na abertura, e no Inscrever-se da formação, somente evento publicado, dentro do período de inscrição e com vaga. A data de realização não é critério.
+- Categoria, formação permanente e evento são níveis distintos. A página da formação existe mesmo sem evento; a inscrição acontece sempre na página do evento.
+- Sem edição aberta: "Em breve", sem link. Uma edição: link direto. Várias: escolha da edição.
+- O retorno após o login aceita apenas páginas de evento do portal, validado no servidor.
+- Conteúdo não fornecido fica vazio e oculto. Proibido preencher com textos, números, fotos, materiais ou depoimentos fictícios.
+
 ## Capas unificadas e apresentação de palestrantes — 14/12/2026
 
 Escopo vigente: ESPECIFICACAO_CAPAS_PALESTRANTES_V1_4.md. Compartilhar cover por edição entre Eventos/Gestão/Minhas Inscrições, com original aprovado como fallback e banner independente. Preservar grade/filtros/ações administrativos. Editor em quatro abas, estado não salvo conservado, rodapé fixo e validação de abas fechadas; Editar inscrição independente.

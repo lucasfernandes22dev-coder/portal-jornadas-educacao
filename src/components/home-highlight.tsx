@@ -2,54 +2,42 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
-import { categoryOf, formationOf } from "@/data/formations";
-import { eventStatus, formatDate } from "@/lib/domain";
-import { monthHighlights } from "@/lib/highlights";
+import { categoryOf, formationHref, formationOf } from "@/data/formations";
+import { formatDate } from "@/lib/domain";
+import { openEvents } from "@/lib/highlights";
 import { editionStyle } from "@/lib/journeys/identity";
+import { registrationHref } from "@/lib/return-path";
 import { JourneyCover } from "./journeys/journey-cover";
 import { usePortal } from "./portal-provider";
 import styles from "./home-highlight.module.css";
 
-const unavailable = {
-  "Em breve": "Inscrições em breve",
-  "Inscrições encerradas": "Inscrições encerradas",
-  "Vagas esgotadas": "Vagas esgotadas",
-};
-/** Abertura da home: evento(s) do mês vigente ou, sem nenhum, a abertura institucional. */
-export function HomeHighlight({
-  today,
-  fallback,
-}: {
-  today: string;
-  fallback: ReactNode;
-}) {
-  const { state } = usePortal();
+/** Abertura da home: eventos com inscrições abertas ou, sem nenhum, a abertura institucional. */
+export function HomeHighlight({ fallback }: { fallback: ReactNode }) {
+  const { state, account } = usePortal();
   const [selected, setSelected] = useState("");
-  const events = monthHighlights(state.events, today);
+  const events = openEvents(state.events, state.registrations);
   if (!events.length) return fallback;
   const index = Math.max(
     0,
     events.findIndex((event) => event.id === selected),
   );
   const event = events[index];
-  const status = eventStatus(event, state.registrations);
   const endDate = event.journey?.endDate;
   const move = (step: number) =>
     setSelected(events[(index + step + events.length) % events.length].id);
   return (
     <section
       className={`container ${styles.section}`}
-      aria-label="Formação em destaque neste mês"
+      aria-label="Formações com inscrições abertas"
     >
       <div
         className={`${styles.highlight} theme-${event.themeId}`}
         style={editionStyle(event)}
+        key={event.id}
         data-highlight={event.id}
       >
         <div className={styles.copy}>
-          <p className="eyebrow">
-            {categoryOf(event.themeId).title} · Destaque do mês
-          </p>
+          <p className="eyebrow">{categoryOf(event.themeId).title}</p>
           <h1>{event.title}</h1>
           <p className={styles.formation}>{formationOf(event.themeId).title}</p>
           <p className={styles.fact}>
@@ -65,16 +53,12 @@ export function HomeHighlight({
             <span>{event.location || event.modality}</span>
           </p>
           <div className="button-row">
-            {status === "Inscrições abertas" ? (
-              <Link className="button" href={`/eventos/${event.id}#inscricao`}>
-                Inscrever-se
-              </Link>
-            ) : (
-              <span className={styles.unavailable}>{unavailable[status]}</span>
-            )}
+            <Link className="button" href={registrationHref(event.id, account)}>
+              Inscrever-se
+            </Link>
             <Link
               className="button button-outline"
-              href={`/eventos/${event.id}`}
+              href={formationHref(event.themeId) ?? `/eventos/${event.id}`}
             >
               Conhecer o evento
             </Link>
@@ -93,19 +77,19 @@ export function HomeHighlight({
           <button
             type="button"
             className="icon-button"
-            aria-label="Destaque anterior"
+            aria-label="Evento anterior"
             onClick={() => move(-1)}
           >
             <ChevronLeft size={20} aria-hidden="true" />
           </button>
           <p aria-live="polite">
-            <span className="sr-only">{event.title}, destaque </span>
+            <span className="sr-only">{event.title}, evento </span>
             {index + 1} de {events.length}
           </p>
           <button
             type="button"
             className="icon-button"
-            aria-label="Próximo destaque"
+            aria-label="Próximo evento"
             onClick={() => move(1)}
           >
             <ChevronRight size={20} aria-hidden="true" />

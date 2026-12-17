@@ -8,7 +8,8 @@ test("cabeçalho de visitante e senha obrigatória antes do perfil autenticado",
   const header = page.locator(".site-header");
   await expect(header.locator("#menu-principal > a")).toHaveText([
     "Início",
-    "Sobre o portal",
+    "Sobre o Portal",
+    "Como Funciona",
     "Eventos",
     "Área do participante",
   ]);
@@ -47,6 +48,29 @@ test("cabeçalho de visitante e senha obrigatória antes do perfil autenticado",
   ).toHaveCount(0);
   await expect(header).not.toContainText(account.cpf);
   await expect(header).not.toContainText(account.email);
+});
+
+test("menu com quatro itens cabe nas larguras intermediárias, com e sem perfil", async ({ page }) => {
+  for (const signedIn of [false, true]) {
+    if (signedIn) await onboard(page.request);
+    for (const width of [1001, 1024, 1100, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/como-funciona");
+      const items = page.locator("#menu-principal > a");
+      await expect(items.first()).toBeVisible();
+      const tops = await items.evaluateAll((links) =>
+        links
+          .filter((link) => !link.classList.contains("button"))
+          .map((link) => [link.getBoundingClientRect().height, link.scrollWidth > link.clientWidth]),
+      );
+      expect(new Set(tops.map(([height]) => height)).size, `${width}px`).toBe(1);
+      expect(tops.every(([height, cut]) => Number(height) < 60 && !cut), `${width}px`).toBe(true);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        `${width}px`,
+      ).toBe(true);
+    }
+  }
 });
 
 test("perfil navega entre páginas e fecha por teclado, seleção e clique externo", async ({
@@ -193,7 +217,8 @@ test("sair trata falha, revoga sessão e restaura o cabeçalho público na home"
   await expect(trigger).toHaveCount(0);
   await expect(header.locator("#menu-principal > a")).toHaveText([
     "Início",
-    "Sobre o portal",
+    "Sobre o Portal",
+    "Como Funciona",
     "Eventos",
     "Área do participante",
   ]);
@@ -269,7 +294,8 @@ test("nome extenso vem da conta e perfil cabe em celulares e tablets sem alterar
   ).toHaveCount(5);
   await expect(header.locator("#menu-principal > a")).toHaveText([
     "Início",
-    "Sobre o portal",
+    "Sobre o Portal",
+    "Como Funciona",
     "Eventos",
   ]);
 });

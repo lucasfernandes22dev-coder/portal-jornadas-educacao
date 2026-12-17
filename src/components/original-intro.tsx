@@ -10,7 +10,7 @@ import { ThemeSeal } from "./theme-seal";
 import { JourneyBrand } from "./journey-brand";
 import { GefdpLogo } from "./brand-assets";
 
-/** Abertura padrão, usada quando não há evento publicado no mês. */
+/** Abertura padrão, usada quando não há inscrições abertas, até o envio da imagem institucional. */
 export function InstitutionalHero() {
   return (
       <section className="container hero">
@@ -35,7 +35,7 @@ export function InstitutionalHero() {
               <CalendarDays size={18} />
               Explorar eventos
             </Link>
-            <Link className="button button-outline" href="#jornadas">
+            <Link className="button button-outline" href="/como-funciona">
               Conhecer as jornadas
             </Link>
           </div>

@@ -52,6 +52,7 @@
 }
 .chevron {
   flex-shrink: 0;
+  transition: transform 0.2s;
 }
 .trigger[aria-expanded="true"] .chevron {
   transform: rotate(180deg);
@@ -68,6 +69,13 @@
   border-radius: 14px;
   box-shadow: 0 12px 32px #25253526;
   color: var(--ink);
+  animation: abre 0.22s var(--ease);
+}
+@keyframes abre {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
 }
 .identity {
   display: grid;

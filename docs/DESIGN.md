@@ -2,7 +2,9 @@
 
 ## Formações sem identidade definida — 16/12/2026
 
-Nova Jornada, Formação de Lideranças e Talk & Learn usam provisoriamente #2B2245, #5F5679, #A995C7 e fundo #F5F5F8, com símbolos genéricos e capa composta pelo nome da formação. Para aplicar a identidade oficial: paleta em `src/data/formations.ts`, classe `theme-<id>` em `globals.css`, símbolo em `theme-symbol.tsx` e arte em `journey-artwork.tsx`. A abertura da home usa a capa e as cores do evento destacado.
+Nova Jornada, Formação de Lideranças e Talk & Learn usam provisoriamente #2B2245, #5F5679, #A995C7 e fundo #F5F5F8, com capa lisa e o nome da formação, sem selo, símbolo ou faixas. Para aplicar a identidade oficial: retirar `provisional` e definir a paleta em `src/data/formations.ts`, classe `theme-<id>` em `globals.css`, símbolo em `theme-symbol.tsx` e arte em `journey-artwork.tsx`. A abertura da home usa a capa e as cores do evento exibido.
+
+As páginas institucionais usam a paleta, o selo e a arte da formação. O cabeçalho temático fixo tem 68 px no desktop e duas linhas no celular; âncoras e foco do teclado reservam esse espaço (`institutional.css`).
 
 ## Pacote visual 1 — 14/12/2026 (autorizado pelo usuário)
 
@@ -147,3 +149,7 @@ O usuário indicou Anton Regular/Bold e Montserrat Regular/Bold como opções. A
 A família oficial Anton tem apenas o peso Regular; o destaque dessa fonte usa seu desenho original, sem negrito artificial. Arquivos e licenças OFL foram obtidos do repositório oficial Google Fonts e incluídos em `src/app/fonts/`, com origem e hashes documentados no README dessa pasta. O portal usa `next/font/local`, com carregamento local e sem chamadas ao Google durante a navegação ou o build. Não houve instalação das fontes no Windows.
 
 Preservadas paleta, símbolos e estrutura do portal. Espaçamentos e distribuição dos cartões foram ajustados à largura da nova tipografia. A homologação institucional da identidade e a referência geral do site continuam pendentes.
+
+## Página das Jornadas Formativas — 16/12/2026
+
+Faixas de largura total com fundos alternados: branco, `#F5F5F8`, roxo `#533A91` e lilás `#E9E3F3`. Títulos em Anton; textos e botões em Montserrat. As cores das quatro jornadas entram como complemento: filete da abertura, detalhes dos pilares e cartões das temáticas. Pilares em 4, 2 ou 1 coluna (até 1000 px e até 580 px); fluxo vertical até 800 px. Barras de resultado em uma só cor, sempre com o valor escrito.

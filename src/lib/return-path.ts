@@ -8,6 +8,17 @@ export function safeReturnPath(value: unknown) {
     ? value
     : undefined;
 }
+/** Página operacional do evento, passando antes pelo acesso do participante quando necessário. */
+export function registrationHref(
+  eventId: string,
+  account: { role: string; mustChange: boolean } | null,
+) {
+  const path = `/eventos/${eventId}`;
+  if (!account) return withReturnPath("/entrar", path);
+  return account.role === "participante" && account.mustChange
+    ? withReturnPath("/participante/alterar-senha", path)
+    : path;
+}
 export function withReturnPath(path: string, returnPath: unknown) {
   const next = safeReturnPath(returnPath);
   return next ? `${path}?proximo=${encodeURIComponent(next)}` : path;

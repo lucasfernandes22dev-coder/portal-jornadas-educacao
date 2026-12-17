@@ -5,7 +5,12 @@ export default defineConfig({
   workers: 1,
   reporter: "list",
   timeout: 60000,
-  use: { baseURL: "http://127.0.0.1:3100", trace: "retain-on-failure" },
+  use: {
+    baseURL: "http://127.0.0.1:3100",
+    trace: "retain-on-failure",
+    // Telas estáveis; o movimento tem cenário próprio em jornadas-institutional.spec.ts.
+    contextOptions: { reducedMotion: "reduce" },
+  },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     {

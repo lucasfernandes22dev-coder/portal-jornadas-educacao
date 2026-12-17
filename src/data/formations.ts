@@ -4,6 +4,7 @@ import type { Palette } from "@/lib/journeys/types";
  * Catálogo institucional: Categoria > Formação permanente. Os eventos (edições) ficam na base
  * e apontam para a formação por `themeId`; por isso os IDs não mudam depois de usados.
  * Nova formação: acrescentar o ID, a entrada em `themes` e a classe `theme-<id>` em globals.css.
+ * Conteúdos das páginas institucionais ficam em `institutional/`.
  */
 export const categories = [
   {
@@ -47,8 +48,11 @@ export type Formation = {
   titleLead: string;
   titleEmphasis: string;
   short: string;
+  /** Vazia até a equipe fornecer o texto. */
   description: string;
   palette: Palette;
+  /** Sem identidade oficial: apresentação neutra, sem selo, símbolo ou arte. */
+  provisional?: boolean;
   /** Ainda sem temática definida: disponível na gestão, fora do catálogo público. */
   undefinedTheme?: boolean;
 };
@@ -114,8 +118,9 @@ export const themes: readonly Formation[] = [
     titleLead: "Nova",
     titleEmphasis: "Jornada Formativa",
     short: "Nova jornada",
-    description: "Temática a definir.",
+    description: "",
     palette: provisionalPalette,
+    provisional: true,
     undefinedTheme: true,
   },
   {
@@ -125,8 +130,9 @@ export const themes: readonly Formation[] = [
     titleLead: "Formações dos",
     titleEmphasis: "Diretores",
     short: "Diretores",
-    description: "Encontros formativos voltados à direção escolar.",
+    description: "",
     palette: provisionalPalette,
+    provisional: true,
   },
   {
     id: "gerencias-regionais",
@@ -135,9 +141,9 @@ export const themes: readonly Formation[] = [
     titleLead: "Formação Inicial das",
     titleEmphasis: "Gerências Regionais de Educação",
     short: "Gerências Regionais",
-    description:
-      "Formação inicial voltada às equipes das Gerências Regionais de Educação.",
+    description: "",
     palette: provisionalPalette,
+    provisional: true,
   },
   {
     id: "lingua-inglesa",
@@ -146,8 +152,9 @@ export const themes: readonly Formation[] = [
     titleLead: "Workshop de",
     titleEmphasis: "Língua Inglesa",
     short: "Língua Inglesa",
-    description: "Workshop dedicado à língua inglesa.",
+    description: "",
     palette: provisionalPalette,
+    provisional: true,
   },
   {
     id: "espanhol",
@@ -156,12 +163,16 @@ export const themes: readonly Formation[] = [
     titleLead: "Workshop de",
     titleEmphasis: "Espanhol",
     short: "Espanhol",
-    description: "Workshop dedicado à língua espanhola.",
+    description: "",
     palette: provisionalPalette,
+    provisional: true,
   },
 ];
 export const publicFormations = themes.filter((item) => !item.undefinedTheme);
 export const formationOf = (id: FormationId) =>
   themes.find((item) => item.id === id)!;
+/** Página institucional permanente; indefinida enquanto a formação não tiver temática. */
+export const formationHref = (id: FormationId) =>
+  formationOf(id).undefinedTheme ? undefined : `/formacoes/${id}`;
 export const categoryOf = (id: FormationId) =>
   categories.find((item) => item.id === formationOf(id).categoryId)!;

@@ -1,0 +1,99 @@
+/*
+ * Movimento do portal: curto, discreto e somente em CSS. A regra de movimento reduzido em
+ * globals.css desliga tudo. As animações usam `translate` e `opacity`, sem mexer no layout, e
+ * terminam no estado normal: sem suporte ou sem movimento, o conteúdo aparece igual.
+ */
+:root {
+  --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+@keyframes surge {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@keyframes desce {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+@keyframes aparece {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Conteúdo que entra: página, aba, evento da abertura e resposta de pergunta. */
+.page-content {
+  animation: aparece 0.35s ease-out;
+}
+[role="tabpanel"]:not([hidden]),
+[data-highlight] {
+  animation: surge 0.45s var(--ease);
+}
+details[open] > :not(summary) {
+  animation: desce 0.3s var(--ease);
+}
+
+/* Menus e janelas que abrem. */
+.formation-editions > div:not([hidden]) {
+  animation: desce 0.22s var(--ease);
+}
+@media (max-width: 1000px) {
+  .main-nav.is-open {
+    animation: desce 0.25s var(--ease);
+  }
+}
+dialog[open] {
+  animation: surge 0.3s var(--ease);
+}
+dialog[open]::backdrop {
+  animation: aparece 0.3s ease-out;
+}
+
+/* Resposta ao toque e ao cursor. */
+.button:active:not(:disabled),
+.icon-button:active:not(:disabled),
+[role="tab"]:active {
+  scale: 0.96;
+}
+.icon-button,
+[role="tab"] {
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    scale 0.15s;
+}
+.icon-button:hover {
+  border-color: var(--purple);
+  color: var(--purple);
+}
+.formation-editions .button svg {
+  transition: rotate 0.2s var(--ease);
+}
+.formation-editions .button[aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+.event-card {
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.event-card:hover {
+  border-color: #a995c7;
+  box-shadow: 0 14px 28px -18px #533a9173;
+}
+
+/* Cartões surgem conforme a rolagem, onde o navegador oferece o recurso. */
+@supports (animation-timeline: view()) {
+  @media screen {
+    .event-card,
+    .theme-card {
+      animation: surge linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}

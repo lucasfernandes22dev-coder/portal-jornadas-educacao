@@ -2,16 +2,16 @@
 
 ## Reestruturação para Portal de Formações — iniciada em 16/12/2026
 
-Ordem definida em ESPECIFICACAO_REESTRUTURACAO_FORMACOES.md. Esta lista prevalece sobre os planejamentos abaixo.
+Ordem definida em ESPECIFICACAO_REESTRUTURACAO_FORMACOES.md e complementada por ESPECIFICACAO_INICIO_COMO_FUNCIONA.md. Esta lista prevalece sobre os planejamentos abaixo.
 
 | Etapa | Situação |
 |---|---|
 | 1. Categorias, formações e eventos | Entregue localmente |
 | 2. Página inicial dinâmica | Entregue localmente; falta a imagem institucional padrão |
 | 3. Login com retorno à inscrição | Entregue localmente |
-| 4. Páginas institucionais das formações | Pendente |
+| 4. Páginas institucionais das formações | Estrutura entregue localmente, aguardando aprovação; faltam os conteúdos da equipe |
 | 5. Ampliação da Gestão de Formações | Parcial: nome, filtros e criação por categoria |
-| 6. Materiais e galerias | Pendente |
+| 6. Materiais e galerias | Exibição preparada; faltam arquivos e envio pela gestão |
 | 7. Gestão de inscritos e credenciamento | Pendente |
 | 8. Avaliações e certificação | Pendente |
 

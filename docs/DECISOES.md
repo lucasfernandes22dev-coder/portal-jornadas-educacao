@@ -1,5 +1,14 @@
 # Registro de decisões
 
+## Página inicial, Como Funciona e páginas institucionais — 16/12/2026
+
+- Substitui a regra de "evento do mês". Entre vários eventos abertos, vem primeiro o que encerra as inscrições antes; empate por título. Alternância manual, sem rotação automática.
+- Uma página por formação em `/formacoes/<id>`. O catálogo `/formacoes` virou redirecionamento temporário para Como Funciona, para não duplicar conteúdo.
+- Um único formato de conteúdo serve à home, às categorias e às formações. Campo vazio oculta o bloco e o atalho. É serializável, para que a futura gestão o grave na base sem refazer as telas; nenhuma tabela ou tela administrativa criada agora.
+- Nova Jornada Formativa não tem página pública (404) enquanto não tiver temática. Se uma edição dela abrir inscrições antes disso, Conhecer o evento leva à página do evento.
+- O cabeçalho da formação é fixo somente nessas páginas; o cabeçalho principal continua rolando com o conteúdo.
+- Os cartões da página Eventos continuam levando à página operacional, inclusive quando exibidos dentro da página da formação.
+
 ## Reestruturação para Portal de Formações — 16/12/2026
 
 - Reaproveitar `themeId` como identificador da formação permanente, em vez de criar campo ou tabela. Preserva eventos, históricos e artes. O ID não muda quando a formação recebe nome definitivo.
@@ -103,6 +112,14 @@ Reutilizados cartões, listas, fontes e cores. INEP/função/componente ainda au
 ## GitHub privado — preparação autorizada em 03/12/2026
 
 O usuário solicitou repositório privado `portal-jornadas-educacao` para revisão do código e exigiu confirmação dos arquivos antes do commit/push. A conta foi verificada, o remoto privado criado, e o manifesto de 115 arquivos foi aprovado com “Pode mandar tudo”. Nenhuma implantação do site autorizada. Confirmada a manutenção apenas das credenciais fictícias existentes. Bancos, ambientes, tokens, senhas pessoais, bases de participantes e referências privadas ficam excluídos, inclusive do primeiro histórico. Sem alteração funcional ou visual. Procedimento e estado em PUBLICACAO_GITHUB.md.
+
+## Página das Jornadas Formativas — 16/12/2026
+
+- As sete imagens citadas na especificação não chegaram com a mensagem. A composição seguiu a captura do mesmo site guardada em `referencias/`, sem copiar artes ou a paleta rosa.
+- A pedido do usuário, a abertura mostra a logo da Jornada Formativa e os quatro selos, no lugar da arte geral `formacoes-identidade.png`, que deixa de ser exibida; o arquivo original continua guardado. Os PDFs recebidos em 16/12/2026 em `Artes das Jornadas/Arte da Jornada Formativa/` não foram incorporados; o uso depende de confirmação.
+- As Jornadas Formativas têm modelo de conteúdo próprio, mais rico que o das demais categorias. Os dados continuam em arquivo do projeto, sem painel administrativo.
+- Resultados de avaliação mantêm a escala original e nunca são convertidos em percentual. Material sem arquivo aparece como "Em atualização", sem botões.
+- Pilares e fluxo são organização editorial, não classificação normativa nem atribuição de competências.
 
 ## Decisões vigentes — 03/12/2026, V1.1 local
 

@@ -1,5 +1,36 @@
 # Validação local
 
+## Página institucional das Jornadas Formativas — 16/12/2026
+
+| Verificação | Resultado real |
+|---|---|
+| E2E afetados (`jornadas-institutional`, `formations`) | 15 aprovados e 1 ignorado de propósito no celular, pois o cenário define as próprias larguras |
+| E2E de `portal.spec.ts` ligados à rota (navegação pública; acessibilidade das telas principais) | 4 aprovados, desktop e celular |
+| `npm.cmd test` | 64/64 aprovados |
+| Build, tipos e lint | Aprovados |
+| Versão compilada, base de teste, mediana de 9 acessos locais a `/como-funciona` | 14 ms (antes, 7 ms); JS 616 KB sem compactação, na faixa anterior de 609–628 KB |
+| Capturas conferidas | Página completa em 1280, 768 e 390 px |
+
+As quatro seções ocultas e um ano com fotos foram conferidos em uma página temporária com dados sintéticos, já removida: carrossel por teclado, ampliação, filtro por temática, acessibilidade automatizada e rolagem horizontal, em desktop e celular. Depois dela, dois ajustes de CSS (largura de indicador isolado e espaço entre galeria e encerramento) não tiveram nova captura.
+
+Suíte E2E completa não executada, conforme a orientação de rodar só os testes afetados. Sem aparelho físico nem leitor de tela humano.
+
+## Página inicial, Como Funciona e páginas institucionais — 16/12/2026
+
+| Verificação | Resultado real |
+|---|---|
+| E2E completo | 94 aprovados, 7,9 min, desktop e celular Chromium, antes dos ajustes finais abaixo |
+| E2E dos arquivos afetados (`formations`, `header-profile`), após os ajustes | 22 aprovados, 1,5 min |
+| `npm.cmd test` | 61/61 aprovados |
+| Build e lint | Aprovados na versão final |
+| Tipos | Aprovados no build final e em `npm.cmd run typecheck` |
+| Versão compilada, base de teste, mediana de 7 acessos locais | `/` 9 ms, `/eventos` 10 ms, `/como-funciona` 7 ms, `/formacoes/paz` 6 ms, `/formacoes/diretores` 6 ms |
+| Capturas conferidas | Home, Como Funciona (duas abas), páginas Cultura de Paz e Diretores, escolha de edição e criação de evento; celular na página da formação |
+
+Falha encontrada e corrigida: perto de 1001 px, um item do menu de quatro opções quebrava em duas linhas. Ajustes finais posteriores à suíte completa: essa correção, espaçamento dos cartões sem descrição, alinhamento dos atalhos no celular e prioridade de carregamento de duas imagens. O último, na imagem de Como Funciona, foi verificado só por build e lint; os ajustes visuais finais não tiveram nova conferência em captura.
+
+A pedido do usuário, a partir desta data rodam por padrão somente os testes afetados pela mudança. Uma segunda rodada completa foi interrompida por isso. Limites: sem comparação de desempenho com a versão anterior, sem aparelho físico nem leitor de tela humano. Os blocos institucionais preenchidos foram testados somente por unidade, com texto sintético.
+
 ## Reestruturação para Portal de Formações, etapas 1 a 3 — 16/12/2026
 
 | Verificação | Resultado real |
