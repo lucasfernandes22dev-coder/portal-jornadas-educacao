@@ -1,5 +1,13 @@
 # Requisitos iniciais
 
+## Página inicial com a Jornada Formativa — 17/12/2026
+
+Escopo em [ESPECIFICACAO_HOME_JORNADAS.md](ESPECIFICACAO_HOME_JORNADAS.md).
+
+- A home tem uma só abertura: a do evento com inscrições abertas ou a institucional.
+- As seções institucionais das Jornadas aparecem somente na home; as Temáticas Transversais, somente em Como Funciona.
+- A quinta jornada só entra quando tiver identificação oficial.
+
 ## Regras de negócio da página inicial e das formações — 16/12/2026
 
 Escopo em [ESPECIFICACAO_INICIO_COMO_FUNCIONA.md](ESPECIFICACAO_INICIO_COMO_FUNCIONA.md).

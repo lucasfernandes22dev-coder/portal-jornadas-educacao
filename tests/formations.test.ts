@@ -18,7 +18,6 @@ import {
 import {
   categoryContent,
   formationContent,
-  homeContent,
 } from "../src/data/institutional";
 import { InstitutionalSections } from "../src/components/institutional-sections";
 import { createElement } from "react";
@@ -101,7 +100,6 @@ test("abertura: somente publicados, no período de inscrição e com vagas", () 
 
 test("conteúdo institucional: nada é publicado enquanto a equipe não fornecer", () => {
   for (const content of [
-    homeContent,
     categoryContent("liderancas"),
     categoryContent("talk-learn"),
     ...formationIds.map(formationContent),

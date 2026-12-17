@@ -1,42 +1,12 @@
 "use client";
 import Link from "next/link";
-import { BookOpen, Layers3 } from "lucide-react";
-import { InstitutionalSections } from "@/components/institutional-sections";
 import { publicFormations } from "@/data/formations";
-import { homeContent } from "@/data/institutional";
-import { filledSections } from "@/lib/institutional";
 import { usePortal } from "@/components/portal-provider";
+/** Apresentação do portal, destino de "Sobre o Portal" no menu, e perguntas frequentes. */
 export function HomeSections() {
   const { state } = usePortal();
   return (
     <>
-      <section className="container section" id="jornadas">
-        <div className="section-heading">
-          <div>
-            <div className="eyebrow">JORNADAS FORMATIVAS</div>
-            <h2>
-              Uma escola melhor começa
-              <br />
-              com novos olhares.
-            </h2>
-          </div>
-          <Link className="text-link" href="/como-funciona">
-            Como funcionam as formações
-          </Link>
-        </div>
-        {filledSections(homeContent).length ? (
-          <InstitutionalSections
-            content={homeContent}
-            heading="h3"
-            idPrefix="jornadas-"
-          />
-        ) : (
-          <p className="notice">
-            A apresentação geral, os objetivos, o histórico e os resultados das
-            Jornadas Formativas serão publicados aqui pela equipe responsável.
-          </p>
-        )}
-      </section>
       <section className="container section about-section" id="sobre">
         <div>
           <div className="eyebrow">SOBRE O PORTAL</div>
@@ -71,28 +41,6 @@ export function HomeSections() {
             institucional.
           </p>
         </div>
-      </section>
-      <section className="container future-grid">
-        <article className="info-card">
-          <BookOpen />
-          <h3>Materiais para seguir aprendendo</h3>
-          <p>
-            Este espaço receberá materiais aprovados em uma etapa futura. Ainda
-            não há arquivos disponíveis.
-          </p>
-          <span className="status">Espaço reservado</span>
-        </article>
-        <article className="info-card">
-          <Layers3 />
-          <h3>Memórias das jornadas</h3>
-          <p>
-            O histórico institucional e a galeria serão construídos em uma
-            próxima etapa. Consulte o evento anterior fictício na agenda.
-          </p>
-          <Link className="text-link" href="/eventos?periodo=anteriores">
-            Ver exemplo de evento anterior
-          </Link>
-        </article>
       </section>
       <section className="container section support">
         <div>

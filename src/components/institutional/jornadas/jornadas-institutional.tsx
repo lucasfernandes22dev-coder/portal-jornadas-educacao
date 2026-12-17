@@ -3,15 +3,16 @@ import { EvaluationResults } from "./evaluation-results";
 import { FormationPillars } from "./formation-pillars";
 import { ImplementationFlow } from "./implementation-flow";
 import { InstitutionalClosing } from "./institutional-closing";
-import { JornadaHero } from "./jornada-hero";
-import { JourneyGallery } from "./journey-gallery";
+import { LazyJourneyGallery } from "./journey-gallery-lazy";
 import { JourneyIndicators } from "./journey-indicators";
 import { JourneyTimeline } from "./journey-timeline";
 import { ProjectOverview } from "./project-overview";
 import { SupportMaterials } from "./support-materials";
-import { ThematicJourneys } from "./thematic-journeys";
 
-/** Página institucional das Jornadas Formativas; seções sem conteúdo oficial não são geradas. */
+/**
+ * Seções institucionais das Jornadas Formativas na página inicial, abaixo da abertura. As sem
+ * conteúdo oficial não são geradas. As Temáticas Transversais ficam em Como Funciona.
+ */
 export function JornadasInstitutional({
   content,
 }: {
@@ -19,19 +20,15 @@ export function JornadasInstitutional({
 }) {
   return (
     <>
-      <JornadaHero
-        content={content.hero}
-        target="tematicas"
-        themes={content.themes.items.map((item) => item.formationId)}
-      />
-      <ProjectOverview content={content.overview} partners={content.partners} />
+      <ProjectOverview content={content.overview} />
       <FormationPillars content={content.pillars} />
       <ImplementationFlow content={content.flow} />
       <JourneyIndicators content={content.indicators} />
       <JourneyTimeline content={content.timeline} />
-      <ThematicJourneys id="tematicas" content={content.themes} />
       <EvaluationResults content={content.evaluations} />
-      <JourneyGallery content={content.gallery} />
+      {content.gallery.photos.length > 0 && (
+        <LazyJourneyGallery content={content.gallery} />
+      )}
       <SupportMaterials content={content.materials} />
       <InstitutionalClosing content={content.closing} />
     </>

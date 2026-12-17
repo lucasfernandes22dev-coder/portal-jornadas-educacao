@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CategoryTabs } from "@/components/category-tabs";
-import { JornadasInstitutional } from "@/components/institutional/jornadas/jornadas-institutional";
+import { ThematicJourneys } from "@/components/institutional/jornadas/thematic-journeys";
 import { categoryContent } from "@/data/institutional";
 import { jornadasContent } from "@/data/institutional/jornadas";
 
@@ -24,7 +24,7 @@ export default function ComoFunciona() {
         }
       >
         <CategoryTabs
-          jornadas={<JornadasInstitutional content={jornadasContent} />}
+          jornadas={<ThematicJourneys id="tematicas" content={jornadasContent.themes} />}
           content={{
             liderancas: categoryContent("liderancas"),
             "talk-learn": categoryContent("talk-learn"),

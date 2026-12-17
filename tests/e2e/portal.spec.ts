@@ -92,7 +92,11 @@ test("home, navegação pública, eventos sem filtros, links e página inexisten
   await expect(
     page.locator(".site-header").getByRole("button", { name: /^Perfil de / }),
   ).toBeVisible();
-  await expect(page.locator("#jornadas")).toContainText("serão publicados aqui");
+  await expect(page.locator("#jornadas")).toHaveCount(0);
+  await expect(page.locator(".header-logo")).toHaveText(
+    "Jornada Formativa Educação Sem Barreiras — início do portal",
+  );
+  await expect(page.locator("#o-projeto h2")).toHaveText("Visão geral");
   const publicLinks = await page
     .locator('a[href^="/"]')
     .evaluateAll((links) => [

@@ -2,6 +2,15 @@ import { test, expect } from "./fixtures";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
+async function expectAccessible(page: Page) {
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+}
 /** Quantos itens da lista ficam na primeira linha. */
 const perRow = (page: Page, selector: string) =>
   page.locator(selector).evaluateAll((items) => {
@@ -9,24 +18,25 @@ const perRow = (page: Page, selector: string) =>
     return tops.filter((top) => top === tops[0]).length;
   });
 
-test("página das Jornadas Formativas: conteúdo, seções ocultas, linha do tempo e temáticas", async ({
+test("home: seções institucionais em ordem, seções ocultas e linha do tempo", async ({
   page,
 }, info) => {
-  await page.goto("/como-funciona");
-  await expect(page.locator("#painel-jornadas h2")).toHaveText([
-    "Jornada Formativa Educação sem Barreiras",
-    "O projeto — Visão geral",
+  await page.goto("/");
+  await expect(page.locator("main h2")).toHaveText([
+    "Visão geral",
     "Quatro pilares da formação",
     "Da formação à prática escolar",
     "Uma história de transformação",
-    "Diferentes temáticas, um mesmo propósito",
     "Compromisso com a educação paraibana",
+    "Formação que conecta.Educação que transforma.",
+    "Um portal para explorar juntos.",
   ]);
-  for (const id of ["numeros", "avaliacoes", "galeria", "materiais"])
+  for (const id of ["numeros", "avaliacoes", "galeria", "materiais", "tematicas"])
     await expect(page.locator(`#${id}`)).toHaveCount(0);
-  const overview = page.locator("#o-projeto");
-  await expect(overview).toContainText("Secretaria de Estado da Educação");
-  await expect(overview).toContainText("Secretaria da Mulher e da Diversidade Humana");
+  await expect(page.locator("#o-projeto img")).toHaveCount(3);
+  const closing = page.locator("#realizacao");
+  await expect(closing).toContainText("Secretaria de Estado da Educação");
+  await expect(closing).toContainText("Secretaria da Mulher e da Diversidade Humana");
 
   const years = page.getByRole("tablist", { name: "Anos da trajetória" }).getByRole("tab");
   await expect(years).toHaveText([/^2024/, /^2025/]);
@@ -37,6 +47,24 @@ test("página das Jornadas Formativas: conteúdo, seções ocultas, linha do tem
   await years.first().click();
   await expect(page.locator("#marco-2024")).toContainText("projeto piloto");
 
+  // Toda âncora da página aponta para uma seção existente, inclusive Sobre o Portal.
+  const anchors = await page.locator('a[href*="#"]').evaluateAll((links: HTMLAnchorElement[]) =>
+    links.map((link) => link.hash.slice(1)).filter((id) => !document.getElementById(id)),
+  );
+  expect(anchors).toEqual([]);
+  await expectAccessible(page);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.screenshot({ path: `tmp/home-jornadas-${info.project.name}.png`, fullPage: true });
+});
+
+test("Como Funciona: a aba Jornadas Formativas traz somente as Temáticas Transversais", async ({
+  page,
+}, info) => {
+  await page.goto("/como-funciona?aba=jornadas");
+  await expect(page.locator("#painel-jornadas section")).toHaveCount(1);
+  await expect(page.locator("#painel-jornadas h2")).toHaveText([
+    "Diferentes temáticas, um mesmo propósito",
+  ]);
   // Percorre a página para carregar as artes antes da análise e da captura.
   const arts = page.locator("#tematicas img");
   for (let i = 0; i < 4; i++) {
@@ -45,18 +73,10 @@ test("página das Jornadas Formativas: conteúdo, seções ocultas, linha do tem
       .poll(() => arts.nth(i).evaluate((img: HTMLImageElement) => img.naturalWidth))
       .toBeGreaterThan(0);
   }
-  expect(
-    (
-      await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-        .analyze()
-    ).violations,
-  ).toEqual([]);
+  await expectAccessible(page);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.screenshot({ path: `tmp/jornadas-${info.project.name}.png`, fullPage: true });
 
-  await page.getByRole("link", { name: "Conheça nossas jornadas" }).click();
-  await expect(page.locator("#tematicas h2")).toBeInViewport();
   const links = page.locator("#tematicas").getByRole("link");
   for (const [index, id] of ["sustentavel", "antirracista", "paz", "mulher"].entries())
     await expect(links.nth(index)).toHaveAttribute("href", `/formacoes/${id}`);
@@ -65,11 +85,11 @@ test("página das Jornadas Formativas: conteúdo, seções ocultas, linha do tem
   await expect(page.locator(".formation-bar")).toBeVisible();
 });
 
-test("página das Jornadas Formativas: colunas por largura, sem rolagem horizontal", async ({
+test("seções institucionais: colunas por largura, sem rolagem horizontal", async ({
   page,
 }, info) => {
   test.skip(info.project.name === "mobile", "Larguras definidas no próprio cenário");
-  await page.goto("/como-funciona");
+  await page.goto("/");
   for (const [width, pillars, flow] of [
     [1440, 4, 4],
     [1024, 4, 4],
@@ -84,7 +104,7 @@ test("página das Jornadas Formativas: colunas por largura, sem rolagem horizont
       `rolagem ${width}`,
     ).toBe(true);
     if (width === 768)
-      await page.screenshot({ path: "tmp/jornadas-tablet.png", fullPage: true });
+      await page.screenshot({ path: "tmp/home-jornadas-tablet.png", fullPage: true });
   }
 });
 
@@ -92,19 +112,23 @@ test("movimento: a aba anima ao abrir, a rolagem revela tudo e a preferência re
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/como-funciona");
+  await page.goto("/");
   await page.locator("#fluxo li").last().evaluate((item) => item.scrollIntoView({ block: "center" }));
   for (const item of await page.locator("#pilares li, #fluxo li, #fluxo header").all())
     await expect(item).toHaveCSS("opacity", "1");
+  await page.goto("/como-funciona");
+  const panel = page.getByRole("tabpanel", { name: "Formação de Lideranças" });
+  // Espera esvaziar a fila oculta da carga em partes, que repete o painel por um instante.
+  await expect(page.locator('[id^="S:"]')).toHaveCount(0);
   // Observa cada quadro: a animação dura menos de meio segundo.
   const animated = page.waitForFunction(
     () => !!document.getElementById("painel-liderancas")?.getAnimations().length,
   );
   await page.getByRole("tab", { name: "Formação de Lideranças" }).click();
   await animated;
-  await expect(page.locator("#painel-liderancas")).toHaveCSS("opacity", "1");
+  await expect(panel).toHaveCSS("opacity", "1");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
-  await expect(page.locator("#painel-liderancas")).toBeVisible();
+  await expect(panel).toBeVisible();
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 });

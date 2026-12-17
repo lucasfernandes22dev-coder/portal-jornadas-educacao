@@ -1,5 +1,13 @@
 # Registro de decisões
 
+## Jornada Formativa na página inicial — 17/12/2026
+
+- Uma única fonte, `src/data/institutional/jornadas.ts`, atende às duas páginas: `themes` em Como Funciona; o restante na home.
+- Sobre o Portal e as perguntas frequentes não constam da sequência pedida. Foram mantidos após a realização institucional, porque o menu preservado aponta para `/#sobre` e a ajuda não existe em outra página. A faixa institucional e os cartões reservados saíram por repetirem seções transferidas.
+- A logo da Jornada Formativa no cabeçalho substitui, a pedido do usuário, a da GEFDP prevista na especificação do mesmo dia.
+- A seta do botão da abertura passou de "para baixo" a "para a direita", pois o destino agora é outra página.
+- Nesta versão do Next, importação dinâmica feita por componente de servidor não separa o código. Por isso a galeria passa por `journey-gallery-lazy.tsx`, um componente de cliente.
+
 ## Página inicial, Como Funciona e páginas institucionais — 16/12/2026
 
 - Substitui a regra de "evento do mês". Entre vários eventos abertos, vem primeiro o que encerra as inscrições antes; empate por título. Alternância manual, sem rotação automática.

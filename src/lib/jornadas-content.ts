@@ -2,7 +2,7 @@ import type { FormationId } from "@/data/formations";
 import { byYear } from "./institutional";
 
 /**
- * Modelo da página institucional das Jornadas Formativas. Objeto serializável, para que uma
+ * Modelo do conteúdo institucional das Jornadas Formativas. Objeto serializável, para que uma
  * futura gestão administrativa o mantenha na base. Lista vazia oculta a seção correspondente.
  */
 export type Heading = { eyebrow?: string; title: string; intro?: string };
@@ -88,16 +88,8 @@ export type Material = {
 };
 
 export type JornadasContent = {
-  hero: {
-    eyebrow: string;
-    titleLead: string;
-    titleEmphasis: string;
-    text: string;
-    action: string;
-  };
+  hero: { title: string; text: string; action: string };
   overview: Heading & { paragraphs: string[] };
-  /** Cada parceria reúne a instituição e, quando houver, a unidade responsável. */
-  partners: { title: string; items: Institution[][] };
   pillars: Heading & { items: Step[] };
   flow: Heading & { items: Step[] };
   indicators: Heading & { items: Indicator[]; breakdowns: Breakdown[] };

@@ -1,6 +1,6 @@
-/* Página institucional das Jornadas Formativas: faixas de largura total com fundos alternados. */
+/* Jornadas Formativas, em Início e Como Funciona: faixas de largura total com fundos alternados. */
 .section {
-  padding-block: 80px;
+  padding-block: 128px;
 }
 .canvas {
   background: var(--canvas);
@@ -38,7 +38,7 @@
 }
 .heading {
   max-width: 760px;
-  margin-bottom: 36px;
+  margin-bottom: 52px;
 }
 .heading > :global(.eyebrow) {
   margin: 0 0 12px;
@@ -70,43 +70,25 @@
   font-size: 0.75rem;
 }
 
-/* Abertura */
+/* Abertura: ondas e cores da Arte 1 da Jornada Formativa, com o conteúdo em cartão branco. */
+.opening {
+  padding-block: 64px;
+  background: #7174b8
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1308 924' preserveAspectRatio='none'%3E%3Cpath fill='%237174b8' d='M0 0H1308V924H0Z'/%3E%3Cpath fill='%2366c3a9' d='M0 0H906C925 60 935 90 941 110C1000 330 1100 450 1192 543C1260 610 1290 690 1308 762V924H0Z'/%3E%3Cpath fill='%23c186b9' d='M0 0H458C470 45 480 80 487 110C530 350 720 560 772 809C780 850 790 890 800 924H0Z'/%3E%3Cpath fill='%23f68b64' d='M0 367C30 435 65 500 115 545C200 620 260 690 285 809C292 850 300 890 308 924H0Z'/%3E%3C/svg%3E")
+    center / 100% 100%;
+}
 .hero {
-  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 48px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 56px;
   align-items: center;
-  padding: 56px;
-  overflow: hidden;
-  background: #f0edf6;
+  padding: 64px 56px;
+  background: white;
   border-radius: 32px;
+  box-shadow: 0 18px 40px -12px #25253580;
 }
-/* As quatro jornadas, representadas por suas cores. */
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 10px;
-  background: linear-gradient(
-    90deg,
-    #49d6c4 25%,
-    #ee8662 25% 50%,
-    #7974b5 50% 75%,
-    #ee8ae5 75%
-  );
-}
-.hero :global(.eyebrow) {
-  margin: 0;
-  color: #533a91;
-}
-.hero h2 {
-  margin-top: 16px;
-  font-size: clamp(2.3rem, 4.4vw, 3.9rem);
-  color: #252535;
-}
-.hero h2 > span {
-  display: block;
+.hero h1 {
+  font-size: clamp(2.6rem, 5vw, 4.4rem);
   color: #533a91;
 }
 .heroBrand {
@@ -139,12 +121,11 @@
   max-width: 560px;
 }
 
-/* Visão geral e parceria */
+/* Visão geral: as fotos ocupam a altura do texto ao lado. */
 .overview {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 64px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 56px;
 }
 .overview .heading {
   margin-bottom: 24px;
@@ -152,31 +133,38 @@
 .overview p {
   line-height: 1.75;
 }
-.partners {
-  padding: 36px;
-  background: #e9e3f3;
-  border-radius: 28px;
-  color: #252535;
+.overviewPhotos {
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 14px;
 }
-.partners > h3 {
-  color: #533a91;
-  font-size: 1.9rem;
+.overviewPhotos > div {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
 }
-.partners li {
-  padding-block: 22px;
+.overviewPhotos > :first-child {
+  grid-row: 1 / -1;
 }
-.partners li + li {
-  padding-bottom: 0;
-  border-top: 1px solid #a995c7;
+.overviewPhotos img {
+  object-fit: cover;
 }
-.partners li p {
-  margin-top: 6px;
-  font-size: 0.9375rem;
-  line-height: 1.6;
+/* Colunas mais estreitas e texto mais alto: recortes que mantêm o título da cartilha. */
+@media (min-width: 1001px) and (max-width: 1250px) {
+  .overviewPhotos {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
 }
-.partners li > p {
-  margin: 0;
-  font-size: 1.35rem;
+@media (min-width: 1001px) and (max-width: 1120px) {
+  .overviewPhotos {
+    grid-template: minmax(0, 1.6fr) minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+  }
+  .overviewPhotos > :first-child {
+    grid-area: 1 / 1 / auto / -1;
+  }
+  .overviewPhotos > :first-child img {
+    object-position: 50% 75%;
+  }
 }
 .logo {
   width: auto;
@@ -707,9 +695,7 @@
 .themes :global(.button) svg {
   transition: translate 0.25s var(--ease);
 }
-.hero :global(.button):hover svg {
-  translate: 0 3px;
-}
+.hero :global(.button):hover svg,
 .themes :global(.button):hover svg {
   translate: 4px 0;
 }
@@ -766,11 +752,15 @@
   }
   .hero {
     gap: 36px;
-    padding: 40px 36px 50px;
+    padding: 40px 36px;
   }
   .overview,
   .evaluation {
     gap: 36px;
+  }
+  /* Abaixo do texto, as fotos passam a ter proporção própria. */
+  .overviewPhotos {
+    aspect-ratio: 6 / 5;
   }
   .pillars {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -781,8 +771,14 @@
   }
 }
 @media (max-width: 800px) {
+  .opening {
+    padding-block: 32px;
+  }
   .section {
-    padding-block: 56px;
+    padding-block: 84px;
+  }
+  .heading {
+    margin-bottom: 36px;
   }
   .flow,
   .themes,
@@ -817,7 +813,7 @@
 }
 @media (max-width: 580px) {
   .hero {
-    padding: 30px 22px 40px;
+    padding: 32px 22px;
     border-radius: 24px;
   }
   .hero :global(.button) {
@@ -826,7 +822,6 @@
   .pillars {
     grid-template-columns: minmax(0, 1fr);
   }
-  .partners,
   .themes > li > div {
     padding: 24px;
   }

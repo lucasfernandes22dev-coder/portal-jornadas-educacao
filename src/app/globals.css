@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "./home-intro.css";
 @import "./account.css";
 @import "./institutional.css";
 @import "./motion.css";
@@ -74,10 +73,7 @@ legend,
 .eyebrow,
 .brand,
 .theme-card-link,
-.status,
-.symbol-tile span,
-.institution-name,
-.institutional-label {
+.status {
   font-family: var(--font-text);
   font-weight: var(--weight-bold);
 }
@@ -113,8 +109,7 @@ textarea,
 .journey-wordmark > small,
 .theme-card h3 > span,
 .theme-card-link > span,
-.field-help,
-.institution-name > span {
+.field-help {
   font-family: var(--font-text);
   font-weight: var(--weight-regular);
 }
@@ -337,9 +332,26 @@ svg {
   margin-top: 6px;
 }
 .header-logo {
-  flex: 0 1 260px;
-  min-width: 0;
+  flex-shrink: 0;
   margin-right: 18px;
+  color: var(--purple);
+}
+.header-logo .journey-brand {
+  gap: 10px;
+}
+.header-logo .journey-brand > svg {
+  width: 36px;
+  height: 38px;
+}
+.header-logo .journey-wordmark > span {
+  font-size: 0.82rem;
+}
+.header-logo .journey-wordmark > strong {
+  font-size: 1.05rem;
+}
+.header-logo .journey-wordmark > small {
+  margin-top: 4px;
+  font-size: 0.65rem;
 }
 .main-nav {
   flex: 1;
@@ -471,6 +483,10 @@ svg {
 }
 .section {
   padding-block: 72px;
+}
+/* Últimas seções da página inicial. */
+.section:is(.about-section, .support) {
+  padding-block: 104px;
 }
 .gefdp-logo {
   display: block;
@@ -722,11 +738,6 @@ svg {
   border-top: 1px solid #d9d7e2;
   padding-top: 20px;
   margin: 0;
-}
-.future-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
 }
 .info-card {
   border: 1px solid var(--line);
@@ -1269,7 +1280,7 @@ td a:hover {
     gap: 32px;
   }
 }
-/* Menu completo na menor largura: usa a faixa toda para a logo continuar legível. */
+/* Menu completo na menor largura: usa a faixa toda para caber sem passar da margem. */
 @media (min-width: 1001px) and (max-width: 1023px) {
   .header-inner {
     max-width: none;
@@ -1316,6 +1327,9 @@ td a:hover {
   .section {
     padding-block: 50px;
   }
+  .section:is(.about-section, .support) {
+    padding-block: 72px;
+  }
   .about-section,
   .support {
     grid-template-columns: 1fr;
@@ -1342,6 +1356,12 @@ td a:hover {
   }
 }
 @media (max-width: 580px) {
+  .header-logo {
+    margin-right: 0;
+  }
+  .header-logo .journey-brand {
+    gap: 6px;
+  }
   .home-intro {
     padding-top: 20px;
   }
@@ -1383,8 +1403,7 @@ td a:hover {
   .theme-label {
     font-size: 0.75rem;
   }
-  .event-grid,
-  .future-grid {
+  .event-grid {
     grid-template-columns: 1fr;
   }
   .event-art {

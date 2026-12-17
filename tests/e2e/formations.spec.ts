@@ -103,6 +103,9 @@ test("abertura alterna só eventos com inscrições abertas; login com troca de 
   }
   expect([...seen].sort()).toEqual([id, ...demoIds.slice(0, 3)].sort());
   await expect(page.locator("main")).not.toContainText(/destaque|evento do mês/i);
+  // Com evento aberto, as seções institucionais vêm abaixo, sem a segunda abertura.
+  await expect(page.locator("#abertura-titulo")).toHaveCount(0);
+  await expect(page.locator("main > section").nth(1)).toHaveId("o-projeto");
 
   const current = await showEvent(page, id);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -157,15 +160,26 @@ test("login habitual retorna ao evento e ignora destino externo", async ({ page 
 
 test("sem inscrições abertas, a home mantém a abertura institucional e a formação mostra Em breve", async ({
   page,
-}) => {
+}, info) => {
   await loginAdmin(page.request);
   await archiveDemo(page.request);
   await publishToday(page.request, "paz", "Encontro Sintético Encerrado", { closed: true });
   await page.goto("/");
   await expect(page.locator("[data-highlight]")).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Transformar");
-  await page.getByRole("link", { name: "Conhecer as jornadas" }).click();
-  await expect(page).toHaveURL(/\/como-funciona$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Formar para transformar",
+  );
+  await expect(page.locator("#abertura-titulo")).toHaveCount(1);
+  await expect(page.locator("main .theme-seal")).toHaveCount(4);
+  await expectAccessible(page);
+  await page.screenshot({ path: `tmp/home-institucional-${info.project.name}.png`, fullPage: true });
+  await page.getByRole("link", { name: "Conheça nossas jornadas" }).click();
+  await expect(page).toHaveURL(/\/como-funciona\?aba=jornadas$/);
+  await expect(page.getByRole("tab", { name: "Jornadas Formativas" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.locator("#tematicas h2")).toBeVisible();
   await page.goto("/formacoes/paz");
   await expect(page.locator(".formation-bar").getByText("Em breve", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Inscrever-se" })).toHaveCount(0);

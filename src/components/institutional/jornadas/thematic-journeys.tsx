@@ -17,7 +17,7 @@ export function ThematicJourneys({
   return (
     <Section id={id} heading={content}>
       <ul className={styles.themes}>
-        {content.items.map(({ formationId, text }) => {
+        {content.items.map(({ formationId, text }, index) => {
           const { title } = formationOf(formationId);
           const href = formationHref(formationId);
           return (
@@ -25,6 +25,7 @@ export function ThematicJourneys({
               <li key={formationId} className={`theme-${formationId}`}>
                 <JourneyArtwork
                   theme={formationId}
+                  eager={index < 2}
                   alt={`Arte oficial da jornada ${title}`}
                   sizes="(max-width: 800px) calc(100vw - 36px), 590px"
                 />

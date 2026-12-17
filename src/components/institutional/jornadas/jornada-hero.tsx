@@ -1,38 +1,36 @@
-import { ArrowDown } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { JourneyBrand } from "@/components/journey-brand";
 import { ThemeSeal } from "@/components/theme-seal";
 import type { FormationId } from "@/data/formations";
 import type { JornadasContent } from "@/lib/jornadas-content";
 import styles from "./jornadas-institutional.module.css";
 
+/** Abertura da página inicial quando não há inscrições abertas. */
 export function JornadaHero({
   content,
-  target,
+  href,
   themes,
 }: {
   content: JornadasContent["hero"];
-  /** Id da seção das jornadas, destino do botão. */
-  target: string;
+  /** Destino do botão. */
+  href: string;
   /** Jornadas representadas por seus selos. */
   themes: FormationId[];
 }) {
   return (
-    <section className="container" aria-labelledby="abertura-titulo">
-      <div className={styles.hero}>
+    <section className={styles.opening} aria-labelledby="abertura-titulo">
+      <div className={`container ${styles.hero}`}>
         <div>
-          <p className="eyebrow">{content.eyebrow}</p>
-          <h2 id="abertura-titulo">
-            <span>{content.titleLead}</span> {content.titleEmphasis}
-          </h2>
+          <h1 id="abertura-titulo">{content.title}</h1>
           <p className="lead">{content.text}</p>
           <div className="button-row">
-            <a className="button" href={`#${target}`}>
-              {content.action} <ArrowDown size={18} aria-hidden="true" />
-            </a>
+            <Link className="button" href={href}>
+              {content.action} <ArrowRight size={18} aria-hidden="true" />
+            </Link>
           </div>
         </div>
-        {/* Repete o título e as temáticas já escritos na página. */}
-        <div className={styles.heroBrand} aria-hidden="true">
+        <div className={styles.heroBrand}>
           <JourneyBrand />
           <div className={styles.heroSeals}>
             {themes.map((theme) => (

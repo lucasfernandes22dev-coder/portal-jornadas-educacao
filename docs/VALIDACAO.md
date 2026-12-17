@@ -1,5 +1,32 @@
 # Validação local
 
+## Jornada Formativa na página inicial — 17/12/2026
+
+| Verificação | Resultado real |
+|---|---|
+| E2E `formations` | 12 aprovados, desktop e celular |
+| E2E `jornadas-institutional`, três repetições | 21 aprovados; 3 ignorados de propósito no celular, pois o cenário define as próprias larguras |
+| E2E de `portal.spec.ts` ligados às rotas (navegação pública; acessibilidade das telas principais) | 4 aprovados |
+| Testes de unidade afetados (`formations`, `jornadas-institutional`) | 9/9 aprovados |
+| Build, tipos e lint | Aprovados |
+| Capturas conferidas | Home com e sem inscrições abertas e Como Funciona, em 1280 e 390 px |
+
+Depois dessa rodada, a abertura recebeu as cores da Arte 1 e o cabeçalho, a logo da Jornada. Nova rodada na versão final: `formations`, `header-profile`, `jornadas-institutional` e os dois cenários de `portal.spec.ts`, com 33 aprovados e 1 ignorado de propósito. Corrigido no caminho: em 320 px, com a pessoa conectada, a logo empurrava o menu do perfil para fora da tela; os dois cenários de `portal.spec.ts` rodaram antes dessa correção, que só reduz o espaço da logo no celular. Capturas da abertura conferidas em 1745, 1010, 768 e 390 px. As medições abaixo são anteriores a esse ajuste visual.
+
+Fotos da Visão geral: E2E `jornadas-institutional` e `portal` completos com 21 aprovados e 1 ignorado de propósito; unidade `jornadas-institutional` 3/3; tipos, lint e build aprovados. Altura das fotos igual à do texto em 1440, 1121, 1120 e 1010 px; capturas conferidas também em 768 e 390 px. Desempenho não medido de novo com as fotos.
+
+Desempenho na versão compilada, base de teste, mediana de 9 acessos locais; JS transferido:
+
+| Página | Servidor antes → depois | HTML | JS |
+|---|---|---|---|
+| Home com inscrições abertas | 8,5 → 9,5 ms | 11 → 14 KB | 165 → 167 KB |
+| Home sem inscrições abertas | 6,2 → 8,0 ms | 11 → 14 KB | 165 → 167 KB |
+| Como Funciona | 9,4 → 7,8 ms | 18 → 11 KB | 162 → 159 KB |
+
+Sem deslocamento de layout nas três. O código da galeria não é baixado pela home sem fotografias. Com duas fotografias sintéticas, em página temporária já removida, carrossel, galeria completa e ampliação funcionaram.
+
+Corrigido nos testes: em desenvolvimento, o Next mantém por cerca de 0,2 s uma cópia oculta do painel durante a carga em partes. Não ocorreu na versão compilada; o cenário passou a localizar o painel pela função acessível. Suíte completa não executada, conforme a orientação de rodar só os testes afetados. Sem aparelho físico nem leitor de tela humano.
+
 ## Página institucional das Jornadas Formativas — 16/12/2026
 
 | Verificação | Resultado real |

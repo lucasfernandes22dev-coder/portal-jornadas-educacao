@@ -1,5 +1,9 @@
 # Direção visual — paleta inicial aprovada em 01/12/2026
 
+## Página inicial com a Jornada Formativa — 17/12/2026
+
+A abertura padrão da home é a da Jornada Formativa Educação sem Barreiras, com logo e quatro selos; substitui "Aprender juntos" e o quadro roxo. O fundo reproduz em SVG as ondas da Arte 1, em largura total: `#F68B64`, `#C186B9`, `#66C3A9` e `#7174B8` (conversão para tela das cores CMYK do arquivo). Essas cores são só de fundo; os textos ficam no cartão branco, em `#533A91`. O cabeçalho usa a logo da Jornada com símbolo de 36 px. As faixas institucionais mantêm cores, espaçamentos e animações. Na aba Jornadas Formativas, a primeira seção não repete o espaço superior já dado pelas abas.
+
 ## Formações sem identidade definida — 16/12/2026
 
 Nova Jornada, Formação de Lideranças e Talk & Learn usam provisoriamente #2B2245, #5F5679, #A995C7 e fundo #F5F5F8, com capa lisa e o nome da formação, sem selo, símbolo ou faixas. Para aplicar a identidade oficial: retirar `provisional` e definir a paleta em `src/data/formations.ts`, classe `theme-<id>` em `globals.css`, símbolo em `theme-symbol.tsx` e arte em `journey-artwork.tsx`. A abertura da home usa a capa e as cores do evento exibido.

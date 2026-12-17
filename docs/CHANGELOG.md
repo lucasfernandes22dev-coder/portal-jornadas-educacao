@@ -1,8 +1,23 @@
 # Histórico
 
+## 2026-12-17 — Jornada Formativa como foco da página inicial
+
+Origem: ESPECIFICACAO_HOME_JORNADAS.md. Aprovada e enviada à main em 17/12/2026.
+
+- **Home.** As seções institucionais das Jornadas saem de Como Funciona e passam para a página inicial, com os mesmos textos e estilos: visão geral e parceria, pilares, fluxo, números, trajetória, avaliações, galeria, materiais e realização. As quatro sem conteúdo oficial seguem ocultas.
+- **Abertura.** Com inscrições abertas, continua a do evento. Sem nenhuma, entra a abertura da Jornada Formativa, com logo e quatro selos, no lugar de "Aprender juntos". As duas nunca aparecem juntas. Conheça nossas jornadas leva a `/como-funciona?aba=jornadas`.
+- **Visual da abertura.** A pedido do usuário, ondas e cores da Arte 1 da Jornada Formativa, com o conteúdo em cartão branco. O texto não repete mais o nome do projeto, que fica na logo: "Formar para transformar" e a frase já aprovada.
+- **Cabeçalho.** A pedido do usuário, volta a logo da Jornada Formativa, com símbolo e letras menores. A logo da GEFDP permanece no rodapé.
+- **Visão geral.** A pedido do usuário, o título fica só "Visão geral" e três fotos da Jornada Formativa entram no lugar do cartão Parceria institucional, com a altura do texto ao lado. SEE/PB, GEFDP e SEMDH continuam na realização institucional. Excluído `institutional-partners.tsx`. Origem e preparo das fotos em `src/assets/jornada-fotos/README.md`.
+- **Espaçamento.** A pedido do usuário, mais respiro entre as seções da home: de 80 para 128 px acima e abaixo de cada faixa no computador e de 56 para 84 px no tablet e celular; títulos mais afastados do conteúdo.
+- **Como Funciona.** A aba Jornadas Formativas mantém somente Temáticas Transversais. Formação de Lideranças e Talk & Learn não mudaram.
+- **Removidos da home.** Espaço provisório das Jornadas, faixa institucional entre a abertura e o projeto e os dois cartões reservados de materiais e memórias, substituídos pelas seções reais. Sobre o Portal, destino do menu, e as perguntas frequentes ficam após a realização institucional.
+- **Desempenho.** O código da galeria é um arquivo separado, baixado só quando houver fotografias. As duas primeiras artes de Como Funciona, agora no topo, carregam sem adiamento.
+- **Limpeza.** Excluídos `original-intro.tsx`, `home-intro.css` e o conteúdo vazio `homeContent`.
+
 ## 2026-12-16 — Página institucional das Jornadas Formativas
 
-Origem: ESPECIFICACAO_JORNADAS_INSTITUCIONAL.md. Entrega local, sem commit ou push até a aprovação. Altera somente a aba Jornadas Formativas de Como Funciona.
+Origem: ESPECIFICACAO_JORNADAS_INSTITUCIONAL.md. Aprovada e enviada à main em 17/12/2026. Altera somente a aba Jornadas Formativas de Como Funciona.
 
 - **Seções visíveis.** Abertura, visão geral com parceria institucional, quatro pilares, fluxo até a prática escolar, linha do tempo (2024 e 2025), quatro temáticas e realização institucional.
 - **Seções preparadas e ocultas.** Números, avaliações, galeria e materiais não geram marcação enquanto não houver conteúdo oficial. Os anos 2026 e 2027 da linha do tempo aparecem quando tiverem título e texto.
@@ -15,7 +30,7 @@ Origem: ESPECIFICACAO_JORNADAS_INSTITUCIONAL.md. Entrega local, sem commit ou pu
 
 ## 2026-12-16 — Página inicial por inscrições abertas, Como Funciona e páginas das formações
 
-Origem: ESPECIFICACAO_INICIO_COMO_FUNCIONA.md. Entrega local, sem commit ou push até a aprovação.
+Origem: ESPECIFICACAO_INICIO_COMO_FUNCIONA.md. Aprovada e enviada à main em 17/12/2026.
 
 - **Menu.** Início, Sobre o Portal, Como Funciona e Eventos, em desktop e celular. Área do participante e menu de perfil preservados.
 - **Abertura da home.** Passa a mostrar eventos publicados com inscrições abertas e vagas, sem considerar a data de realização; substitui a regra do mês vigente da entrega anterior. Encerrados, lotados e "em breve" saem da abertura. Sem inscrições abertas, permanece "Aprender juntos".

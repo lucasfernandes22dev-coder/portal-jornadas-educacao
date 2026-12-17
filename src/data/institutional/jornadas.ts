@@ -1,8 +1,8 @@
 import type { Institution, JornadasContent } from "@/lib/jornadas-content";
 
 /**
- * Conteúdo da página Como Funciona > Jornadas Formativas, conforme
- * docs/ESPECIFICACAO_JORNADAS_INSTITUCIONAL.md. Listas vazias ficam ocultas na página pública:
+ * Fonte única das Jornadas Formativas: `themes` aparece em Como Funciona e o restante na página
+ * inicial, conforme docs/ESPECIFICACAO_HOME_JORNADAS.md. Listas vazias ficam ocultas na página pública:
  * preencher somente com números, resultados, fotos e documentos oficiais.
  */
 const see: Institution = {
@@ -19,25 +19,20 @@ const semdh: Institution = {
 };
 
 export const jornadasContent: JornadasContent = {
+  // A logo ao lado já traz o nome do projeto; o texto não o repete.
   hero: {
-    eyebrow: "FORMAÇÃO CONTINUADA · EDUCAÇÃO PARA TODOS",
-    titleLead: "Jornada Formativa",
-    titleEmphasis: "Educação sem Barreiras",
-    text: "Formar para transformar. Construir uma educação mais inclusiva, consciente e comprometida com a diversidade.",
+    title: "Formar para transformar",
+    text: "Construir uma educação mais inclusiva, consciente e comprometida com a diversidade.",
     action: "Conheça nossas jornadas",
   },
   overview: {
     eyebrow: "CONHEÇA",
-    title: "O projeto — Visão geral",
+    title: "Visão geral",
     paragraphs: [
       "A Jornada Formativa Educação sem Barreiras teve início em 2024 como projeto piloto, estruturado a partir de metodologias inovadoras e do diálogo contínuo com especialistas e profissionais de referência. A experiência possibilitou o aprofundamento de temas transversais essenciais para a educação na Paraíba.",
       "A iniciativa busca capacitar os profissionais da educação para abordar e integrar temas transversais sensíveis e fundamentais à formação dos estudantes, estimulando uma cidadania crítica e consciente.",
       "A proposta fortalece o papel da escola na construção de uma sociedade mais inclusiva, diversa e comprometida com o respeito às diferenças, promovendo espaços de reflexão, aprendizagem e transformação das práticas pedagógicas.",
     ],
-  },
-  partners: {
-    title: "Parceria institucional",
-    items: [[see, gefdp], [semdh]],
   },
   // Organização editorial da metodologia descrita na cartilha; não é classificação normativa.
   pillars: {

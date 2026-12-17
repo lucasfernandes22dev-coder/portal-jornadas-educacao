@@ -12,7 +12,7 @@ export function CategoryTabs({
   jornadas,
   content,
 }: {
-  /** Página institucional própria, gerada no servidor e com largura total. */
+  /** Temáticas Transversais, geradas no servidor e com largura total. */
   jornadas: ReactNode;
   content: Record<Exclude<CategoryId, "jornadas">, InstitutionalContent>;
 }) {

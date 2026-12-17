@@ -29,7 +29,7 @@ export function Shell({ children }: { children: ReactNode }) {
           className={`container header-inner${profile ? ` ${profileStyles.header}` : ""}`}
         >
           <Link href="/" className="header-logo">
-            <GefdpLogo eager />
+            <JourneyBrand />
             <span className="sr-only"> — início do portal</span>
           </Link>
           <button
