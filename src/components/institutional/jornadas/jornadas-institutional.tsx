@@ -2,6 +2,7 @@ import { trajetoriaFotos } from "@/data/institutional/jornada-galeria";
 import type { JornadasContent } from "@/lib/jornadas-content";
 import { EvaluationResults } from "./evaluation-results";
 import { FormationPillars } from "./formation-pillars";
+import { FormationShowcase } from "./formation-showcase";
 import { ImplementationFlow } from "./implementation-flow";
 import { InstitutionalClosing } from "./institutional-closing";
 import { LazyJourneyGallery } from "./journey-gallery-lazy";
@@ -22,6 +23,7 @@ export function JornadasInstitutional({
   return (
     <>
       <ProjectOverview content={content.overview} />
+      <FormationShowcase content={content.formations} themes={content.themes.items} />
       <FormationPillars content={content.pillars} />
       <ImplementationFlow content={content.flow} />
       <JourneyIndicators content={content.indicators} />

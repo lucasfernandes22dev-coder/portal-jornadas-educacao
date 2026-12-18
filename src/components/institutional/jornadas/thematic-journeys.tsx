@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { JourneyArtwork } from "@/components/journey-artwork";
 import { formationHref, formationOf } from "@/data/formations";
 import type { JornadasContent } from "@/lib/jornadas-content";
+import { themeAnchor } from "./formation-showcase";
 import { Section } from "./section";
 import styles from "./jornadas-institutional.module.css";
 
@@ -22,7 +23,11 @@ export function ThematicJourneys({
           const href = formationHref(formationId);
           return (
             href && (
-              <li key={formationId} className={`theme-${formationId}`}>
+              <li
+                key={formationId}
+                id={themeAnchor(formationId)}
+                className={`theme-${formationId}`}
+              >
                 <JourneyArtwork
                   theme={formationId}
                   eager={index < 2}

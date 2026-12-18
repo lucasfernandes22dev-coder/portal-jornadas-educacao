@@ -670,10 +670,119 @@
 }
 
 /* Temáticas */
+/* Nossas formações (home): cartão na cor da jornada, com arte, símbolo, nome e Detalhes. */
+.showcase {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+.showcase > li {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--theme);
+  color: var(--theme-text);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  transition: translate 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.showcase > li:hover {
+  translate: 0 -4px;
+  box-shadow:
+    0 2px 6px color-mix(in srgb, var(--portal-ink) 10%, transparent),
+    0 22px 40px -16px color-mix(in srgb, var(--portal-ink) 40%, transparent);
+}
+.showcaseArt {
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+.showcaseArt img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.5s var(--ease);
+}
+.showcase > li:hover .showcaseArt img {
+  scale: 1.04;
+}
+/* Símbolo da jornada num círculo branco, metade sobre a arte. */
+.showcaseIcon {
+  position: absolute;
+  left: 24px;
+  bottom: -28px;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  color: var(--theme);
+  background: #fff;
+  border: 3px solid var(--theme);
+  border-radius: 50%;
+  box-shadow: 0 6px 16px -6px #25253566;
+}
+.showcaseBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: start;
+  padding: 44px 24px 24px;
+}
+.showcaseBody h3 {
+  color: inherit;
+  font-size: 1.45rem;
+}
+.showcaseBody p {
+  margin-block: 10px 22px;
+  color: inherit;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.showcase :global(.button),
+.showcase :global(.button):hover {
+  margin-top: auto;
+  background: var(--theme-text);
+  border-color: var(--theme-text);
+  color: var(--theme);
+}
+.showcase :global(.button) svg {
+  transition: translate 0.25s var(--ease);
+}
+.showcase :global(.button):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.showcase :global(.button):hover svg {
+  translate: 4px 0;
+}
+@media (max-width: 1100px) {
+  .showcase {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .showcase {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .showcase > li,
+  .showcase > li:hover,
+  .showcase > li:hover .showcaseArt img {
+    translate: none;
+    scale: none;
+  }
+}
+
 .themes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 28px;
+}
+/* Chegando por "Detalhes" da página inicial: contorno na cor da jornada aberta. */
+.themes > li:target {
+  outline: 4px solid var(--theme);
+  outline-offset: 6px;
 }
 .themes > li {
   display: flex;

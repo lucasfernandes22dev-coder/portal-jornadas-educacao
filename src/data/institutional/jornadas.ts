@@ -33,6 +33,13 @@ export const jornadasContent: JornadasContent = {
       "A proposta fortalece o papel da escola na construção de uma sociedade mais inclusiva, diversa e comprometida com o respeito às diferenças, promovendo espaços de reflexão, aprendizagem e transformação das práticas pedagógicas.",
     ],
   },
+  // As quatro formações vêm de `themes` (ordem e textos); "Detalhes" leva a cada uma em Como Funciona.
+  formations: {
+    eyebrow: "JORNADAS FORMATIVAS",
+    title: "Nossas formações",
+    intro: "Quatro temáticas transversais, cada uma com sua identidade, para transformar o cotidiano das escolas.",
+    action: "Detalhes",
+  },
   // Organização editorial da metodologia descrita na cartilha; não é classificação normativa.
   pillars: {
     eyebrow: "COMO FUNCIONA",

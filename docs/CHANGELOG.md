@@ -1,5 +1,15 @@
 # Histórico
 
+## 2026-12-18 — Nossas formações na página inicial
+
+A pedido do usuário. Entrega local, sem commit ou push até a aprovação.
+
+- **Seção nova** (`#formacoes`), entre Visão geral e Quatro pilares (`formation-showcase.tsx`). São quatro cartões, um por formação: fundo na cor da jornada (`--theme`), arte oficial, símbolo num círculo branco, nome, texto das Temáticas Transversais e botão "Detalhes".
+- **Detalhes** leva a `/como-funciona?aba=jornadas#jornada-<id>`. Os cartões das Temáticas Transversais ganharam essa âncora (`themeAnchor`), e o cartão de chegada recebe um contorno na cor da jornada (`:target`).
+- **Conteúdo**: o título fica em `jornadasContent.formations` (sobretítulo, título, introdução e texto do botão). Formações e textos vêm de `themes`, sem duplicar dados; formações provisórias ficam de fora.
+- **Responsivo**: 4 colunas, 2 até 1100px e 1 até 640px. Com movimento reduzido, os cartões não sobem nem ampliam a arte.
+- **Testes**: E2E com os quatro cartões, os endereços de Detalhes e a chegada ao cartão da Cultura de Paz; colunas por largura. A checagem de âncoras da home passou a considerar só links da própria página. Unitários 68/68; E2E de `jornadas-institutional`, `portal` e `formations` com 36 aprovados e 2 pulados; lint, tipos e build.
+
 ## 2026-12-18 — Ajustes para a suíte completa
 
 - A galeria da Nossa Trajetória agora diz "Escolha uma foto para ver em tamanho maior." O texto anterior ("em destaque") esbarrava na regra da home de não usar "destaque" (`tests/e2e/formations.spec.ts`).

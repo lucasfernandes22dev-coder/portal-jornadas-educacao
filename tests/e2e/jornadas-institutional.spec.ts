@@ -24,6 +24,7 @@ test("home: seções institucionais em ordem, seções ocultas e linha do tempo"
   await page.goto("/");
   await expect(page.locator("main h2")).toHaveText([
     "Visão geral",
+    "Nossas formações",
     "Quatro pilares da formação",
     "Da formação à prática escolar",
     "Uma história de transformação",
@@ -63,14 +64,40 @@ test("home: seções institucionais em ordem, seções ocultas e linha do tempo"
   await expect(picker).toBeHidden();
   await expect(thumbs.nth(9)).toHaveAttribute("aria-current", "true");
 
-  // Toda âncora da página aponta para uma seção existente, inclusive Sobre o Portal.
+  // Toda âncora da própria página aponta para uma seção existente, inclusive Sobre o Portal.
   const anchors = await page.locator('a[href*="#"]').evaluateAll((links: HTMLAnchorElement[]) =>
-    links.map((link) => link.hash.slice(1)).filter((id) => !document.getElementById(id)),
+    links
+      .filter((link) => link.pathname === location.pathname)
+      .map((link) => link.hash.slice(1))
+      .filter((id) => !document.getElementById(id)),
   );
   expect(anchors).toEqual([]);
   await expectAccessible(page);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.screenshot({ path: `tmp/home-jornadas-${info.project.name}.png`, fullPage: true });
+});
+
+test("Nossas formações: quatro cartões e Detalhes leva à formação em Como Funciona", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const cards = page.locator("#formacoes li");
+  await expect(cards.getByRole("heading", { level: 3 })).toHaveText([
+    "Escola Sustentável",
+    "Minha Escola é Antirracista",
+    "Cultura de Paz nas Escolas",
+    "Prevenção e Enfrentamento à Violência Contra a Mulher",
+  ]);
+  const details = page.locator("#formacoes").getByRole("link", { name: /^Detalhes/ });
+  for (const [index, id] of ["sustentavel", "antirracista", "paz", "mulher"].entries())
+    await expect(details.nth(index)).toHaveAttribute(
+      "href",
+      `/como-funciona?aba=jornadas#jornada-${id}`,
+    );
+  await details.nth(2).click();
+  await expect(page).toHaveURL(/\/como-funciona\?aba=jornadas#jornada-paz$/);
+  await expect(page.locator("#jornada-paz")).toBeInViewport();
+  await expect(page.locator("#jornada-paz h3")).toHaveText("Cultura de Paz nas Escolas");
 });
 
 test("Como Funciona: a aba Jornadas Formativas traz somente as Temáticas Transversais", async ({
@@ -106,13 +133,14 @@ test("seções institucionais: colunas por largura, sem rolagem horizontal", asy
 }, info) => {
   test.skip(info.project.name === "mobile", "Larguras definidas no próprio cenário");
   await page.goto("/");
-  for (const [width, pillars, flow] of [
-    [1440, 4, 4],
-    [1024, 4, 4],
-    [768, 2, 1],
-    [360, 1, 1],
+  for (const [width, pillars, flow, formations] of [
+    [1440, 4, 4, 4],
+    [1024, 4, 4, 2],
+    [768, 2, 1, 2],
+    [360, 1, 1, 1],
   ]) {
     await page.setViewportSize({ width, height: 900 });
+    expect(await perRow(page, "#formacoes li"), `formações ${width}`).toBe(formations);
     expect(await perRow(page, "#pilares li"), `pilares ${width}`).toBe(pillars);
     expect(await perRow(page, "#fluxo li"), `fluxo ${width}`).toBe(flow);
     expect(

@@ -97,6 +97,8 @@ export type Material = {
 export type JornadasContent = {
   hero: { title: string; text: string; action: string };
   overview: Heading & { paragraphs: string[] };
+  /** Cartões das formações na página inicial; usam as formações e os textos de `themes`. */
+  formations: Heading & { action: string };
   pillars: Heading & { items: Step[] };
   flow: Heading & { items: Step[] };
   indicators: Heading & { items: Indicator[]; breakdowns: Breakdown[] };
