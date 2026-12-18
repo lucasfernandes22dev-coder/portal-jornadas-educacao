@@ -26,6 +26,8 @@ const config: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
   serverExternalPackages: ["exceljs"],
+  // 90: foto principal do carrossel da trajetória; o restante usa o padrão 75.
+  images: { qualities: [75, 90] },
   // Dados operacionais são provisionados em execução, nunca junto do pacote da aplicação.
   outputFileTracingExcludes: {
     "/*": ["./.local/**/*", "./tmp/**/*", "./temp/**/*", "./referencias/**/*", "./Artes das Jornadas/**/*", "./.env*", "./.git/**/*", "./test-results/**/*", "./playwright-report/**/*"],

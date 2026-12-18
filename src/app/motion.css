@@ -82,8 +82,8 @@ dialog[open]::backdrop {
     box-shadow 0.2s;
 }
 .event-card:hover {
-  border-color: #a995c7;
-  box-shadow: 0 14px 28px -18px #533a9173;
+  border-color: var(--portal-accent);
+  box-shadow: 0 18px 32px -12px color-mix(in srgb, var(--portal-primary-text) 45%, transparent);
 }
 
 /* Cartões surgem conforme a rolagem, onde o navegador oferece o recurso. */

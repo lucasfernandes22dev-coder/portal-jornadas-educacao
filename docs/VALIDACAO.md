@@ -1,5 +1,20 @@
 # Validação local
 
+## Identidade visual dinâmica — 17/12/2026
+
+| Verificação | Resultado real |
+|---|---|
+| E2E novo `portal-theme` | 8 aprovados, desktop e celular |
+| E2E `formations`, `jornadas-institutional`, `header-profile`, `portal` e `journey-presentation` | 51 aprovados; 1 ignorado de propósito no celular |
+| Unidade `portal-theme`, `formations`, `jornadas-institutional` e `journeys` | 23/23 aprovados |
+| Build, tipos e lint | Aprovados |
+| Contraste e acessibilidade automatizada | Cinco identidades na home; Como Funciona, Eventos, Entrar, formações e área do participante por amostra |
+| Capturas conferidas | Cinco identidades em 1440 px e abertura em 390 px; capturas em 768 px geradas |
+
+Depois da logo no tema e do cabeçalho fixo: E2E header-profile, ormations, portal-theme, jornadas-institutional, portal e participant-center com 59 aprovados e 1 ignorado de propósito; tipos, lint e build aprovados.
+
+Na versão compilada, a troca manteve 60 quadros por segundo. Com a CPU 4 vezes mais lenta, houve quadros de 50 ms só durante a transição. Deslocamento de layout zero. Resposta do servidor: 9,5 ms no padrão e 8,9 ms com tema. Suíte completa não executada; sem aparelho físico nem leitor de tela humano.
+
 ## Jornada Formativa na página inicial — 17/12/2026
 
 | Verificação | Resultado real |

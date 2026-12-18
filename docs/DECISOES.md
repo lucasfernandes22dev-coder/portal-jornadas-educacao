@@ -1,5 +1,15 @@
 # Registro de decisões
 
+## Identidade visual dinâmica — 17/12/2026
+
+- A preferência fica no cookie de sessão `portal-tema`, e não no armazenamento do navegador, para o servidor já entregar a página na cor certa. Guarda só o identificador da jornada, validado contra o catálogo.
+- Nas páginas públicas gerais fora da home, vale a escolha manual; sem ela, as cores do evento exibido. Na home, o evento vem sempre primeiro.
+- Páginas de evento seguem a formação do evento, por já terem identidade própria. A especificação não tratava desse caso.
+- A administração segue só a escolha manual no cabeçalho e no rodapé, pois algumas de suas telas não recebem os eventos.
+- A logo da Jornada Formativa acompanha o tema por pedido posterior do usuário, exceção ao item 8 da especificação. Usa o tom escuro dos títulos, porque as cores principais claras não teriam leitura sobre branco.
+- A paleta oficial da Cultura de Paz é igual à institucional. Com esse selo, só as ondas da abertura mudam; nenhuma cor foi inventada para diferenciá-la.
+- Para levar o tema às áreas internas: retirar `data-portal-theme` do `main` em `shell.tsx`.
+
 ## Jornada Formativa na página inicial — 17/12/2026
 
 - Uma única fonte, `src/data/institutional/jornadas.ts`, atende às duas páginas: `themes` em Como Funciona; o restante na home.

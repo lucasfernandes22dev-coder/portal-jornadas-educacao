@@ -1,5 +1,4 @@
 import type { Institution, JornadasContent } from "@/lib/jornadas-content";
-
 /**
  * Fonte única das Jornadas Formativas: `themes` aparece em Como Funciona e o restante na página
  * inicial, conforme docs/ESPECIFICACAO_HOME_JORNADAS.md. Listas vazias ficam ocultas na página pública:
@@ -26,7 +25,7 @@ export const jornadasContent: JornadasContent = {
     action: "Conheça nossas jornadas",
   },
   overview: {
-    eyebrow: "CONHEÇA",
+    eyebrow: "CONHEÇA A JORNADA FORMATIVA",
     title: "Visão geral",
     paragraphs: [
       "A Jornada Formativa Educação sem Barreiras teve início em 2024 como projeto piloto, estruturado a partir de metodologias inovadoras e do diálogo contínuo com especialistas e profissionais de referência. A experiência possibilitou o aprofundamento de temas transversais essenciais para a educação na Paraíba.",
@@ -95,6 +94,8 @@ export const jornadasContent: JornadasContent = {
     items: [],
     breakdowns: [],
   },
+  // Desde 18/12/2026, a pedido do usuário, a página mostra só título, introdução e o carrossel de
+  // fotos (src/data/institutional/jornada-galeria.ts); os anos abaixo ficam guardados, fora da página.
   timeline: {
     eyebrow: "NOSSA TRAJETÓRIA",
     title: "Uma história de transformação",

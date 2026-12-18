@@ -1,5 +1,70 @@
 # Histórico
 
+## 2026-12-18 — Ajustes para a suíte completa
+
+- A galeria da Nossa Trajetória agora diz "Escolha uma foto para ver em tamanho maior." O texto anterior ("em destaque") esbarrava na regra da home de não usar "destaque" (`tests/e2e/formations.spec.ts`).
+- `formations.spec.ts` agora procura as seções em `main > .home-snap > section`, o invólucro da parada da rolagem.
+- Suíte completa: unitários 68/68; E2E 114 aprovados e 2 pulados antes destes dois ajustes, depois `formations.spec.ts` com 12/12; lint, tipos e build.
+
+## 2026-12-18 — Sobretítulo em cor própria
+
+A pedido do usuário. Entrega local, sem commit ou push até a aprovação.
+
+- **Texto**: o sobretítulo da Visão geral passou de "CONHEÇA" para "CONHEÇA A JORNADA FORMATIVA" (`src/data/institutional/jornadas.ts`).
+- **Cores**: sobretítulo e título agora têm cores diferentes em todo título com sobretítulo: seções das Jornadas Formativas, `.section-heading`, `.page-heading` e cartões de Materiais de apoio. Foram criadas duas variáveis de tema:
+  - `--portal-eyebrow`, para fundos claros: no tema institucional é o rosa-orquídea #a13b9a; nas jornadas, a cor de destaque (`accent`) escurecida até contraste AA.
+  - `--portal-eyebrow-on-primary`, para seções com a cor da jornada: no institucional é o rosa claro #f5b8e6; nas jornadas, a cor de destaque escurecida sobre a cor principal.
+  - Primeiro o institucional usou verde-azulado (#0a7166) e turquesa (#49d6c4); o usuário achou que verde não combinava com o roxo, e os dois foram trocados pelos tons de rosa.
+  As duas acompanham a transição da troca de cores.
+- **Testes**: contraste ≥4,5 das duas variáveis em `tests/portal-theme.test.ts`; E2E de `jornadas-institutional.spec.ts` e `portal-theme.spec.ts` (18 aprovados, 2 pulados no celular), lint, tipos e build.
+
+## 2026-12-18 — Faixa colorida no cabeçalho e laterais esmaecidas no carrossel
+
+A pedido do usuário, com imagens de referência. Entrega local, sem commit ou push até a aprovação.
+
+- **Cabeçalho**: faixa de 4px na base (`.site-header::after` em `globals.css`) com as quatro cores das ondas do tema (`--portal-wave-1` a `4`), em blocos com transição curta entre eles. Como essas variáveis são animadas, a faixa acompanha a troca de cores da jornada. A borda de 1px continua por baixo, para não alterar `--header-height`. Na tela baixa (≤420px de altura), o cabeçalho deixa de ser fixo, mas segue `relative`, para a faixa continuar no lugar.
+- **Nossa Trajetória**: a foto anterior e a próxima agora ficam encostadas na principal e passam 60px por trás dela (`z-index`). Ocupam 78% da altura da principal, não têm cantos arredondados e somem em degradê na direção das bordas da tela (`mask-image`). Abaixo de 1100px continuam ocultas.
+- **Testes**: E2E de `jornadas-institutional.spec.ts` (8 aprovados, 2 pulados no celular) e `portal-theme.spec.ts` (aprovados), lint, tipos e build.
+
+## 2026-12-18 — Parada suave da rolagem na home
+
+A pedido do usuário, inspirado na rolagem de auxility.ca, que usa o snap direcional do GSAP ScrollTrigger. Entrega local, sem commit ou push até a aprovação.
+
+- **Comportamento.** Quando a rolagem com a roda do mouse termina e o centro da próxima seção, no sentido da rolagem, está a até 40% da altura visível do meio da tela, a página desliza até centralizá-la. Rolando sem parar, passa direto; longe de uma seção, fica onde parou; nunca puxa de volta.
+- **Alcance.** Só na home (seções em `.home-snap`, invólucro com `display: contents`) e só com a roda: toque, teclado e links seguem livres. Desligado com movimento reduzido.
+- **Implementação.** `src/components/scroll-brake.tsx`, sem biblioteca nova. O `scroll-snap` do CSS foi testado e descartado: com seções de ~700 px, cada giro da roda voltava à seção anterior e a página ficava presa no topo.
+- **Testes.** Novo cenário em `tests/e2e/jornadas-institutional.spec.ts` (computador): parada no centro, sem parada longe de seções e sem parada com movimento reduzido.
+
+## 2026-12-18 — Carrossel de fotos na Nossa Trajetória
+
+A pedido do usuário. Entrega local, sem commit ou push até a aprovação.
+
+- **Carrossel.** Em Uma história de transformação, na home: foto principal grande e as demais em miniatura. A cada 6 s a próxima passa à posição principal, com transição suave e leve aproximação; uma barra mostra o tempo até a troca. Setas, clique na miniatura e setas do teclado também trocam a foto; a faixa de miniaturas acompanha a foto atual.
+- **Pausa.** A troca automática para com o cursor ou o foco sobre o carrossel, fora da tela, com a aba do navegador oculta e pelo botão Pausar. Com movimento reduzido no sistema, começa parada. Fora da reprodução, leitores de tela anunciam a foto atual.
+- **Fotos.** As 22 da pasta "Fotos da Tela Galeria Inicial", convertidas para WebP sem metadados em `src/assets/jornada-fotos/galeria/`, com textos alternativos em `src/data/institutional/jornada-galeria.ts`. Só a foto atual, a anterior e a próxima ficam carregadas na posição principal.
+- **Estrutura.** Novo `trajectory-carousel.tsx`; `JourneyTimeline` recebe as fotos pela composição da home, fora de `jornadas.ts`, que os testes de unidade importam sem suporte a imagens. A galeria Momentos das Jornadas continua oculta e vazia.
+- **Tamanho e nitidez.** A pedido do usuário, o carrossel ficou mais estreito que o container (centralizado) e as fotos foram reconvertidas com mais qualidade (WebP 90, 1600 px; os arquivos de origem somam ~5,2 MB). A foto principal é servida com qualidade 90, permitida em `images.qualities` do `next.config.ts` (`[75, 90]`); as demais imagens do portal seguem com 75.
+- **Sem os anos.** A pedido do usuário, a seção mostra só título, introdução e carrossel. Saíram as abas 2024/2025 e o cartão com ano, título e texto, com o CSS correspondente. Os textos aprovados continuam em `jornadas.ts` (`timeline.items`), fora da página; a seção aparece quando há fotos.
+- **Cabe na tela.** A pedido do usuário, a largura da foto acompanha a altura da tela (entre 560 e 1000 px), para título, foto e miniaturas aparecerem juntos.
+- **Ver galeria.** Botão ao lado de Pausar abre todas as fotos em grade; a escolhida vai para o destaque e a janela fecha. As imagens da grade só carregam ao abrir, e o carrossel não avança com ela aberta.
+- **Laterais.** A pedido do usuário, a foto anterior e a próxima aparecem menores e esmaecidas dos dois lados da principal, ocupando a largura da tela; um clique nelas troca a foto. Abaixo de 1100 px, só a principal. A troca automática passou de 6 s para 5 s.
+- **Troca automática de cores.** A pedido do usuário, a home sem inscrições abertas alterna as cores do portal: institucional por 8 s, uma jornada por 6 s, de volta à institucional e a próxima jornada (Antirracista, Escola Sustentável e Enfrentamento à Violência contra a Mulher; a Cultura de Paz usa a paleta institucional). Para ao escolher um selo, com "Parar troca de cores" abaixo dos selos ou com movimento reduzido, e não grava a preferência. Tempos em `cycleTiming` (`src/lib/portal-theme.ts`).
+- **Testes.** O cenário da home em `tests/e2e/jornadas-institutional.spec.ts` verifica a ausência dos anos, as miniaturas, a troca, a pausa e a escolha pela galeria. `tests/e2e/portal-theme.spec.ts` ganhou o cenário da troca automática de cores, e o dos selos espera só as imagens visíveis (as laterais ocultas no celular não são baixadas). `tests/portal-theme.test.ts` confere as jornadas da troca.
+
+## 2026-12-17 — Identidade visual dinâmica
+
+Origem: ESPECIFICACAO_IDENTIDADE_DINAMICA.md. Entrega local, sem commit ou push até a aprovação.
+
+- **Selos.** Na abertura institucional, os quatro selos oficiais viraram botões que aplicam ao portal as cores da jornada, com arco circular, contorno pulsante, nome ao passar o cursor e marca de seleção. Segundo clique ou Restaurar cores institucionais volta ao padrão. As artes não mudaram.
+- **Inscrições abertas.** A home usa as cores da formação do evento exibido e acompanha Evento anterior e Próximo evento. Formação sem identidade oficial mantém o padrão.
+- **Navegação.** A escolha vale para as páginas públicas durante a sessão, inclusive ao recarregar. Páginas de formação e de evento usam a identidade da própria formação. Na área do participante e na administração, só cabeçalho e rodapé acompanham.
+- **Sistema de cores.** Variáveis `--portal-*` em `src/app/portal-theme.css`; tonalidades derivadas do catálogo em `src/lib/portal-theme.ts`. Troca em 0,4 s, sem recarregar.
+- **Logo da Jornada Formativa.** A pedido do usuário, acompanha o tema no cabeçalho e na abertura, no mesmo tom dos títulos. No rodapé continua branca.
+- **Cabeçalho fixo.** A pedido do usuário, o cabeçalho acompanha a rolagem até o fim em todas as páginas. Nas formações, a barra da formação fica logo abaixo; no celular, só ela fica fixa, para sobrar espaço de leitura. Em telas com até 420 px de altura, o cabeçalho rola com a página.
+- **Sombras.** A pedido do usuário, sombra discreta e única (`--shadow`) nas fotos e nos cartões das páginas públicas.
+- **Sem recolorir.** Logo da GEFDP, selos, artes, fotos, situação dos eventos, erro e confirmação.
+- **Testes.** `tests/portal-theme.test.ts` e `tests/e2e/portal-theme.spec.ts`; auxiliares de eventos movidos para `fixtures.ts`.
+
 ## 2026-12-17 — Jornada Formativa como foco da página inicial
 
 Origem: ESPECIFICACAO_HOME_JORNADAS.md. Aprovada e enviada à main em 17/12/2026.

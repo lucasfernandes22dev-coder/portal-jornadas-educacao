@@ -6,7 +6,14 @@ import { byYear } from "./institutional";
  * futura gestão administrativa o mantenha na base. Lista vazia oculta a seção correspondente.
  */
 export type Heading = { eyebrow?: string; title: string; intro?: string };
-export type Picture = { src: string; alt: string; width: number; height: number };
+export type Picture = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  /** Prévia desfocada enquanto a foto carrega (imagens importadas de src/assets). */
+  blurDataURL?: string;
+};
 
 export type Institution = {
   acronym: string;

@@ -1,5 +1,9 @@
 # Requisitos iniciais
 
+## Identidade visual dinâmica — 17/12/2026
+
+Escopo em [ESPECIFICACAO_IDENTIDADE_DINAMICA.md](ESPECIFICACAO_IDENTIDADE_DINAMICA.md). Prioridade: identidade da formação ou do evento da página; evento aberto exibido na home; escolha nos selos; padrão institucional.
+
 ## Página inicial com a Jornada Formativa — 17/12/2026
 
 Escopo em [ESPECIFICACAO_HOME_JORNADAS.md](ESPECIFICACAO_HOME_JORNADAS.md).

@@ -1,0 +1,201 @@
+/*
+ * Identidade visual do portal. Estes são os valores institucionais; com uma jornada ativa, o
+ * contêiner `.portal-theme` recebe os da paleta oficial (src/lib/portal-theme.ts). Um elemento
+ * com `data-portal-theme="institucional"` dentro dele volta ao padrão, como nas áreas internas.
+ */
+:root,
+[data-portal-theme] {
+  --portal-primary: #533a91; /* fundos com a cor oficial */
+  --portal-on-primary: #ffffff; /* texto sobre --portal-primary */
+  --portal-on-primary-soft: #d9cfec;
+  --portal-on-primary-line: #a995c7;
+  --portal-highlight: #49d6c4; /* destaque sobre --portal-primary */
+  --portal-secondary: #7974b5;
+  --portal-accent: #a995c7;
+  --portal-accent-surface: #a995c7; /* destaque como fundo de texto escuro */
+  --portal-primary-text: #533a91; /* títulos, links, ícones e contornos */
+  --portal-focus: #533a91;
+  --portal-hover: #3f2b70;
+  --portal-soft: #f0edf6;
+  --portal-tint: #e9e3f3;
+  --portal-tint-strong: #ddd3eb;
+  --portal-ink: #2b2245;
+  --portal-muted: #5f5679;
+  --portal-line: #eae9ef;
+  --portal-canvas: #f5f5f8;
+  --portal-eyebrow: #a13b9a; /* sobretítulo, em outra cor que o título */
+  --portal-eyebrow-on-primary: #f5b8e6; /* sobretítulo sobre --portal-primary */
+  --portal-wave-1: #7174b8; /* ondas da abertura, da Arte 1 */
+  --portal-wave-2: #66c3a9;
+  --portal-wave-3: #c186b9;
+  --portal-wave-4: #f68b64;
+
+  /* Nomes já usados pelos componentes. */
+  --ink: var(--portal-ink);
+  --muted: var(--portal-muted);
+  --line: var(--portal-line);
+  --canvas: var(--portal-canvas);
+  --purple: var(--portal-primary-text);
+  --purple-deep: var(--portal-hover);
+  --purple-soft: var(--portal-soft);
+
+  /* Sombra única de fotos e cartões: discreta e com um toque da cor do tema. */
+  --shadow:
+    0 1px 3px color-mix(in srgb, var(--portal-ink) 8%, transparent),
+    0 14px 28px -12px color-mix(in srgb, var(--portal-ink) 28%, transparent);
+}
+[data-portal-theme] {
+  color: var(--ink);
+}
+
+/* A troca de tema é uma transição das próprias variáveis, que todos os elementos acompanham. */
+.portal-theme {
+  transition-duration: 0.4s;
+  transition-timing-function: ease;
+  transition-property:
+    --portal-primary,
+    --portal-on-primary,
+    --portal-on-primary-soft,
+    --portal-on-primary-line,
+    --portal-highlight,
+    --portal-secondary,
+    --portal-accent,
+    --portal-accent-surface,
+    --portal-primary-text,
+    --portal-focus,
+    --portal-hover,
+    --portal-soft,
+    --portal-tint,
+    --portal-tint-strong,
+    --portal-ink,
+    --portal-muted,
+    --portal-line,
+    --portal-canvas,
+    --portal-eyebrow,
+    --portal-eyebrow-on-primary,
+    --portal-wave-1,
+    --portal-wave-2,
+    --portal-wave-3,
+    --portal-wave-4;
+}
+/* Registradas como cor para poderem ser interpoladas; sem suporte, a troca é imediata. */
+@property --portal-primary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #533a91;
+}
+@property --portal-on-primary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --portal-on-primary-soft {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #d9cfec;
+}
+@property --portal-on-primary-line {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a995c7;
+}
+@property --portal-highlight {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #49d6c4;
+}
+@property --portal-secondary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #7974b5;
+}
+@property --portal-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a995c7;
+}
+@property --portal-accent-surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a995c7;
+}
+@property --portal-primary-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #533a91;
+}
+@property --portal-focus {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #533a91;
+}
+@property --portal-hover {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #3f2b70;
+}
+@property --portal-soft {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f0edf6;
+}
+@property --portal-tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e9e3f3;
+}
+@property --portal-tint-strong {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ddd3eb;
+}
+@property --portal-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2b2245;
+}
+@property --portal-muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #5f5679;
+}
+@property --portal-line {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #eae9ef;
+}
+@property --portal-canvas {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f5f5f8;
+}
+@property --portal-eyebrow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a13b9a;
+}
+@property --portal-eyebrow-on-primary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f5b8e6;
+}
+@property --portal-wave-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #7174b8;
+}
+@property --portal-wave-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #66c3a9;
+}
+@property --portal-wave-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #c186b9;
+}
+@property --portal-wave-4 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f68b64;
+}

@@ -1,30 +1,26 @@
 "use client";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import { categoryOf, formationHref, formationOf } from "@/data/formations";
 import { formatDate } from "@/lib/domain";
-import { openEvents } from "@/lib/highlights";
 import { editionStyle } from "@/lib/journeys/identity";
 import { registrationHref } from "@/lib/return-path";
 import { JourneyCover } from "./journeys/journey-cover";
 import { usePortal } from "./portal-provider";
+import { usePortalTheme } from "./portal-theme";
 import styles from "./home-highlight.module.css";
 
 /** Abertura da home: eventos com inscrições abertas ou, sem nenhum, a abertura institucional. */
 export function HomeHighlight({ fallback }: { fallback: ReactNode }) {
-  const { state, account } = usePortal();
-  const [selected, setSelected] = useState("");
-  const events = openEvents(state.events, state.registrations);
+  const { account } = usePortal();
+  // O evento exibido também define as cores do portal.
+  const { open: events, index, show } = usePortalTheme();
   if (!events.length) return fallback;
-  const index = Math.max(
-    0,
-    events.findIndex((event) => event.id === selected),
-  );
   const event = events[index];
   const endDate = event.journey?.endDate;
   const move = (step: number) =>
-    setSelected(events[(index + step + events.length) % events.length].id);
+    show(events[(index + step + events.length) % events.length].id);
   return (
     <section
       className={`container ${styles.section}`}

@@ -299,3 +299,39 @@ test("nome extenso vem da conta e perfil cabe em celulares e tablets sem alterar
     "Eventos",
   ]);
 });
+
+test("cabeçalho acompanha a página até o fim, sem cobrir âncoras nem cortar o menu", async ({
+  page,
+}, info) => {
+  const header = page.locator(".site-header");
+  const top = async () => Math.round((await header.boundingBox())!.y);
+  const toEnd = () =>
+    page.evaluate(() =>
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }),
+    );
+  for (const path of ["/", "/como-funciona", "/eventos", "/eventos/dialogos-para-a-paz", "/entrar"]) {
+    await page.goto(path);
+    await toEnd();
+    await expect.poll(top, path).toBe(0);
+  }
+  await page.goto("/");
+  await toEnd();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
+  await page.screenshot({ path: `tmp/cabecalho-fim-${info.project.name}.png` });
+  // A altura reservada em CSS é a do cabeçalho.
+  expect((await header.boundingBox())!.height).toBe(info.project.name === "mobile" ? 77 : 81);
+  if (info.project.name === "mobile")
+    await header.getByRole("button", { name: "Abrir menu" }).click();
+  await header.getByRole("link", { name: "Sobre o Portal" }).click();
+  await expect
+    .poll(async () => {
+      const bar = (await header.boundingBox())!;
+      const section = (await page.locator("#sobre").boundingBox())!;
+      return Math.round(section.y - bar.y - bar.height);
+    })
+    .toBe(24);
+  // Em tela muito baixa, o cabeçalho volta a rolar com a página.
+  await page.setViewportSize({ width: 800, height: 400 });
+  await toEnd();
+  expect(await top()).toBeLessThan(0);
+});

@@ -1,3 +1,4 @@
+import { trajetoriaFotos } from "@/data/institutional/jornada-galeria";
 import type { JornadasContent } from "@/lib/jornadas-content";
 import { EvaluationResults } from "./evaluation-results";
 import { FormationPillars } from "./formation-pillars";
@@ -24,7 +25,7 @@ export function JornadasInstitutional({
       <FormationPillars content={content.pillars} />
       <ImplementationFlow content={content.flow} />
       <JourneyIndicators content={content.indicators} />
-      <JourneyTimeline content={content.timeline} />
+      <JourneyTimeline content={content.timeline} photos={trajetoriaFotos} />
       <EvaluationResults content={content.evaluations} />
       {content.gallery.photos.length > 0 && (
         <LazyJourneyGallery content={content.gallery} />

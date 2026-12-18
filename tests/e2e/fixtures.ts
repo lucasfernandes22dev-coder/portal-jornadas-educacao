@@ -1,6 +1,7 @@
 import { test as base, expect, type APIRequestContext } from "@playwright/test";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import type { PortalEvent, ThemeId } from "../../src/lib/types";
 const exec = promisify(execFile);
 export const origin = "http://127.0.0.1:3100";
 export const test = base.extend<{ resetData: void }>({
@@ -85,4 +86,63 @@ export async function onboard(
   });
   expect(response.status()).toBe(200);
   expect((await response.json()).next).toBe("/participante/perfil");
+}
+
+const api = "/api/admin/jornadas";
+const portalToday = () =>
+  new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Fortaleza" }).format(new Date());
+export const demoIds = [
+  "dialogos-para-a-paz",
+  "praticas-antirracistas",
+  "territorios-sustentaveis",
+  "educar-para-proteger",
+];
+export async function archiveDemo(request: APIRequestContext) {
+  for (const id of demoIds)
+    expect(
+      (await apiPost(request, api, { action: "archive", id, expectedRevision: 0 })).status(),
+    ).toBe(200);
+}
+export async function publishToday(
+  request: APIRequestContext,
+  themeId: ThemeId,
+  title: string,
+  patch: Partial<PortalEvent> = {},
+) {
+  const date = portalToday();
+  const draft = (
+    await (
+      await apiPost(request, api, {
+        action: "create",
+        themeId,
+        title,
+        year: Number(date.slice(0, 4)),
+      })
+    ).json()
+  ).event as PortalEvent;
+  const saved = await apiPost(request, api, {
+    action: "save",
+    expectedRevision: draft.journey!.revision,
+    event: {
+      ...draft,
+      description: "Descrição sintética",
+      date,
+      time: "00:00",
+      endTime: "23:59",
+      modality: "Online",
+      capacity: 10,
+      registrationStart: "2020-01-01",
+      registrationEnd: date,
+      journey: { ...draft.journey!, endDate: date },
+      ...patch,
+    },
+  });
+  expect(saved.status()).toBe(200);
+  const published = await apiPost(request, api, {
+    action: "publish",
+    id: draft.id,
+    expectedRevision: (await saved.json()).event.journey.revision,
+  });
+  expect(published.status()).toBe(200);
+  return draft.id;
 }

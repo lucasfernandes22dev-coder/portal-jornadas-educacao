@@ -2,6 +2,7 @@
 @import "./account.css";
 @import "./institutional.css";
 @import "./motion.css";
+@import "./portal-theme.css";
 
 @theme inline {
   --color-ink: #2b2245;
@@ -16,25 +17,25 @@
 /*
  * Pacote visual 1 (14/12/2026), alinhado à linguagem do site institucional de referência:
  * texto em tons arroxeados derivados do roxo aprovado #533A91, botões em pílula roxos e
- * títulos H1/H2 em caixa alta. Cores das quatro jornadas inalteradas.
+ * títulos H1/H2 em caixa alta. Cores das quatro jornadas inalteradas. As cores do portal ficam
+ * em portal-theme.css.
  */
 :root {
-  --ink: #2b2245;
-  --muted: #5f5679;
-  --line: #eae9ef;
-  --canvas: #f5f5f8;
-  --purple: #533a91;
-  --purple-deep: #3f2b70;
-  --purple-soft: #f0edf6;
   --weight-regular: 400;
   --weight-bold: 700;
+  /* Espaço ocupado pelo cabeçalho fixo, com a borda; zero onde ele rola com a página. */
+  --header-height: 81px;
 }
 * {
   box-sizing: border-box;
 }
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 24px;
+  scroll-padding-top: calc(var(--header-height) + 24px);
+}
+/* Home: seções que recebem a parada suave da rolagem (components/scroll-brake.tsx). */
+.home-snap {
+  display: contents;
 }
 body {
   --font-text: var(--font-montserrat), sans-serif;
@@ -137,7 +138,7 @@ button:disabled {
   opacity: 0.55;
 }
 :focus-visible {
-  outline: 3px solid #533a91;
+  outline: 3px solid var(--portal-focus);
   outline-offset: 4px;
 }
 ::selection {
@@ -202,9 +203,9 @@ svg {
   justify-content: center;
   align-items: center;
   gap: 10px;
-  background: var(--purple);
-  border: 1.5px solid var(--purple);
-  color: white;
+  background: var(--portal-primary);
+  border: 1.5px solid var(--portal-primary);
+  color: var(--portal-on-primary);
   padding: 14px 24px;
   min-height: 48px;
   border-radius: 999px;
@@ -219,6 +220,7 @@ svg {
 .button:hover {
   background: var(--purple-deep);
   border-color: var(--purple-deep);
+  color: white;
 }
 .button-outline {
   background: transparent;
@@ -237,6 +239,7 @@ svg {
 .button-danger {
   background: #a52b44;
   border-color: #a52b44;
+  color: white;
 }
 .button-danger:hover {
   background: #7f1f33;
@@ -280,8 +283,27 @@ svg {
   top: 12px;
 }
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
   background: #fff;
+  /* Mantém a altura de --header-height; a faixa abaixo cobre esta borda. */
   border-bottom: 1px solid var(--line);
+}
+/* Faixa colorida na base do cabeçalho: as cores das ondas do tema, que mudam junto com a jornada. */
+.site-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--portal-wave-1) 0 22%,
+    var(--portal-wave-2) 26% 48%,
+    var(--portal-wave-3) 52% 74%,
+    var(--portal-wave-4) 78% 100%
+  );
+  pointer-events: none;
 }
 .header-inner {
   min-height: 80px;
@@ -523,7 +545,7 @@ svg {
   margin-bottom: 32px;
 }
 .section-heading .eyebrow {
-  color: var(--purple);
+  color: var(--portal-eyebrow);
   margin-bottom: 14px;
 }
 .section-heading > p {
@@ -540,6 +562,7 @@ svg {
   background: var(--theme);
   color: var(--theme-text);
   border-radius: 16px;
+  box-shadow: var(--shadow);
   transition: transform 0.3s var(--ease);
   overflow: hidden;
 }
@@ -624,6 +647,7 @@ svg {
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 14px;
+  box-shadow: var(--shadow);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -667,9 +691,10 @@ svg {
 }
 .status {
   font-size: 0.875rem;
-  background: var(--canvas);
-  border: 1px solid var(--line);
-  color: var(--ink);
+  /* Situação do evento: não acompanha o tema. */
+  background: #f5f5f8;
+  border: 1px solid #eae9ef;
+  color: #2b2245;
   padding: 5px 9px;
   border-radius: 6px;
   display: inline-flex;
@@ -719,6 +744,7 @@ svg {
   border: 1px solid var(--line);
   padding: 32px;
   border-radius: 16px;
+  box-shadow: var(--shadow);
   gap: 24px;
 }
 .overview-grid strong {
@@ -806,6 +832,13 @@ svg {
   font-size: 0.75rem;
   color: #d2d0df;
 }
+.footer-restore {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.footer :focus-visible {
+  outline-color: white;
+}
 .page-content {
   padding-block: 28px 80px;
   min-height: 65vh;
@@ -827,7 +860,7 @@ svg {
   max-width: 880px;
 }
 .page-heading .eyebrow {
-  color: var(--purple);
+  color: var(--portal-eyebrow);
   margin-bottom: 18px;
 }
 .page-heading .lead {
@@ -982,7 +1015,7 @@ textarea {
   border-radius: 14px;
   padding: 28px;
   position: sticky;
-  top: 24px;
+  top: calc(var(--header-height) + 24px);
 }
 .booking-card > h2 {
   margin-top: 24px;
@@ -1109,7 +1142,7 @@ fieldset > p {
   background: var(--canvas);
 }
 .success-card svg {
-  color: var(--purple);
+  color: #533a91;
   margin: 0 auto 24px;
 }
 .success-card h1 {
@@ -1287,6 +1320,9 @@ td a:hover {
   }
 }
 @media (max-width: 1000px) {
+  :root {
+    --header-height: 77px;
+  }
   .header-inner {
     min-height: 76px;
     position: relative;
@@ -1298,6 +1334,8 @@ td a:hover {
     display: none;
     position: absolute;
     top: 76px;
+    max-height: calc(100dvh - 76px);
+    overflow-y: auto;
     left: -28px;
     right: -28px;
     padding: 20px 28px 28px;
@@ -1498,6 +1536,15 @@ td a:hover {
   }
   .button-row > .button {
     width: 100%;
+  }
+}
+/* Tela muito baixa, como celular deitado ou zoom alto: o cabeçalho não ocupa a leitura. */
+@media (max-height: 420px) {
+  :root {
+    --header-height: 0px;
+  }
+  .site-header {
+    position: relative;
   }
 }
 @media (prefers-reduced-motion: reduce) {

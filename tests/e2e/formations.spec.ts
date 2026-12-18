@@ -1,23 +1,7 @@
-import { test, expect, apiPost, loginAdmin, loginParticipant, onboard } from "./fixtures";
-import type { APIRequestContext, Page } from "@playwright/test";
+import { test, expect, archiveDemo, demoIds, loginAdmin, loginParticipant, onboard, publishToday } from "./fixtures";
+import type { Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import type { PortalEvent, ThemeId } from "../../src/lib/types";
 
-const api = "/api/admin/jornadas";
-const portalToday = () =>
-  new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Fortaleza" }).format(new Date());
-const demoIds = [
-  "dialogos-para-a-paz",
-  "praticas-antirracistas",
-  "territorios-sustentaveis",
-  "educar-para-proteger",
-];
-async function archiveDemo(request: APIRequestContext) {
-  for (const id of demoIds)
-    expect(
-      (await apiPost(request, api, { action: "archive", id, expectedRevision: 0 })).status(),
-    ).toBe(200);
-}
 async function expectAccessible(page: Page) {
   expect(
     (
@@ -31,49 +15,6 @@ async function expectAccessible(page: Page) {
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     page.url(),
   ).toBe(true);
-}
-async function publishToday(
-  request: APIRequestContext,
-  themeId: ThemeId,
-  title: string,
-  patch: Partial<PortalEvent> = {},
-) {
-  const date = portalToday();
-  const draft = (
-    await (
-      await apiPost(request, api, {
-        action: "create",
-        themeId,
-        title,
-        year: Number(date.slice(0, 4)),
-      })
-    ).json()
-  ).event as PortalEvent;
-  const saved = await apiPost(request, api, {
-    action: "save",
-    expectedRevision: draft.journey!.revision,
-    event: {
-      ...draft,
-      description: "Descrição sintética",
-      date,
-      time: "00:00",
-      endTime: "23:59",
-      modality: "Online",
-      capacity: 10,
-      registrationStart: "2020-01-01",
-      registrationEnd: date,
-      journey: { ...draft.journey!, endDate: date },
-      ...patch,
-    },
-  });
-  expect(saved.status()).toBe(200);
-  const published = await apiPost(request, api, {
-    action: "publish",
-    id: draft.id,
-    expectedRevision: (await saved.json()).event.journey.revision,
-  });
-  expect(published.status()).toBe(200);
-  return draft.id;
 }
 async function showEvent(page: Page, id: string) {
   const target = page.locator(`[data-highlight="${id}"]`);
@@ -105,7 +46,8 @@ test("abertura alterna só eventos com inscrições abertas; login com troca de 
   await expect(page.locator("main")).not.toContainText(/destaque|evento do mês/i);
   // Com evento aberto, as seções institucionais vêm abaixo, sem a segunda abertura.
   await expect(page.locator("#abertura-titulo")).toHaveCount(0);
-  await expect(page.locator("main > section").nth(1)).toHaveId("o-projeto");
+  // As seções da home ficam em `.home-snap` (display: contents), que marca a parada da rolagem.
+  await expect(page.locator("main > .home-snap > section").nth(1)).toHaveId("o-projeto");
 
   const current = await showEvent(page, id);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -252,7 +194,10 @@ test("página da formação: cabeçalho fixo, identidade e escolha entre ediçõ
   await bar.getByRole("link", { name: "Inscrições" }).click();
   await expect(page).toHaveURL(/#inscricoes$/);
   await page.waitForFunction(() => window.scrollY > 200);
-  await expect.poll(async () => Math.round((await bar.boundingBox())!.y)).toBe(0);
+  // No computador, logo abaixo do cabeçalho do portal; no celular, só a barra fica fixa.
+  await expect
+    .poll(async () => Math.round((await bar.boundingBox())!.y))
+    .toBe(info.project.name === "mobile" ? 0 : 81);
   // O título da seção fica abaixo do cabeçalho, sem ser coberto.
   await expect
     .poll(async () => {

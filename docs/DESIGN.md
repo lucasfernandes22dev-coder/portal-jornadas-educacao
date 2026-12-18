@@ -1,5 +1,15 @@
 # Direção visual — paleta inicial aprovada em 01/12/2026
 
+## Identidade visual dinâmica — 17/12/2026
+
+Com uma jornada ativa, a cor principal oficial vira fundo de botões e faixas, com texto escuro. Títulos, links e ícones usam a cor secundária escurecida até 4,5:1 sobre branco e sobre os fundos claros do tema: verde na Escola Sustentável, coral na Antirracista e magenta no Enfrentamento à Violência. As ondas usam as cores da paleta sem alteração. Contrastes conferidos em teste.
+
+O cabeçalho do portal é fixo. Elementos fixos e âncoras descontam `--header-height`, definida em `globals.css`.
+
+Fotos e cartões das páginas públicas usam a mesma sombra discreta, `--shadow`. Botões, faixas e textos ficam sem sombra.
+
+Nos componentes, usar `--portal-primary` com `--portal-on-primary` para fundos e `--purple` (equivale a `--portal-primary-text`) para textos e contornos. A logo da Jornada Formativa usa `--purple`; cor fixa só em indicadores de situação.
+
 ## Página inicial com a Jornada Formativa — 17/12/2026
 
 A abertura padrão da home é a da Jornada Formativa Educação sem Barreiras, com logo e quatro selos; substitui "Aprender juntos" e o quadro roxo. O fundo reproduz em SVG as ondas da Arte 1, em largura total: `#F68B64`, `#C186B9`, `#66C3A9` e `#7174B8` (conversão para tela das cores CMYK do arquivo). Essas cores são só de fundo; os textos ficam no cartão branco, em `#533A91`. O cabeçalho usa a logo da Jornada com símbolo de 36 px. As faixas institucionais mantêm cores, espaçamentos e animações. Na aba Jornadas Formativas, a primeira seção não repete o espaço superior já dado pelas abas.

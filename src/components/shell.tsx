@@ -6,12 +6,17 @@ import { useState, type ReactNode } from "react";
 import { JourneyBrand } from "./journey-brand";
 import { GefdpLogo } from "./brand-assets";
 import { usePortal } from "./portal-provider";
+import { usePortalTheme } from "./portal-theme";
+import { isInternal } from "@/lib/portal-theme";
 import { ParticipantHeaderProfile } from "./participant-header-profile";
 import profileStyles from "./participant-header-profile.module.css";
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const { account, clearAccount, refresh } = usePortal();
+  const { preference, choose } = usePortalTheme();
+  // Na abertura da home o botão fica junto aos selos; formações e eventos têm cores próprias.
+  const restorable = preference && !/^\/($|(formacoes|eventos)\/.)/.test(pathname);
   const profile = account && !account.mustChange ? account : null;
   const links = [
     { href: "/", label: "Início" },
@@ -81,7 +86,12 @@ export function Shell({ children }: { children: ReactNode }) {
           )}
         </div>
       </header>
-      <main id="conteudo" tabIndex={-1}>
+      <main
+        id="conteudo"
+        tabIndex={-1}
+        // Áreas internas mantêm o padrão operacional; retirar para levar o tema até elas.
+        data-portal-theme={isInternal(pathname) ? "institucional" : undefined}
+      >
         {children}
       </main>
       <footer className="footer">
@@ -111,6 +121,11 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
         <div className="container footer-bottom">
           <span>2026 · Protótipo para validação institucional</span>
+          {restorable && (
+            <button type="button" className="footer-restore" onClick={() => choose()}>
+              Restaurar cores institucionais
+            </button>
+          )}
           <span>Identidade visual em desenvolvimento. Sem dados oficiais.</span>
         </div>
       </footer>
