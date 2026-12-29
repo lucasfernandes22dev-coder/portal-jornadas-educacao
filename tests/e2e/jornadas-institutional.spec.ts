@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { test, expect, archiveDemo, loginAdmin } from "./fixtures";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
@@ -26,19 +26,41 @@ test("home: seções institucionais em ordem, seções ocultas e linha do tempo"
     "Visão geral",
     "Nossas formações",
     "Quatro pilares da formação",
-    "Da formação à prática escolar",
     "Uma história de transformação",
     "Galeria de fotos",
     "Compromisso com a educação paraibana",
-    "Formação que conecta.Educação que transforma.",
+    "Mapa de Alcance da Jornada Formativa",
+    "Suporte e Dúvidas",
     "Um portal para explorar juntos.",
   ]);
   for (const id of ["numeros", "avaliacoes", "galeria", "materiais", "tematicas"])
     await expect(page.locator(`#${id}`)).toHaveCount(0);
-  await expect(page.locator("#o-projeto img")).toHaveCount(3);
-  const closing = page.locator("#realizacao");
-  await expect(closing).toContainText("Secretaria de Estado da Educação");
-  await expect(closing).toContainText("Secretaria da Mulher e da Diversidade Humana");
+  // Visão geral: o fluxo da formação à prática fica ao lado do texto, no lugar dos números.
+  const flow = page.locator("#o-projeto #fluxo");
+  await expect(flow.getByRole("heading", { level: 3 })).toHaveText("Da formação à prática escolar");
+  await expect(flow.getByRole("heading", { level: 4 })).toHaveText([
+    "SEE/PB",
+    "GREs",
+    "ESCOLAS",
+    "ESTUDANTES",
+  ]);
+  await expect(page.getByText("Onde as formações acontecem")).toHaveCount(0);
+  await page.locator("#o-projeto").screenshot({ path: `tmp/visao-geral-${info.project.name}.png` });
+  const commitment = page.locator("#realizacao");
+  await expect(commitment.getByRole("heading", { level: 3 })).toHaveText(["SEE/PB", "GEFDP", "SEMDH"]);
+  await expect(commitment.getByText("Respeito à diversidade", { exact: true })).toBeVisible();
+  await expect(commitment).toContainText("Secretaria de Estado da Educação");
+  await expect(commitment).toContainText("Secretaria da Mulher e da Diversidade Humana");
+
+  await commitment.screenshot({ path: `tmp/compromisso-${info.project.name}.png` });
+
+  // Suporte no lugar de Sobre o Portal: central ainda desativada, com o e-mail disponível.
+  const support = page.locator("#suporte");
+  await expect(page.locator("#sobre")).toHaveCount(0);
+  await expect(support.getByRole("heading", { level: 3 })).toHaveText(["Parte técnica", "Parte pedagógica"]);
+  await expect(support.getByRole("button", { name: /Falar com o suporte/ })).toBeDisabled();
+  await expect(support.getByRole("link")).toHaveAttribute("href", "mailto:gefdp@see.pb.gov.br");
+  await support.screenshot({ path: `tmp/suporte-${info.project.name}.png` });
 
   // Nossa Trajetória: só título, introdução e carrossel, sem os anos e seus textos.
   await expect(page.locator("#trajetoria [role=tablist]")).toHaveCount(0);
@@ -64,7 +86,7 @@ test("home: seções institucionais em ordem, seções ocultas e linha do tempo"
   await expect(picker).toBeHidden();
   await expect(thumbs.nth(9)).toHaveAttribute("aria-current", "true");
 
-  // Toda âncora da própria página aponta para uma seção existente, inclusive Sobre o Portal.
+  // Toda âncora da própria página aponta para uma seção existente.
   const anchors = await page.locator('a[href*="#"]').evaluateAll((links: HTMLAnchorElement[]) =>
     links
       .filter((link) => link.pathname === location.pathname)
@@ -77,30 +99,106 @@ test("home: seções institucionais em ordem, seções ocultas e linha do tempo"
   await page.screenshot({ path: `tmp/home-jornadas-${info.project.name}.png`, fullPage: true });
 });
 
-test("Nossas formações: quatro cartões e Detalhes leva à formação em Como Funciona", async ({
+test("Nossas formações: cartões compactos abrem descrição, informações e Detalhes", async ({
   page,
 }) => {
+  // Sem inscrições abertas, a home fica na cor institucional e mostra os selos.
+  await loginAdmin(page.request);
+  await archiveDemo(page.request);
+  await page.context().clearCookies();
   await page.goto("/");
-  const cards = page.locator("#formacoes li");
-  await expect(cards.getByRole("heading", { level: 3 })).toHaveText([
+  const section = page.locator("#formacoes");
+  const titles = [
     "Escola Sustentável",
     "Minha Escola é Antirracista",
     "Cultura de Paz nas Escolas",
     "Prevenção e Enfrentamento à Violência Contra a Mulher",
-  ]);
-  const details = page.locator("#formacoes").getByRole("link", { name: /^Detalhes/ });
-  for (const [index, id] of ["sustentavel", "antirracista", "paz", "mulher"].entries())
-    await expect(details.nth(index)).toHaveAttribute(
-      "href",
-      `/como-funciona?aba=jornadas#jornada-${id}`,
-    );
-  await details.nth(2).click();
+  ];
+  await expect(section.getByRole("heading", { level: 3 })).toHaveText(titles);
+  // Na cor institucional, nenhum painel nem Detalhes.
+  const panel = section.locator("#formacao-aberta");
+  const details = section.getByRole("link", { name: /^Detalhes/ });
+  await expect(panel).toHaveCount(0);
+  await expect(details).toHaveCount(0);
+
+  const tile = (name: string) => section.getByRole("button", { name, exact: true });
+  for (const [index, id] of ["sustentavel", "antirracista", "paz", "mulher"].entries()) {
+    await tile(titles[index]).click();
+    await expect(tile(titles[index])).toHaveAttribute("aria-expanded", "true");
+    await expect(panel).toContainText(titles[index]);
+    await expect(details).toHaveAttribute("href", `/como-funciona?aba=jornadas#jornada-${id}`);
+  }
+  // Informações ainda sem valor aparecem como pendentes.
+  await expect(panel.locator("dt")).toHaveText(["Público", "Carga horária", "Modalidade", "Período"]);
+  await expect(panel.locator("dd").first()).toHaveText("A definir");
+  await expectAccessible(page);
+
+  // Clicar de novo fecha; Esc fecha e devolve o foco ao cartão.
+  await tile(titles[3]).click();
+  await expect(panel).toHaveCount(0);
+  await tile(titles[1]).click();
+  await details.focus();
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(tile(titles[1])).toBeFocused();
+
+  // Segue as cores do portal: o selo da abertura abre a mesma jornada, e o cartão muda as cores.
+  const theme = page.locator(".portal-theme");
+  await page
+    .getByRole("group", { name: "Cores do portal por jornada" })
+    .getByRole("button", { name: titles[0] })
+    .click();
+  await expect(theme).toHaveAttribute("data-portal-theme", "sustentavel");
+  await expect(panel).toContainText(titles[0]);
+  await page.getByRole("button", { name: "Restaurar cores institucionais" }).first().click();
+  await expect(theme).toHaveAttribute("data-portal-theme", "institucional");
+  await expect(panel).toHaveCount(0);
+
+  await tile(titles[2]).click();
+  await expect(theme).toHaveAttribute("data-portal-theme", "paz");
+  await details.click();
   await expect(page).toHaveURL(/\/como-funciona\?aba=jornadas#jornada-paz$/);
   await expect(page.locator("#jornada-paz")).toBeInViewport();
   await expect(page.locator("#jornada-paz h3")).toHaveText("Cultura de Paz nas Escolas");
 });
 
-test("Como Funciona: a aba Jornadas Formativas traz somente as Temáticas Transversais", async ({
+test("Mapa de Alcance: total fixo e municípios que passam sozinhos", async ({ page }, info) => {
+  await page.goto("/");
+  const section = page.locator("#alcance");
+  const name = section.getByRole("heading", { level: 3 });
+  await expect(section.locator("svg [data-id]")).toHaveCount(223);
+  await expect(section.getByText("603 escolas em 223 municípios")).toBeVisible();
+  // Sem filtro nem botão de pausa, a pedido do usuário.
+  await expect(section.locator("select, button")).toHaveCount(0);
+
+  // Com movimento reduzido, fica no município com mais escolas; o clique leva a outro.
+  await section.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(3_000);
+  await expect(name).toHaveText("João Pessoa");
+  await section.locator('svg [data-id="2509701"]').click();
+  await expect(name).toHaveText("Monteiro");
+  await expect(section).toContainText("5ª GRE");
+  await expectAccessible(page);
+  await section.screenshot({ path: `tmp/mapa-${info.project.name}.png` });
+
+  // Sem essa preferência, passa sozinho e espera com o cursor sobre um município.
+  await page.mouse.move(0, 0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.reload();
+  // Só passa com o mapa na tela: volta a ele se a página se deslocar enquanto carrega.
+  await expect(async () => {
+    await name.scrollIntoViewIfNeeded();
+    await expect(name).toHaveText("Campina Grande", { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+  await section.locator('svg [data-id="2509701"]').hover();
+  await expect(name).toHaveText("Monteiro");
+  await page.waitForTimeout(3_000);
+  await expect(name).toHaveText("Monteiro");
+  await page.mouse.move(0, 0);
+  await expect(name).not.toHaveText("Monteiro");
+});
+
+test("Jornada: a aba Jornadas Formativas traz somente as Temáticas Transversais", async ({
   page,
 }, info) => {
   await page.goto("/como-funciona?aba=jornadas");
@@ -133,16 +231,20 @@ test("seções institucionais: colunas por largura, sem rolagem horizontal", asy
 }, info) => {
   test.skip(info.project.name === "mobile", "Larguras definidas no próprio cenário");
   await page.goto("/");
-  for (const [width, pillars, flow, formations] of [
-    [1440, 4, 4, 4],
-    [1024, 4, 4, 2],
+  for (const [width, pillars, overview, formations] of [
+    [1440, 4, 2, 4],
+    [1024, 4, 2, 2],
     [768, 2, 1, 2],
     [360, 1, 1, 1],
   ]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await perRow(page, "#formacoes li"), `formações ${width}`).toBe(formations);
     expect(await perRow(page, "#pilares li"), `pilares ${width}`).toBe(pillars);
-    expect(await perRow(page, "#fluxo li"), `fluxo ${width}`).toBe(flow);
+    // Visão geral: texto e fluxo lado a lado nas telas largas.
+    const columns = await page
+      .locator("#o-projeto > .container")
+      .evaluate((box) => getComputedStyle(box).gridTemplateColumns.split(" ").length);
+    expect(columns, `visão geral ${width}`).toBe(overview);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
       `rolagem ${width}`,
@@ -158,14 +260,24 @@ test("rolagem: a roda freia no centro da seção próxima, sem puxar de volta", 
   test.skip(info.project.name === "mobile", "Só a roda do mouse aciona a parada");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
+  // A roda só vale depois que ScrollBrake passa a ouvir a página; antes disso, não há parada.
+  await page.addInitScript(() => {
+    const listen = window.addEventListener;
+    window.addEventListener = function (this: Window, ...args: Parameters<typeof listen>) {
+      if (args[0] === "scrollend") document.documentElement.dataset.brakeReady = "true";
+      return listen.apply(this, args);
+    } as typeof listen;
+  });
   await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-brake-ready", "true");
   await page.mouse.move(700, 500);
   // Distância do centro de "Visão geral" ao meio da área abaixo do cabeçalho.
   const offset = () =>
     page.locator("#o-projeto").evaluate((section) => {
       const header = section.ownerDocument.querySelector(".site-header")!.getBoundingClientRect().bottom;
       const box = section.getBoundingClientRect();
-      return Math.round(box.top + box.height / 2 - (header + (innerHeight - header) / 2));
+      // Math.round pode devolver -0, que toBe distingue de 0.
+      return Math.round(box.top + box.height / 2 - (header + (innerHeight - header) / 2)) || 0;
     });
   for (let i = 0; i < 3; i++) await page.mouse.wheel(0, 100);
   await expect.poll(offset, { timeout: 5_000 }).toBe(0);
@@ -186,8 +298,8 @@ test("movimento: a aba anima ao abrir, a rolagem revela tudo e a preferência re
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  await page.locator("#fluxo li").last().evaluate((item) => item.scrollIntoView({ block: "center" }));
-  for (const item of await page.locator("#pilares li, #fluxo li, #fluxo header").all())
+  await page.locator("#pilares li").last().evaluate((item) => item.scrollIntoView({ block: "center" }));
+  for (const item of await page.locator("#pilares li, #pilares header, #fluxo li").all())
     await expect(item).toHaveCSS("opacity", "1");
   await page.goto("/como-funciona");
   const panel = page.getByRole("tabpanel", { name: "Formação de Lideranças" });

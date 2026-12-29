@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { JourneyArtwork } from "@/components/journey-artwork";
 import { formationHref, formationOf } from "@/data/formations";
 import type { JornadasContent } from "@/lib/jornadas-content";
-import { themeAnchor } from "./formation-showcase";
+import { themeAnchor } from "@/lib/jornadas-content";
 import { Section } from "./section";
 import styles from "./jornadas-institutional.module.css";
 

@@ -58,6 +58,7 @@ secrets.*
 # Referências privadas e originais; ativos web autorizados ficam em src/assets/
 referencias/
 Artes das Jornadas/
+Dados das Formações/
 
 # Capturas, rastros de teste e estado pessoal do editor
 tmp/

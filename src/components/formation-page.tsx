@@ -41,7 +41,7 @@ export function FormationPage({
         <Breadcrumb
           parent={{
             href: `/como-funciona?aba=${category.id}`,
-            label: "Como Funciona",
+            label: "Jornada",
           }}
           current={formation.title}
         />

@@ -5,7 +5,7 @@ import styles from "./jornadas-institutional.module.css";
 
 export function FormationPillars({ content }: { content: JornadasContent["pillars"] }) {
   return (
-    <Section id="pilares" heading={content} tone="canvas">
+    <Section id="pilares" heading={content} tone="canvas" className={styles.pillarsSection}>
       <ol className={styles.pillars}>
         {content.items.map((item, index) => (
           <li key={item.title}>

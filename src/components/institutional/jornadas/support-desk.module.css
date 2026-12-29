@@ -1,0 +1,106 @@
+/* Suporte e Dúvidas: cartão branco com o atendimento à esquerda e os assuntos à direita. */
+/* Classe dobrada para valer sobre .section. */
+.section.section {
+  padding-block: 96px;
+}
+.section.section header {
+  margin-bottom: 36px;
+}
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 32px 40px;
+  align-items: center;
+  padding: 40px;
+  color: var(--portal-ink);
+  background: #fff;
+  border-radius: 32px;
+  box-shadow: var(--shadow);
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  color: var(--portal-on-primary);
+  background: var(--portal-primary);
+  border-radius: 16px;
+  box-shadow: 0 10px 20px -8px color-mix(in srgb, var(--portal-primary) 55%, transparent);
+}
+.text {
+  margin: 22px 0 0;
+}
+/* Desativado, mas legível: sem a transparência padrão. */
+.action.action {
+  flex-wrap: wrap;
+  margin-top: 18px;
+  color: var(--purple);
+  background: var(--portal-tint);
+  border-color: var(--portal-tint);
+  opacity: 1;
+}
+.badge {
+  padding: 2px 9px;
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--portal-eyebrow);
+  background: #fff;
+  border-radius: 999px;
+}
+.note {
+  display: flex;
+  gap: 8px;
+  margin: 18px 0 0;
+  font-size: 0.8125rem;
+  color: var(--portal-muted);
+}
+.note svg {
+  flex: none;
+  margin-top: 2px;
+}
+.note a {
+  font-weight: 700;
+  color: var(--purple);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.topics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.topics > li {
+  padding: 24px;
+  background: var(--portal-soft);
+  border-radius: 24px;
+}
+.topics h3 {
+  font-size: 1.4rem;
+  color: var(--purple);
+}
+.topics p {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+}
+@media (max-width: 1000px) {
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 580px) {
+  .section.section {
+    padding-block: 72px;
+  }
+  .card {
+    padding: 28px 22px;
+    border-radius: 24px;
+  }
+  .topics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

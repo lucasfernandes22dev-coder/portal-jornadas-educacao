@@ -40,7 +40,7 @@ async function checkTypography(page: Page) {
         );
     }
     for (const element of document.querySelectorAll(
-      "h1, h2, .art-caption strong, .theme-card h3 > strong, .overview-grid strong, .stats-grid strong, .account-summary strong",
+      "h1, h2, .art-caption strong, .theme-card h3 > strong, .stats-grid strong, .account-summary strong",
     )) {
       const style = getComputedStyle(element);
       if (style.fontFamily !== titleFont || style.fontWeight !== "400")
@@ -81,12 +81,24 @@ test("home, navegação pública, eventos sem filtros, links e página inexisten
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator(".theme-card")).toHaveCount(0);
-  await expect(page.locator("footer")).toHaveCount(1);
+  const footer = page.locator("footer");
+  await expect(footer).toHaveCount(1);
+  await expect(footer).toContainText("CEP: 58015-900 | João Pessoa/PB");
+  for (const [name, href] of [
+    ["www.paraiba.pb.gov.br", "https://www.paraiba.pb.gov.br"],
+    ["gefdp@see.pb.gov.br", "mailto:gefdp@see.pb.gov.br"],
+    ["@educaformapb", "https://www.instagram.com/educaformapb/"],
+  ])
+    await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
+  await footer.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => footer.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  await footer.screenshot({ path: `tmp/rodape-${testInfo.project.name}.png` });
   await expect(page.locator('a[href="/formacoes"]')).toHaveCount(0);
   await expect(page.locator("#menu-principal > a")).toHaveText([
     "Início",
-    "Sobre o Portal",
-    "Como Funciona",
+    "Jornada",
     "Eventos",
   ]);
   await expect(
@@ -131,8 +143,7 @@ test("home, navegação pública, eventos sem filtros, links e página inexisten
     await page.getByRole("button", { name: "Abrir menu" }).click();
     await expect(page.locator("#menu-principal > a")).toHaveText([
       "Início",
-      "Sobre o Portal",
-    "Como Funciona",
+      "Jornada",
       "Eventos",
     ]);
     await page

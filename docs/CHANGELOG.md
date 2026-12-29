@@ -1,5 +1,137 @@
 # Histórico
 
+## 2026-12-29 — Suporte e Dúvidas no lugar de Sobre o Portal
+
+A pedido do usuário, a partir de uma imagem de referência. Entrega local, sem commit ou push.
+
+- **Suporte e Dúvidas** (`#suporte`): cartão com o atendimento, a parte técnica e a parte pedagógica, nas cores do tema. Os textos foram adaptados, porque os da referência tratam de outro sistema.
+- **Central de atendimento**: ainda não existe. "Falar com o suporte" fica desativado, com o aviso Em breve, e o e-mail da GEFDP aparece como contato.
+- **Sobre o Portal** (`#sobre`) saiu da página, com seus estilos.
+- **Perguntas frequentes**: "Como falar com a equipe?" dizia que não havia contato real; agora indica o e-mail.
+- **Testes**: unitários 70/70; E2E de `header-profile`, `jornadas-institutional`, `portal` e `portal-theme` com 48 aprovados e 2 pulados; lint, tipos e build.
+
+## 2026-12-29 — Endereço e Fale Conosco no rodapé
+
+A pedido do usuário, a partir de uma imagem de referência. Entrega local, sem commit ou push.
+
+- **Rodapé**: entram Governo do Estado da Paraíba, endereço, site, e-mail e Instagram. Marca, logo da GEFDP, atalhos e fundo escuro continuam. Os dados ficam em `src/data/institutional/contact.ts`.
+- **Fora desta entrega**: Suporte (chamado e protocolo) e Validar um certificado aparecem na referência, mas o portal ainda não tem essas páginas.
+- **Testes**: unitários 70/70; E2E de `portal` e `portal-theme` com 24 aprovados, incluindo contraste nas cores de cada jornada; lint, tipos e build.
+
+## 2026-12-29 — Mapa de Alcance em duas colunas
+
+A pedido do usuário. Entrega local, sem commit ou push.
+
+- **Layout**: título, total e município da vez à esquerda; mapa à direita. Antes, tudo ficava à esquerda, com metade da tela vazia. No celular continua em uma coluna.
+- **Correção**: a passagem automática podia não começar após uma rolagem rápida. `useOnScreen` lia o primeiro aviso de visibilidade, e não o mais recente; o carrossel das fotos usa o mesmo código. É a causa provável da falha intermitente do teste no celular: depois da correção, 13 execuções sem falha.
+- **Testes**: unitários 70/70; E2E de `jornadas-institutional` com 12 aprovados e 2 pulados; lint, tipos e build.
+
+## 2026-12-29 — Compromisso abaixo das fotos e mapa mais compacto
+
+A pedido do usuário. Entrega local, sem commit ou push.
+
+- **Compromisso com a educação paraibana**: passou para baixo de Uma história de transformação. O fundo mudou de roxo para lilás claro, porque a seção das fotos já é roxa.
+- **Mapa de Alcance**: desenho com até 540px de largura (antes, cerca de 800px), números e nome menores e menos espaço em volta.
+- **Testes**: unitários 70/70; E2E de `jornadas-institutional` e `portal-theme` com 22 aprovados e 2 pulados; lint, tipos e build.
+
+## 2026-12-29 — Da formação à prática escolar dentro da Visão geral
+
+A pedido do usuário. Entrega local, sem commit ou push.
+
+- **Visão geral**: à direita do texto entra o fluxo SEE/PB, GREs, Escolas e Estudantes, em coluna, com ícones ligados por uma linha. Os textos não mudaram, e a seção própria do fluxo saiu da página.
+- **Testes**: unitários 70/70; E2E de `jornadas-institutional`, `formations`, `portal-theme` e `portal` com 48 aprovados e 2 pulados; lint, tipos e build. O cenário do mapa falhou uma vez no celular e não se repetiu em 16 execuções; a causa não foi confirmada, e agora ele mantém o mapa na tela enquanto espera. O da rolagem deixou de distinguir `-0` de `0`.
+- **Retirados da página**: os números de demonstração (inscrições, formações e municípios) e a lista Onde as formações acontecem. `overview-figures.tsx` e `src/lib/overview-figures.ts` continuam no projeto, sem uso.
+
+## 2026-12-29 — Compromisso com a educação paraibana em nova posição
+
+A pedido do usuário. Entrega local, sem commit ou push.
+
+- **Posição**: a seção (`#realizacao`) saiu do fim da home e fica logo abaixo de Nossas formações.
+- **Visual**: faixa na cor do tema, com título e texto lado a lado, os quatro valores em etiquetas e um cartão por instituição, com ícone. Se `logo` for preenchido, a logomarca substitui o ícone.
+- **Conteúdo**: mesmas palavras do texto oficial; o fim da frase virou a lista de valores. O sobretítulo "Realização institucional" é o nome da seção na especificação.
+- **Mapa de Alcance**: fundo cinza-claro, para não emendar com Sobre o Portal, também branco.
+- **Testes**: unitários 70/70; E2E de `jornadas-institutional`, `formations` e `portal-theme` com 34 aprovados e 2 pulados; lint, tipos e build. Depois do ajuste da entrelinha do título, repetidos o cenário das seções da home e o build.
+- **Código**: `institutional-closing.tsx` virou `institutional-commitment.tsx`, e `closing` virou `commitment` nos dados.
+
+## 2026-12-29 — Mapa de Alcance sem filtro e sem botão de pausa
+
+A pedido do usuário. Substitui o item "Controle" da entrada seguinte. Entrega local, sem commit ou push.
+
+- Saíram o campo **Escolher município** e o botão **Pausar/Reproduzir**. A passagem automática continua e espera com o cursor sobre um município. Um toque ou clique no mapa leva ao município, e a passagem segue dali.
+- **Testes**: unitários 70/70; E2E de `jornadas-institutional` aprovados (o cenário do mapa foi ajustado e repetido nas duas telas); lint, tipos e build.
+- **Limite de acessibilidade**: sem o botão, não há como pausar pelo teclado (critério 2.2.2 da WCAG), e leitores de tela recebem só o município do momento. Com movimento reduzido, a passagem fica parada.
+
+## 2026-12-29 — Mapa de Alcance com municípios passando sozinhos
+
+A pedido do usuário. Complementa a entrada seguinte. Entrega local, sem commit ou push.
+
+- **Total em cima**: "603 escolas em 223 municípios" fica sempre visível, acima do mapa.
+- **Passagem automática**: um município a cada 2,5 segundos, dos que têm mais escolas aos que têm menos, com GRE, nome, quantidade e destaque no mapa. Espera com o cursor sobre um município, com o campo em foco, fora da tela ou com a aba oculta.
+- **Controle**: botão Pausar/Reproduzir. Escolher um município, no mapa ou no campo, fixa nele. Com movimento reduzido, começa parado.
+- **Teste da rolagem**: falhava porque girava a roda antes de a página ligar a parada (45 a 90 ms de diferença, medidos). Agora espera a parada estar ativa; o recurso não mudou.
+- **Código**: a detecção de movimento reduzido e de elemento na tela saiu do carrossel de fotos para `src/lib/use-playback.ts`, usada pelos dois.
+
+## 2026-12-29 — Mapa de Alcance mais simples
+
+A pedido do usuário, com imagem de referência. Substitui o visual descrito na entrada seguinte. Entrega local, sem commit ou push.
+
+- **Visual**: silhueta lisa da Paraíba e, ao lado, só a GRE, o nome do município e o número de escolas em tamanho grande. Sem escolha, aparece o total do estado. O município escolhido fica na cor do tema, e os demais da mesma GRE, num tom mais claro.
+- **Uso**: o cursor mostra e o clique fixa. O campo **Escolher município** atende teclado, toque e leitores de tela.
+- **Testes**: unitários 70/70; E2E de `jornadas-institutional` com 12 aprovados e 2 pulados. Depois da seta no campo de escolha, o cenário do mapa foi repetido (2/2), com lint, tipos e build.
+- **Retirados**: nomes das escolas, lista com busca, faixas de cor, legenda, cartões e nomes de cidades no mapa. `mapa-escolas.json` foi excluído, e o script gera só `mapa-municipios.json`.
+
+## 2026-12-29 — Mapa de Alcance da Jornada Formativa
+
+A pedido do usuário. Entrega local, sem commit ou push.
+
+- **Seção nova na home** (`#alcance`), logo depois das fotos de Uma história de transformação: totais (603 escolas, 223 municípios e 16 GREs), mapa da Paraíba com cinco faixas de cor por quantidade de escolas e painel com busca. Escolher um município, no mapa ou na lista, mostra a GRE e os nomes das escolas.
+- **Dados**: `scripts/gerar-mapa-escolas.mjs` lê a planilha de `Dados das Formações/` e a malha municipal pública do IBGE, cruza as duas pelo código do município e grava `src/data/institutional/mapa-municipios.json` e `mapa-escolas.json`. Rodar de novo quando a planilha mudar. O script para se houver linha incompleta, INEP repetido ou município desconhecido.
+- **A conferir com a equipe**: a planilha lista a ECI Professor Walter Gomes de Albuquerque (INEP 25136143) em Lagoa pela 3ª GRE, e as outras duas escolas de Lagoa pela 8ª. O dado foi mantido como está.
+- **Componentes**: `reach-map.tsx` (servidor), `reach-explorer.tsx` (cliente) e regras em `src/lib/reach-map.ts`. Sem biblioteca nova. Os nomes das escolas só são baixados ao abrir o primeiro município.
+- **Acessibilidade**: a lista traz os mesmos números do mapa para teclado e leitores de tela. As cores seguem o tema do portal, com a escala conferida em todas as jornadas.
+- **Testes**: unitários de `jornadas-institutional` 5/5; E2E de `jornadas-institutional`, `portal`, `formations` e `portal-theme` com 48 aprovados e 2 pulados. Depois do ajuste final na posição dos nomes das cidades, o cenário do mapa foi repetido (2/2), com lint, tipos e build.
+- **Privacidade**: `Dados das Formações/` ficou fora do Git e do pacote do build. Os arquivos gerados têm só nomes de escolas, municípios e GREs.
+
+## 2026-12-28 — Símbolo do cabeçalho mostra a formação em destaque
+
+A pedido do usuário. Entrega local, sem commit ou push.
+
+- **Cabeçalho** (`shell.tsx`, `journey-brand.tsx`): o símbolo à esquerda do logo acompanha o tema do portal. Com uma jornada em destaque (troca automática, selo escolhido, evento aberto ou página da formação), aparece o símbolo dela num círculo da sua cor, como nos selos. Na cor institucional volta o símbolo da Jornada Formativa. A troca tem entrada suave, que fica desligada com movimento reduzido. Passar o mouse mostra "Formação em destaque: …", e leitores de tela recebem o mesmo texto, fora do link do logo. `JourneyBrand` ganhou a prop `mark`, e o símbolo virou `JourneyMark`.
+- **Testes**: `portal-theme.spec.ts` confere o símbolo e o texto do cabeçalho para cada selo e a volta ao institucional. E2E de `portal-theme` e `portal`: 24 aprovados; lint, tipos e build.
+
+## 2026-12-28 — Visão geral com dados, formações nas cores do portal e fotos sem zoom
+
+A pedido do usuário. Entrega local, sem commit ou push.
+
+- **Visão geral** (`overview-figures.tsx` e `src/lib/overview-figures.ts`): no lugar das três fotos, três números (inscrições ativas, formações e municípios) e a lista **Onde as formações acontecem**, com município, GRE, quantidade de formações e locais (as on-line ficam à parte). Tudo vem dos eventos publicados no portal, hoje de demonstração e fictícios. Sem eventos, aparece um aviso de lista vazia. As fotos continuam em `src/assets/jornada-fotos/`, sem uso; `overview-photos.tsx` foi removido.
+- **Nossas formações segue as cores**: a jornada aberta é a do tema atual do portal. Abre sozinha na troca automática de cores e ao escolher um selo, e fecha na cor institucional. Clicar num cartão aplica as cores da jornada, e clicar de novo, no X ou em Esc volta às institucionais. Com inscrições abertas, a cor é a do evento em destaque, e o painel acompanha.
+- **Quatro pilares mais perto**: o espaço entre Nossas formações e os Pilares caiu de 256px para 144px (96px no celular), por meio de `className` em `Section`. O conteúdo dos pilares não mudou.
+- **Fotos sem zoom**: a foto ativa de Uma história de transformação perdeu a aproximação lenta (`aproxima`) e agora só troca por opacidade. As miniaturas da galeria não crescem mais ao passar o mouse.
+- **Testes**: unitário de `overviewFigures` (agrupamento, contagem e eventos fora da lista). E2E da Visão geral e da sincronia de Nossas formações com selos e cores. Em `portal-theme.spec.ts`, o selo é procurado no seu grupo, porque os cartões têm os mesmos nomes. Unitários de `jornadas-institutional` 4/4; E2E de `jornadas-institutional`, `portal-theme` e `portal` com 34 aprovados e 2 pulados; lint, tipos e build.
+
+## 2026-12-28 — Menu enxuto e Nossas formações expansíveis
+
+A pedido do usuário. Entrega local, sem commit ou push.
+
+- **Menu**: saiu "Sobre o Portal" (a seção `#sobre` continua na home). "Como Funciona" passou a se chamar **Jornada** no menu, no título da página, no `h1` acessível e na trilha das páginas de formação. O endereço `/como-funciona` foi mantido.
+- **Nossas formações** (`formation-showcase.tsx`, agora componente cliente): quatro cartões compactos lado a lado (arte, símbolo e nome). Ao clicar, abre-se logo abaixo da linha do cartão um painel na cor da jornada, com descrição, informações e o botão **Detalhes**. Clicar de novo, no X ou em Esc fecha o painel e devolve o foco ao cartão. A ordem do painel acompanha as colunas (4, 2 até 1100px, 1 até 640px).
+- **Informações para preencher**: cada item de `themes`, em `src/data/institutional/jornadas.ts`, ganhou `facts` (Público, Carga horária, Modalidade, Período). Vazias, aparecem como "A definir". Preencher apenas com dados oficiais.
+- `themeAnchor` mudou para `src/lib/jornadas-content.ts`, para continuar disponível ao componente de servidor das Temáticas Transversais.
+- **Âncora na página Jornada**: `CategoryTabs` leva à vista a âncora do endereço depois que as abas aparecem. Sem o pré-carregamento do link (que agora só existe com o painel aberto), o Next às vezes rolava antes de o cartão existir.
+- **Acessibilidade e tipografia**: botões em Montserrat Bold, com o nome em Anton dentro deles; caixas de informação claras com texto escuro (contraste AA em todas as jornadas).
+- **Testes**: E2E atualizados (menu sem "Sobre o Portal", "Jornada" e cartões expansíveis com teclado). `jornadas-institutional`, `header-profile`, `formations` e `portal`: 48 aprovados e 2 pulados. Lint, tipos e build.
+
+## 2026-12-28 — Assinatura institucional na abertura
+
+A pedido do usuário. Entrega local, sem commit ou push.
+
+- **Abertura da home** (`jornada-hero.tsx`): o fundo de ondas cresceu para receber, centralizada abaixo do cartão branco, a assinatura branca (Jornada Formativa · GEFDP · SEE · Governo da Paraíba), com até 760px de largura.
+- **Ativo novo**: `src/assets/branding/gefdp-logo-branca.png`, cópia binária de `Artes das Jornadas/Logo da GFDP ESTADO.png`. O componente fica em `brand-assets.tsx` (`GefdpSignatureWhite`), e a classe `.gefdp-signature-white` recorta as margens transparentes. Uma sombra leve mantém o branco legível sobre as ondas claras.
+- Só aparece na abertura institucional (sem inscrições abertas); o destaque de eventos não mudou.
+- **Verificação**: lint, tipos e build; E2E de `jornadas-institutional` com 10 aprovados e 2 pulados; capturas conferidas em 1400px e 390px.
+- **Ajuste seguinte**: a abertura passou a ocupar a altura da tela abaixo do cabeçalho (`min-height: calc(100svh - var(--header-height))`), sem a faixa branca ao fim. A assinatura ficou menor (até 600px) e foi para uma cápsula escura translúcida (`.signaturePill`), que a destaca sobre qualquer cor das ondas. O PNG passou a ser servido sem recompressão (`unoptimized`, 83 KB), para os textos finos da GEFDP ficarem nítidos. Lint, tipos e build; E2E de `jornadas-institutional` com 10 aprovados e 2 pulados; capturas em 1894 × 910, 1366 × 768 e 390 × 844.
+- **Correção**: uma regra `width: 100%` no contêiner da abertura anulava o limite de 1200px de `.container` e alargava o cartão até 1536px em telas grandes, achatando a composição. A regra saiu; o cartão voltou às proporções aprovadas. Conferido por captura em 1894 × 910 e 390 × 844.
+
 ## 2026-12-18 — Nossas formações na página inicial
 
 A pedido do usuário. Entrega local, sem commit ou push até a aprovação.

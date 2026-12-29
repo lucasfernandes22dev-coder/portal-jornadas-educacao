@@ -8,8 +8,7 @@ test("cabeçalho de visitante e senha obrigatória antes do perfil autenticado",
   const header = page.locator(".site-header");
   await expect(header.locator("#menu-principal > a")).toHaveText([
     "Início",
-    "Sobre o Portal",
-    "Como Funciona",
+    "Jornada",
     "Eventos",
     "Área do participante",
   ]);
@@ -217,8 +216,7 @@ test("sair trata falha, revoga sessão e restaura o cabeçalho público na home"
   await expect(trigger).toHaveCount(0);
   await expect(header.locator("#menu-principal > a")).toHaveText([
     "Início",
-    "Sobre o Portal",
-    "Como Funciona",
+    "Jornada",
     "Eventos",
     "Área do participante",
   ]);
@@ -294,8 +292,7 @@ test("nome extenso vem da conta e perfil cabe em celulares e tablets sem alterar
   ).toHaveCount(5);
   await expect(header.locator("#menu-principal > a")).toHaveText([
     "Início",
-    "Sobre o Portal",
-    "Como Funciona",
+    "Jornada",
     "Eventos",
   ]);
 });
@@ -320,13 +317,14 @@ test("cabeçalho acompanha a página até o fim, sem cobrir âncoras nem cortar 
   await page.screenshot({ path: `tmp/cabecalho-fim-${info.project.name}.png` });
   // A altura reservada em CSS é a do cabeçalho.
   expect((await header.boundingBox())!.height).toBe(info.project.name === "mobile" ? 77 : 81);
-  if (info.project.name === "mobile")
-    await header.getByRole("button", { name: "Abrir menu" }).click();
-  await header.getByRole("link", { name: "Sobre o Portal" }).click();
+  // A âncora da seção é aberta pelo endereço.
+  await page.evaluate(() => {
+    location.hash = "suporte";
+  });
   await expect
     .poll(async () => {
       const bar = (await header.boundingBox())!;
-      const section = (await page.locator("#sobre").boundingBox())!;
+      const section = (await page.locator("#suporte").boundingBox())!;
       return Math.round(section.y - bar.y - bar.height);
     })
     .toBe(24);

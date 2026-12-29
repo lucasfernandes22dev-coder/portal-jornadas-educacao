@@ -17,17 +17,20 @@ export function Section({
   id,
   heading,
   tone = "plain",
+  className = "",
   children,
 }: {
   id: string;
   heading: Heading;
   tone?: "plain" | "canvas" | "purple" | "soft";
+  /** Ajustes de espaçamento de uma seção específica. */
+  className?: string;
   children: ReactNode;
 }) {
   return (
     <section
       id={id}
-      className={`${styles.section} ${styles[tone] ?? ""}`}
+      className={`${styles.section} ${styles[tone] ?? ""} ${className}`}
       aria-labelledby={`${id}-titulo`}
     >
       {/* Faixas curvas discretas, na linguagem das artes das jornadas. */}

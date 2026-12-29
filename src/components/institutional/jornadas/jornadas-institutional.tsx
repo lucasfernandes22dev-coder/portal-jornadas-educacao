@@ -3,12 +3,13 @@ import type { JornadasContent } from "@/lib/jornadas-content";
 import { EvaluationResults } from "./evaluation-results";
 import { FormationPillars } from "./formation-pillars";
 import { FormationShowcase } from "./formation-showcase";
-import { ImplementationFlow } from "./implementation-flow";
-import { InstitutionalClosing } from "./institutional-closing";
+import { InstitutionalCommitment } from "./institutional-commitment";
 import { LazyJourneyGallery } from "./journey-gallery-lazy";
 import { JourneyIndicators } from "./journey-indicators";
 import { JourneyTimeline } from "./journey-timeline";
 import { ProjectOverview } from "./project-overview";
+import { ReachMap } from "./reach-map";
+import { SupportDesk } from "./support-desk";
 import { SupportMaterials } from "./support-materials";
 
 /**
@@ -22,18 +23,19 @@ export function JornadasInstitutional({
 }) {
   return (
     <>
-      <ProjectOverview content={content.overview} />
+      <ProjectOverview content={content.overview} flow={content.flow} />
       <FormationShowcase content={content.formations} themes={content.themes.items} />
       <FormationPillars content={content.pillars} />
-      <ImplementationFlow content={content.flow} />
       <JourneyIndicators content={content.indicators} />
       <JourneyTimeline content={content.timeline} photos={trajetoriaFotos} />
+      <InstitutionalCommitment content={content.commitment} />
+      <ReachMap content={content.reach} />
       <EvaluationResults content={content.evaluations} />
       {content.gallery.photos.length > 0 && (
         <LazyJourneyGallery content={content.gallery} />
       )}
       <SupportMaterials content={content.materials} />
-      <InstitutionalClosing content={content.closing} />
+      <SupportDesk content={content.support} />
     </>
   );
 }

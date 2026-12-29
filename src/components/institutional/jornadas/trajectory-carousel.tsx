@@ -1,20 +1,13 @@
 "use client";
 import Image from "next/image";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, LayoutGrid, Pause, Play, X } from "lucide-react";
 import type { Picture } from "@/lib/jornadas-content";
+import { reducedMotion, useOnScreen, useReducedMotion } from "@/lib/use-playback";
 import styles from "./jornadas-institutional.module.css";
 
 /** Tempo de cada foto na posição principal. */
 const INTERVAL = 5000;
-
-const motionQuery = "(prefers-reduced-motion: reduce)";
-const reducedMotion = () => window.matchMedia(motionQuery).matches;
-const watchMotion = (onChange: () => void) => {
-  const media = window.matchMedia(motionQuery);
-  media.addEventListener("change", onChange);
-  return () => media.removeEventListener("change", onChange);
-};
 
 /**
  * Foto principal com as demais em miniatura, avançando sozinha. A troca automática para com o
@@ -29,11 +22,11 @@ export function TrajectoryCarousel({ photos }: { photos: Picture[] }) {
   const [previous, setPrevious] = useState<number>();
   // Sem escolha da pessoa, reproduz, exceto com movimento reduzido.
   const [choice, setChoice] = useState<boolean>();
-  const calm = useSyncExternalStore(watchMotion, reducedMotion, () => false);
+  const calm = useReducedMotion();
   const playing = choice ?? !calm;
   const [held, setHeld] = useState({ hover: false, focus: false });
-  const [visible, setVisible] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const visible = useOnScreen(root);
   const strip = useRef<HTMLUListElement>(null);
   const picker = useRef<HTMLDialogElement>(null);
   const [picking, setPicking] = useState(false);
@@ -51,24 +44,6 @@ export function TrajectoryCarousel({ photos }: { photos: Picture[] }) {
     setPrevious(index);
     setIndex(next);
   };
-
-  // Fora da tela ou com a aba oculta, não avança.
-  useEffect(() => {
-    const element = root.current;
-    if (!element) return;
-    let onScreen = false;
-    const update = () => setVisible(onScreen && !document.hidden);
-    const observer = new IntersectionObserver(([entry]) => {
-      onScreen = entry.isIntersecting;
-      update();
-    });
-    observer.observe(element);
-    document.addEventListener("visibilitychange", update);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", update);
-    };
-  }, []);
 
   useEffect(() => {
     if (!running) return;

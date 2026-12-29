@@ -136,7 +136,7 @@ test("Como Funciona: três abas por clique, teclado e endereço levam às oito f
     await page.getByRole("button", { name: "Abrir menu" }).click();
   await page
     .getByRole("navigation", { name: "Navegação principal" })
-    .getByRole("link", { name: "Como Funciona" })
+    .getByRole("link", { name: "Jornada", exact: true })
     .click();
   const tab = (name: string) => page.getByRole("tab", { name, exact: true });
   const cards = page.getByRole("tabpanel").locator(".theme-card");
@@ -174,7 +174,7 @@ test("Como Funciona: três abas por clique, teclado e endereço levam às oito f
       "Inscrições",
     ]);
   }
-  await page.getByRole("link", { name: "Como Funciona", exact: true }).last().click();
+  await page.getByRole("link", { name: "Jornada", exact: true }).last().click();
   await expect(tab("Talk & Learn")).toHaveAttribute("aria-selected", "true");
   for (const id of ["nova-jornada", "inexistente"])
     expect((await page.goto(`/formacoes/${id}`))!.status(), id).toBe(404);

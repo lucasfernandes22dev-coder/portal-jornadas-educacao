@@ -1,9 +1,15 @@
 import type { JornadasContent } from "@/lib/jornadas-content";
-import { OverviewPhotos } from "./overview-photos";
+import { ImplementationFlow } from "./implementation-flow";
 import { SectionHeading } from "./section";
 import styles from "./jornadas-institutional.module.css";
 
-export function ProjectOverview({ content }: { content: JornadasContent["overview"] }) {
+export function ProjectOverview({
+  content,
+  flow,
+}: {
+  content: JornadasContent["overview"];
+  flow: JornadasContent["flow"];
+}) {
   return (
     <section id="o-projeto" className={styles.section} aria-labelledby="o-projeto-titulo">
       <div className={`container ${styles.overview}`}>
@@ -13,7 +19,7 @@ export function ProjectOverview({ content }: { content: JornadasContent["overvie
             <p key={text}>{text}</p>
           ))}
         </div>
-        <OverviewPhotos />
+        <ImplementationFlow content={flow} />
       </div>
     </section>
   );

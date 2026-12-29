@@ -1,6 +1,6 @@
 "use client";
 import { useSearchParams } from "next/navigation";
-import type { KeyboardEvent, ReactNode } from "react";
+import { useEffect, type KeyboardEvent, type ReactNode } from "react";
 import { categories, type CategoryId } from "@/data/formations";
 import { filledSections, type InstitutionalContent } from "@/lib/institutional";
 import { nextTab } from "@/lib/tabs";
@@ -17,6 +17,12 @@ export function CategoryTabs({
   content: Record<Exclude<CategoryId, "jornadas">, InstitutionalContent>;
 }) {
   const requested = useSearchParams().get("aba");
+  // As abas aparecem depois do Suspense: se o Next rolou antes delas existirem, a âncora pedida
+  // (ex.: "Detalhes" de Nossas formações, #jornada-paz) é levada à vista aqui.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (id) document.getElementById(id)?.scrollIntoView({ block: "start" });
+  }, []);
   const selected = categories.find((item) => item.id === requested) ?? categories[0];
   const select = (id: CategoryId) =>
     window.history.replaceState(null, "", `?aba=${id}`);

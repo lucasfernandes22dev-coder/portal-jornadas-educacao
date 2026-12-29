@@ -16,6 +16,8 @@ export type Picture = {
 };
 
 export type Institution = {
+  /** Usado enquanto não houver logomarca. */
+  icon: StepIcon;
   acronym: string;
   name: string;
   /** Responsabilidades e logomarca: somente as confirmadas pela instituição. */
@@ -30,7 +32,8 @@ export type StepIcon =
   | "secretaria"
   | "regionais"
   | "escolas"
-  | "estudantes";
+  | "estudantes"
+  | "diversidade";
 /** Pilar da formação ou etapa do fluxo de implementação. */
 export type Step = { icon: StepIcon; title: string; text: string };
 
@@ -94,21 +97,41 @@ export type Material = {
   file?: { href: string; type: string; bytes: number; pages?: number };
 };
 
+/** Informação curta de uma jornada (ex.: Público). Sem `value`, aparece como pendente. */
+export type ThemeFact = { label: string; value: string };
+export type ThemeItem = { formationId: FormationId; text: string; facts: ThemeFact[] };
+
 export type JornadasContent = {
   hero: { title: string; text: string; action: string };
   overview: Heading & { paragraphs: string[] };
-  /** Cartões das formações na página inicial; usam as formações e os textos de `themes`. */
-  formations: Heading & { action: string };
+  /**
+   * Cartões das formações na página inicial; usam as formações, os textos e as informações de
+   * `themes`. `pending` aparece no lugar de uma informação ainda sem valor.
+   */
+  formations: Heading & { action: string; pending: string };
   pillars: Heading & { items: Step[] };
   flow: Heading & { items: Step[] };
   indicators: Heading & { items: Indicator[]; breakdowns: Breakdown[] };
   timeline: Heading & { items: Milestone[] };
-  themes: Heading & { items: { formationId: FormationId; text: string }[] };
+  /** Mapa de Alcance; os números vêm de src/data/institutional/mapa-municipios.json. */
+  reach: Heading & { source: string };
+  themes: Heading & { items: ThemeItem[] };
   evaluations: Heading & { items: Evaluation[]; testimonials: Testimonial[] };
   gallery: Heading & { photos: Photo[] };
   materials: Heading & { items: Material[] };
-  closing: Heading & { text: string; institutions: Institution[] };
+  /** `values` completa a última frase de `text`. */
+  commitment: Heading & { text: string; values: string[]; institutions: Institution[] };
+  /** Suporte e Dúvidas; `action` fica desativada até existir a central de atendimento. */
+  support: Heading & {
+    text: string;
+    action: string;
+    note: string;
+    topics: { title: string; text: string }[];
+  };
 };
+
+/** Âncora de cada formação nas Temáticas Transversais da página Jornada. */
+export const themeAnchor = (formationId: string) => `jornada-${formationId}`;
 
 export const formatNumber = (value: number) => value.toLocaleString("pt-BR");
 

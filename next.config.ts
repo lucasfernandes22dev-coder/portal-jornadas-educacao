@@ -30,7 +30,7 @@ const config: NextConfig = {
   images: { qualities: [75, 90] },
   // Dados operacionais são provisionados em execução, nunca junto do pacote da aplicação.
   outputFileTracingExcludes: {
-    "/*": ["./.local/**/*", "./tmp/**/*", "./temp/**/*", "./referencias/**/*", "./Artes das Jornadas/**/*", "./.env*", "./.git/**/*", "./test-results/**/*", "./playwright-report/**/*"],
+    "/*": ["./.local/**/*", "./tmp/**/*", "./temp/**/*", "./referencias/**/*", "./Artes das Jornadas/**/*", "./Dados das Formações/**/*", "./.env*", "./.git/**/*", "./test-results/**/*", "./playwright-report/**/*"],
   },
   async headers() {
     return [

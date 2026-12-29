@@ -12,6 +12,8 @@ Cópias em WebP, com até 1400 px, cores convertidas para sRGB e sem metadados (
 
 `auditorio.webp` mostra participantes reconhecíveis: confirmar a autorização de uso de imagem antes de publicar o portal.
 
+**Fora de uso desde 28/12/2026**: a pedido do usuário, a Visão geral passou a mostrar números e lugares das formações no lugar destas três fotos. Os arquivos continuam aqui para reúso; nenhum componente os importa.
+
 ## Galeria da Nossa Trajetória — 18/12/2026
 
 22 fotos indicadas pelo usuário, na pasta `Artes das Jornadas/Fotos das Formações Anos/Fotos da Tela Galeria Inicial/` (PNG 2000 × 1414, sem o arquivo 11), para o carrossel da seção Uma história de transformação. Os originais ficam fora do git.

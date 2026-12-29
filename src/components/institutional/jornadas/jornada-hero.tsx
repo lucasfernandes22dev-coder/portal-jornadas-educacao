@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { GefdpSignatureWhite } from "@/components/brand-assets";
 import { JourneyBrand } from "@/components/journey-brand";
 import type { FormationId } from "@/data/formations";
 import type { JornadasContent } from "@/lib/jornadas-content";
@@ -46,6 +47,12 @@ export function JornadaHero({
           <JourneyBrand />
           <SealPicker themes={themes} />
         </div>
+      </div>
+      {/* Assinatura institucional centralizada sobre as ondas, abaixo do cartão. */}
+      <div className={`container ${styles.heroSignature}`}>
+        <span className={styles.signaturePill}>
+          <GefdpSignatureWhite />
+        </span>
       </div>
     </section>
   );

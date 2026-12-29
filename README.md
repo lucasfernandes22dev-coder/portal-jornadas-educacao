@@ -6,6 +6,8 @@ O portal passa a reunir três categorias: Jornadas Formativas, Formação de Lid
 
 As cores do portal acompanham a jornada: as do evento aberto exibido na home ou, sem inscrições abertas, as do selo escolhido na abertura. Variáveis em `src/app/portal-theme.css` e regras em `src/lib/portal-theme.ts`.
 
+O **Mapa de Alcance** da home usa a planilha de `Dados das Formações/` (fora do Git). Depois de alterá-la, rode `node scripts/gerar-mapa-escolas.mjs` com internet, pois o contorno dos municípios vem do IBGE.
+
 ## Segurança, desempenho e pacote visual 1 — 14/12/2026
 
 Na branch `melhorias/seguranca-desempenho-visual` (sem commit, aguardando aprovação): limites de login que não bloqueiam o portal inteiro, CSP/Permissions-Policy, proteções condicionadas a `PORTAL_ORIGIN` para uma futura implantação, ocupação pública agregada sem dados pessoais, cache das artes publicadas e botões em pílula/títulos em caixa alta/texto arroxeado. O uso local e as contas de teste abaixo não mudam. Variáveis novas e opcionais: `PORTAL_CLIENT_IP_HEADER` (cabeçalho do proxy confiável com o IP do cliente). Detalhes em [CHANGELOG](docs/CHANGELOG.md) e [DESIGN](docs/DESIGN.md).

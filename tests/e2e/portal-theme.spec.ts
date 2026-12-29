@@ -9,8 +9,11 @@ const rgb = (hex: string) =>
   `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ")})`;
 const purple = rgb("#533A91");
 const portal = (page: Page) => page.locator(".portal-theme");
+// Os cartões de Nossas formações têm os mesmos nomes: o selo é procurado no seu grupo.
 const seal = (page: Page, id: FormationId) =>
-  page.getByRole("button", { name: formationOf(id).title, exact: true });
+  page
+    .getByRole("group", { name: "Cores do portal por jornada" })
+    .getByRole("button", { name: formationOf(id).title, exact: true });
 const expectTheme = (page: Page, theme: string) =>
   expect(portal(page)).toHaveAttribute("data-portal-theme", theme);
 async function expectAccessible(page: Page, label: string) {
@@ -86,6 +89,12 @@ test("selos: cada jornada aplica suas cores, sem tocar em selos e textos", async
     for (const element of ["#o-projeto h2", ".header-logo", "main .journey-brand"])
       await expect(page.locator(element)).toHaveCSS("color", tone);
     expect(await sealColors()).toEqual(originalSeals);
+    // O símbolo do cabeçalho passa a ser o da formação em destaque.
+    await expect(page.locator(".header-mark")).toHaveAttribute("data-journey", id);
+    await expect(page.locator(".header-mark")).toHaveAttribute(
+      "title",
+      `Formação em destaque: ${formationOf(id).title}`,
+    );
     await expectAccessible(page, id);
     await capture(id);
   }
@@ -96,6 +105,7 @@ test("selos: cada jornada aplica suas cores, sem tocar em selos e textos", async
   await page.getByRole("button", { name: "Restaurar cores institucionais" }).click();
   await expectTheme(page, "institucional");
   await expect(button).toHaveCSS("background-color", purple);
+  await expect(page.locator(".header-mark")).not.toHaveAttribute("data-journey");
   expect(await page.locator("main").innerText()).toBe(text);
 });
 

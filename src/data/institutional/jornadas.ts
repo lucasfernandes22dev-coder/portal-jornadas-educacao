@@ -1,21 +1,35 @@
-import type { Institution, JornadasContent } from "@/lib/jornadas-content";
+import type { Institution, JornadasContent, ThemeFact } from "@/lib/jornadas-content";
 /**
  * Fonte única das Jornadas Formativas: `themes` aparece em Como Funciona e o restante na página
  * inicial, conforme docs/ESPECIFICACAO_HOME_JORNADAS.md. Listas vazias ficam ocultas na página pública:
  * preencher somente com números, resultados, fotos e documentos oficiais.
  */
 const see: Institution = {
+  icon: "secretaria",
   acronym: "SEE/PB",
   name: "Secretaria de Estado da Educação",
 };
 const gefdp: Institution = {
+  icon: "formacao",
   acronym: "GEFDP",
   name: "Gerência Executiva de Formação e Desenvolvimento dos Profissionais da Educação",
 };
 const semdh: Institution = {
+  icon: "diversidade",
   acronym: "SEMDH",
   name: "Secretaria da Mulher e da Diversidade Humana",
 };
+
+/**
+ * Informações de cada jornada no cartão aberto de Nossas formações. Preencher `value` somente com
+ * dados oficiais; vazio, aparece como "A definir".
+ */
+const pendingFacts = (): ThemeFact[] => [
+  { label: "Público", value: "" },
+  { label: "Carga horária", value: "" },
+  { label: "Modalidade", value: "" },
+  { label: "Período", value: "" },
+];
 
 export const jornadasContent: JornadasContent = {
   // A logo ao lado já traz o nome do projeto; o texto não o repete.
@@ -33,12 +47,14 @@ export const jornadasContent: JornadasContent = {
       "A proposta fortalece o papel da escola na construção de uma sociedade mais inclusiva, diversa e comprometida com o respeito às diferenças, promovendo espaços de reflexão, aprendizagem e transformação das práticas pedagógicas.",
     ],
   },
-  // As quatro formações vêm de `themes` (ordem e textos); "Detalhes" leva a cada uma em Como Funciona.
+  // As quatro formações vêm de `themes` (ordem, textos e informações); "Detalhes" leva a cada uma
+  // na página Jornada.
   formations: {
     eyebrow: "JORNADAS FORMATIVAS",
     title: "Nossas formações",
-    intro: "Quatro temáticas transversais, cada uma com sua identidade, para transformar o cotidiano das escolas.",
+    intro: "Quatro temáticas transversais, cada uma com sua identidade, para transformar o cotidiano das escolas. Escolha uma para conhecer.",
     action: "Detalhes",
+    pending: "A definir",
   },
   // Organização editorial da metodologia descrita na cartilha; não é classificação normativa.
   pillars: {
@@ -124,6 +140,15 @@ export const jornadasContent: JornadasContent = {
       { year: 2027, title: "", text: "" },
     ],
   },
+  // Mapa após as fotos; os dados saem da planilha da equipe por scripts/gerar-mapa-escolas.mjs.
+  reach: {
+    eyebrow: "NOSSO ALCANCE",
+    title: "Mapa de Alcance da Jornada Formativa",
+    intro:
+      "Acompanhe a quantidade de escolas em cada município da Paraíba.",
+    source:
+      "Fontes: planilha “Escolas da Paraíba”, da equipe de formação; limites municipais do IBGE.",
+  },
   themes: {
     eyebrow: "TEMÁTICAS TRANSVERSAIS",
     title: "Diferentes temáticas, um mesmo propósito",
@@ -131,18 +156,22 @@ export const jornadasContent: JornadasContent = {
       {
         formationId: "sustentavel",
         text: "Educação ambiental, sustentabilidade e responsabilidade socioambiental no contexto escolar.",
+        facts: pendingFacts(),
       },
       {
         formationId: "antirracista",
         text: "Valorização da diversidade, promoção da equidade racial e enfrentamento ao racismo no ambiente educacional.",
+        facts: pendingFacts(),
       },
       {
         formationId: "paz",
         text: "Fortalecimento do diálogo, do respeito, da convivência e da construção de ambientes escolares acolhedores.",
+        facts: pendingFacts(),
       },
       {
         formationId: "mulher",
         text: "Conscientização, prevenção e desenvolvimento de práticas educacionais voltadas ao enfrentamento da violência contra a mulher.",
+        facts: pendingFacts(),
       },
     ],
   },
@@ -162,9 +191,30 @@ export const jornadasContent: JornadasContent = {
     title: "Para baixar e consultar",
     items: [],
   },
-  closing: {
+  // Logo abaixo das fotos da trajetória, a pedido do usuário (29/12/2026).
+  commitment: {
+    eyebrow: "REALIZAÇÃO INSTITUCIONAL",
     title: "Compromisso com a educação paraibana",
-    text: "A Jornada Formativa Educação sem Barreiras reafirma o compromisso com uma formação continuada e qualificada dos profissionais da educação, fortalecendo a escola como espaço de aprendizagem, transformação social, inclusão e respeito à diversidade.",
+    text: "A Jornada Formativa Educação sem Barreiras reafirma o compromisso com uma formação continuada e qualificada dos profissionais da educação, fortalecendo a escola como espaço de:",
+    values: ["Aprendizagem", "Transformação social", "Inclusão", "Respeito à diversidade"],
     institutions: [see, gefdp, semdh],
+  },
+  // No lugar de "Sobre o Portal", a pedido do usuário (29/12/2026).
+  support: {
+    eyebrow: "FALE COM A EQUIPE",
+    title: "Suporte e Dúvidas",
+    text: "Entre em contato com o suporte para tirar dúvidas sobre o portal e sobre as formações.",
+    action: "Falar com o suporte",
+    note: "Em breve: central de atendimento em página própria, com número de protocolo para acompanhar cada solicitação.",
+    topics: [
+      {
+        title: "Parte técnica",
+        text: "Acesso, senha, inscrições e funcionamento das telas do portal.",
+      },
+      {
+        title: "Parte pedagógica",
+        text: "Temáticas das jornadas, programação das formações e práticas nas escolas.",
+      },
+    ],
   },
 };

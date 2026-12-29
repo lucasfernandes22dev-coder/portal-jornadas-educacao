@@ -1,0 +1,129 @@
+/* Mapa de Alcance: título, total e município da vez à esquerda; silhueta lisa à direita. */
+/* Seção mais baixa que as demais, a pedido do usuário; classe dobrada para valer sobre .section. */
+.compact.compact {
+  padding-block: 72px;
+}
+.compact > :global(.container) {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-rows: auto auto 1fr auto;
+  column-gap: 72px;
+}
+.compact.compact header {
+  margin-bottom: 24px;
+}
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.total strong {
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 3.6vw, 3rem);
+  line-height: 1;
+  color: var(--purple);
+}
+.map {
+  grid-area: 1 / 2 / 4 / 3;
+  align-self: center;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+/* O contorno da mesma cor esconde as divisas entre os municípios. */
+.map path {
+  fill: var(--portal-tint-strong);
+  stroke: var(--portal-tint-strong);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+}
+/* Cada município entra com uma transição curta de opacidade. */
+.active,
+.figure {
+  animation: troca 0.4s ease-out;
+}
+@keyframes troca {
+  from {
+    opacity: 0;
+  }
+}
+.active {
+  pointer-events: none;
+}
+.map .gre {
+  --gre: color-mix(in srgb, var(--portal-primary-text) 38%, white);
+  fill: var(--gre);
+  stroke: var(--gre);
+}
+.map .city {
+  fill: var(--portal-primary-text);
+  stroke: var(--portal-primary-text);
+  filter: drop-shadow(
+    0 3px 8px color-mix(in srgb, var(--portal-primary-text) 60%, transparent)
+  );
+}
+/* Altura reservada para nomes de duas linhas: nada muda de lugar ao trocar de município. */
+.figure {
+  display: flex;
+  flex-direction: column;
+  min-height: 226px;
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid var(--portal-tint-strong);
+}
+.figure p {
+  margin: 0;
+}
+.figure > :global(.eyebrow) {
+  color: var(--portal-eyebrow);
+}
+.figure h3 {
+  margin-top: 8px;
+  font-size: clamp(1.5rem, 2vw, 1.8rem);
+  overflow-wrap: break-word;
+}
+.figure .value {
+  margin-top: 12px;
+  font-family: var(--font-title);
+  font-size: clamp(3.4rem, 5vw, 4.4rem);
+  line-height: 1.05;
+  color: var(--purple);
+}
+.figure .unit {
+  margin-top: 6px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--portal-muted);
+}
+.source {
+  grid-column: 1 / -1;
+  margin-top: 24px;
+  font-size: 0.75rem;
+  color: var(--portal-muted);
+}
+@media (max-width: 800px) {
+  .compact.compact {
+    padding-block: 56px;
+  }
+  .compact > :global(.container) {
+    display: block;
+  }
+  .map {
+    margin-top: 20px;
+  }
+  .figure {
+    min-height: 170px;
+    margin-top: 20px;
+    padding-top: 0;
+    border-top: 0;
+  }
+}

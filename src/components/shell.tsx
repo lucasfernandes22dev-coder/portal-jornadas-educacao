@@ -3,7 +3,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, UserRound, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { JourneyBrand } from "./journey-brand";
+import { JourneyBrand, JourneyMark } from "./journey-brand";
+import { ThemeSymbol } from "./theme-symbol";
+import { formationOf, type FormationId } from "@/data/formations";
+import { contact } from "@/data/institutional/contact";
 import { GefdpLogo } from "./brand-assets";
 import { usePortal } from "./portal-provider";
 import { usePortalTheme } from "./portal-theme";
@@ -14,14 +17,15 @@ export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const { account, clearAccount, refresh } = usePortal();
-  const { preference, choose } = usePortalTheme();
+  const { theme, preference, choose } = usePortalTheme();
+  // O símbolo do cabeçalho mostra a formação cujas cores estão na tela.
+  const featured = theme === "institucional" ? null : formationOf(theme).title;
   // Na abertura da home o botão fica junto aos selos; formações e eventos têm cores próprias.
   const restorable = preference && !/^\/($|(formacoes|eventos)\/.)/.test(pathname);
   const profile = account && !account.mustChange ? account : null;
   const links = [
     { href: "/", label: "Início" },
-    { href: "/#sobre", label: "Sobre o Portal" },
-    { href: "/como-funciona", label: "Como Funciona" },
+    { href: "/como-funciona", label: "Jornada" },
     { href: "/eventos", label: "Eventos" },
   ];
   return (
@@ -34,9 +38,22 @@ export function Shell({ children }: { children: ReactNode }) {
           className={`container header-inner${profile ? ` ${profileStyles.header}` : ""}`}
         >
           <Link href="/" className="header-logo">
-            <JourneyBrand />
+            <JourneyBrand
+              mark={
+                // A chave refaz o símbolo a cada troca de cor, com uma entrada suave.
+                <span
+                  key={theme}
+                  className={`header-mark theme-${theme}`}
+                  data-journey={featured ? theme : undefined}
+                  title={featured ? `Formação em destaque: ${featured}` : undefined}
+                >
+                  {featured ? <ThemeSymbol theme={theme as FormationId} /> : <JourneyMark />}
+                </span>
+              }
+            />
             <span className="sr-only"> — início do portal</span>
           </Link>
+          {featured && <span className="sr-only">Formação em destaque: {featured}</span>}
           <button
             className="icon-button mobile-toggle"
             aria-label={open ? "Fechar menu" : "Abrir menu"}
@@ -105,15 +122,36 @@ export function Shell({ children }: { children: ReactNode }) {
             <div className="footer-signature">
               <GefdpLogo />
             </div>
-            <p className="small">
-              Secretaria de Estado da Educação da Paraíba
+          </div>
+          <div className="footer-office">
+            <p className="footer-title">{contact.government}</p>
+            <p>
+              {contact.secretariat}
               <br />
-              Gerência Executiva de Formação e Desenvolvimento
-              <br />
-              dos Profissionais da Educação · GEFDP
+              <strong>{contact.department}</strong>
             </p>
+            <address>
+              {contact.address.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
+              <a href={contact.site.href}>{contact.site.label}</a>
+            </address>
+          </div>
+          <div>
+            <p className="footer-title">Fale Conosco</p>
+            <dl className="footer-contact">
+              {contact.channels.map((channel) => (
+                <div key={channel.name}>
+                  <dt>{channel.name}</dt>
+                  <dd>
+                    <a href={channel.href}>{channel.label}</a>
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
           <nav aria-label="Navegação do rodapé">
+            <p className="footer-title">Acesso rápido</p>
             <Link href="/eventos">Agenda de eventos</Link>
             <Link href="/participante">Participante · demonstração</Link>
             <Link href="/admin">Administração · demonstração</Link>

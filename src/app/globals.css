@@ -89,7 +89,6 @@ h1,
 h2,
 .theme-card h3 > strong,
 .art-caption strong,
-.overview-grid strong,
 .stats-grid strong,
 .account-summary strong {
   font-family: var(--font-title);
@@ -361,9 +360,39 @@ svg {
 .header-logo .journey-brand {
   gap: 10px;
 }
-.header-logo .journey-brand > svg {
+/* Símbolo do cabeçalho: o da Jornada nas cores institucionais; com uma jornada em destaque,
+   o símbolo dela num círculo da sua cor, como nos selos. */
+.header-mark {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.header-mark > svg {
   width: 36px;
   height: 38px;
+}
+.header-mark[data-journey] {
+  background: var(--seal-color);
+  color: var(--seal-symbol, #ffffff);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px var(--seal-color);
+}
+.header-mark[data-journey] > svg {
+  width: 26px;
+  height: 26px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .header-mark {
+    animation: header-mark-in 0.45s ease-out both;
+  }
+}
+@keyframes header-mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-25deg);
+  }
 }
 .header-logo .journey-wordmark > span {
   font-size: 0.82rem;
@@ -506,8 +535,8 @@ svg {
 .section {
   padding-block: 72px;
 }
-/* Últimas seções da página inicial. */
-.section:is(.about-section, .support) {
+/* Última seção da página inicial. */
+.section.support {
   padding-block: 104px;
 }
 .gefdp-logo {
@@ -525,6 +554,22 @@ svg {
   height: auto;
   left: calc(-765 / 6459 * 100%);
   top: calc(-1227 / 920 * 100%);
+}
+/* Assinatura branca: o PNG mede 1600 × 400; o conteúdo ocupa (20, 152)–(1580, 250). */
+.gefdp-signature-white {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1560 / 98;
+  overflow: hidden;
+}
+.gefdp-signature-white img {
+  position: absolute;
+  width: calc(1600 / 1560 * 100%);
+  max-width: none;
+  height: auto;
+  left: calc(-20 / 1560 * 100%);
+  top: calc(-152 / 98 * 100%);
 }
 .footer-signature {
   width: 390px;
@@ -725,46 +770,6 @@ svg {
   margin-top: auto;
   padding-top: 22px;
 }
-.about-section {
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 90px;
-  align-items: center;
-}
-.about-section h2 {
-  margin-top: 18px;
-}
-.about-section .text-link {
-  margin-top: 20px;
-}
-.overview-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  background: var(--canvas);
-  border: 1px solid var(--line);
-  padding: 32px;
-  border-radius: 16px;
-  box-shadow: var(--shadow);
-  gap: 24px;
-}
-.overview-grid strong {
-  font-size: 3.5rem;
-  display: block;
-  line-height: 1.2;
-  letter-spacing: -0.07em;
-}
-.overview-grid span {
-  font-size: 0.875rem;
-  color: var(--muted);
-}
-.overview-grid p {
-  grid-column: 1/-1;
-  font-size: 0.75rem;
-  color: var(--muted);
-  border-top: 1px solid #d9d7e2;
-  padding-top: 20px;
-  margin: 0;
-}
 .info-card {
   border: 1px solid var(--line);
   padding: 30px;
@@ -806,13 +811,71 @@ svg {
   padding-top: 50px;
 }
 .footer-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 40px;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) auto auto;
+  gap: 40px 56px;
   padding-bottom: 40px;
 }
 .footer p {
   color: #d2d0df;
+}
+.footer .footer-title {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: white;
+}
+.footer-office {
+  font-size: 0.875rem;
+}
+.footer-office p {
+  margin: 0;
+  font-size: inherit;
+  line-height: 1.6;
+}
+.footer-office strong {
+  color: white;
+}
+.footer-office address {
+  display: grid;
+  justify-items: start;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #4b4a5c;
+  font-style: normal;
+  line-height: 1.7;
+  color: #d2d0df;
+}
+.footer-office a,
+.footer-contact a {
+  font-weight: 700;
+  color: white;
+  overflow-wrap: anywhere;
+}
+.footer-office a:hover,
+.footer-contact a:hover {
+  text-decoration: underline;
+}
+.footer-contact {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  font-size: 0.875rem;
+}
+.footer-contact dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #d2d0df;
+}
+.footer-contact dd {
+  margin: 4px 0 0;
+}
+@media (max-width: 1100px) {
+  .footer-top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .footer nav {
   display: grid;
@@ -1287,9 +1350,6 @@ td a:hover {
     grid-template-columns: 1fr 1fr;
     gap: 12px;
   }
-  .about-section {
-    gap: 40px;
-  }
   .filter-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -1365,10 +1425,9 @@ td a:hover {
   .section {
     padding-block: 50px;
   }
-  .section:is(.about-section, .support) {
+  .section.support {
     padding-block: 72px;
   }
-  .about-section,
   .support {
     grid-template-columns: 1fr;
     gap: 32px;
@@ -1465,7 +1524,9 @@ td a:hover {
   .info-card {
     padding: 24px;
   }
-  .footer-top,
+  .footer-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .footer-bottom {
     flex-direction: column;
   }
@@ -1524,9 +1585,6 @@ td a:hover {
   .reset-panel {
     flex-direction: column;
     align-items: start;
-  }
-  .overview-grid {
-    padding: 24px;
   }
   .registration-card {
     padding: 20px;

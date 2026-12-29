@@ -1,6 +1,7 @@
 import {
   Building2,
   ClipboardCheck,
+  HeartHandshake,
   MapPinned,
   MessagesSquare,
   Presentation,
@@ -20,6 +21,7 @@ const icons: Record<IconName, LucideIcon> = {
   regionais: MapPinned,
   escolas: School,
   estudantes: Users,
+  diversidade: HeartHandshake,
 };
 export function StepIcon({ name, size = 28 }: { name: IconName; size?: number }) {
   const Icon = icons[name];
