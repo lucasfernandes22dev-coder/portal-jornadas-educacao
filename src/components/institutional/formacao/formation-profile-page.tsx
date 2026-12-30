@@ -2,20 +2,15 @@
 import { useState } from "react";
 import { categoryOf, type Formation } from "@/data/formations";
 import {
-  editionEvaluations,
   editionIndicators,
   profileMaterials,
-  profileSections,
   publishedEditions,
   type FormationProfile,
 } from "@/lib/formation-content";
 import { openEvents } from "@/lib/highlights";
-import { FormationBar } from "../../formation-bar";
-import { JourneyBrand } from "../../journey-brand";
-import { OpenEditions } from "../../open-editions";
 import { usePortal } from "../../portal-provider";
+import { ThemeSeal } from "../../theme-seal";
 import { Breadcrumb } from "../../ui";
-import { EvaluationResults } from "../jornadas/evaluation-results";
 import { InstitutionalCommitment } from "../jornadas/institutional-commitment";
 import { JourneyIndicators } from "../jornadas/journey-indicators";
 import { Section } from "../jornadas/section";
@@ -32,7 +27,7 @@ const SOON = "Inscrições em breve";
 
 /**
  * Página própria de uma formação com conteúdo fornecido pela equipe. Conteúdo permanente e edições
- * vêm de `profile`; as inscrições, dos eventos da base. O ano escolhido no histórico define os
+ * vêm de `profile`; a inscrição, na abertura, dos eventos da base. O ano escolhido no histórico define os
  * resultados e as avaliações; a galeria tem a própria escolha de ano.
  */
 export function FormationProfilePage({
@@ -52,28 +47,24 @@ export function FormationProfilePage({
   const category = categoryOf(formation.id);
   return (
     <div className={`formation-page theme-${formation.id} ${styles.profile}`}>
-      <FormationBar
-        formation={formation}
-        sections={profileSections(profile, edition)}
-        open={open}
-        soonLabel={SOON}
-      />
       <div className="container">
         <Breadcrumb
           parent={{ href: `/como-funciona?aba=${category.id}`, label: "Jornadas" }}
           current={formation.title}
         />
       </div>
-      <FormationHero formation={formation} tagline={profile.tagline} open={open} soonLabel={SOON} />
+      <FormationHero
+        formation={formation}
+        tagline={profile.tagline}
+        intro={profile.intro}
+        open={open}
+        soonLabel={SOON}
+      />
       <Section
         id="sobre"
         heading={profile.about}
         className={styles.about}
-        headingExtra={
-          <p className={styles.aboutBrand}>
-            <JourneyBrand />
-          </p>
-        }
+        headingExtra={<ThemeSeal theme={formation.id} size={208} />}
       >
         <div className={styles.aboutText}>
           {profile.about.paragraphs.map((text) => (
@@ -93,20 +84,19 @@ export function FormationProfilePage({
       {edition && (
         <>
           <Section id="edicoes" heading={profile.history} tone="purple">
-            <EditionHistory editions={editions} selected={edition} onSelect={setYear} />
+            <EditionHistory
+              editions={editions}
+              selected={edition}
+              onSelect={setYear}
+              evaluationHeading={profile.evaluations}
+              theme={formation.id}
+            />
           </Section>
           <JourneyIndicators
             content={{
               ...profile.results,
               items: editionIndicators(edition),
               breakdowns: edition.breakdowns ?? [],
-            }}
-          />
-          <EvaluationResults
-            content={{
-              ...profile.evaluations,
-              items: editionEvaluations(edition),
-              testimonials: [],
             }}
           />
         </>
@@ -116,9 +106,6 @@ export function FormationProfilePage({
         groupByYear
         content={{ ...profile.materials, items: profileMaterials(profile.editions) }}
       />
-      <Section id="inscricoes" heading={profile.registrations} tone="canvas">
-        <OpenEditions open={open} />
-      </Section>
       <InstitutionalCommitment content={profile.commitment} />
     </div>
   );

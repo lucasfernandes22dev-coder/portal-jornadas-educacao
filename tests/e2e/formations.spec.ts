@@ -159,8 +159,6 @@ test("Jornadas: três abas por clique, teclado e endereço levam às oito forma�
 
   for (const id of [
     "paz",
-    "antirracista",
-    "mulher",
     "diretores",
     "gerencias-regionais",
     "lingua-inglesa",
@@ -222,13 +220,16 @@ test("página da formação: cabeçalho fixo, identidade e escolha entre ediçõ
   );
   // Uma única edição aberta dispensa a escolha.
   await page.goto("/formacoes/antirracista");
-  await expect(bar.getByRole("link", { name: "Inscrever-se" })).toHaveAttribute(
+  await expect(page.locator("#apresentacao").getByRole("link", { name: "Inscrever-se" })).toHaveAttribute(
     "href",
     "/entrar?proximo=%2Feventos%2Fpraticas-antirracistas",
   );
   // Evento lotado não dá acesso à inscrição.
   await page.goto("/formacoes/mulher");
-  await expect(bar.getByText("Em breve", { exact: true })).toBeVisible();
+  await expect(
+    page.locator("#apresentacao").getByText("Inscrições em breve", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Inscrever-se" })).toHaveCount(0);
 });
 
 test("Escola Sustentável: seções, inscrição, cartilha e blocos sem conteúdo ocultos", async ({
@@ -238,7 +239,8 @@ test("Escola Sustentável: seções, inscrição, cartilha e blocos sem conteúd
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Escola Sustentável");
   await expect(page.getByText("Educar no presente. Transformar o futuro.")).toBeVisible();
   await expect(page.getByRole("img", { name: /^Arte oficial/ })).toHaveCount(0);
-  await expect(page.locator("#sobre header .journey-brand")).toHaveText(/Jornada Formativa Educação Sem Barreiras/);
+  await expect(page.locator("#sobre header h2 + .theme-seal.theme-sustentavel")).toBeVisible();
+  await expect(page.locator("#sobre .journey-brand")).toHaveCount(0);
   await expect(page.locator("main h2:not(dialog h2)")).toHaveText([
     "Conheça a Escola Sustentável",
     "Objetivos da formação",
@@ -247,36 +249,45 @@ test("Escola Sustentável: seções, inscrição, cartilha e blocos sem conteúd
     "Histórico das edições",
     "Galeria de fotos",
     "Cartilhas e materiais pedagógicos",
-    "Inscrições",
     "Realização institucional",
   ]);
-  for (const id of ["numeros", "avaliacoes"])
+  for (const id of ["numeros", "inscricoes"])
     await expect(page.locator(`#${id}`)).toHaveCount(0);
   // Edições de 2024 e 2026, a mais recente primeiro à vista.
   const history = page.locator("#edicoes");
   await expect(history.getByRole("tab")).toHaveText(["2024", "2026"]);
   await expect(history).toContainText("Consumo, descarte e cultura ambiental");
+  // Avaliação de 2026: respondentes em destaque e três notas, na escala de 0 a 10.
+  // No mesmo painel da edição.
+  const ratings = history.getByRole("tabpanel").locator("#avaliacoes");
+  await expect(ratings.getByRole("heading", { level: 3 })).toHaveText(
+    "A formação na visão dos participantes",
+  );
+  await expect(ratings).toContainText("QUEM PARTICIPA, AVALIA");
+  await expect(ratings).toContainText("383 participantes responderam à avaliação");
+  await expect(ratings.locator("dt")).toHaveText([
+    "Satisfação geral do evento",
+    "Média pedagógica",
+    "Média logística",
+  ]);
+  await expect(ratings.locator("dd")).toHaveText(["9,45de 0 a 10", "9,46de 0 a 10", "9,19de 0 a 10"]);
+  expect(
+    await ratings
+      .locator("dd > span > span")
+      .evaluateAll((bars) => bars.map((bar) => (bar as HTMLElement).style.width)),
+  ).toEqual(["94.5%", "94.6%", "91.9%"]);
+  await history.screenshot({ path: `tmp/sustentavel-avaliacao-${info.project.name}.png` });
   await history.getByRole("tab", { name: "2024" }).click();
+  await expect(ratings).toHaveCount(0);
   await expect(history.getByRole("tabpanel")).toContainText("Edição realizada em 2024");
   await expect(history).not.toContainText("Consumo, descarte");
   await expect(page.locator("#praticas img")).toHaveCount(0);
   await expect(page.locator("#realizacao")).toContainText("Universidade Federal da Paraíba (UFPB)");
 
-  // Todo atalho da barra leva a uma seção existente, abaixo da barra fixa.
-  const bar = page.locator(".formation-bar");
-  const links = bar.getByRole("navigation").getByRole("link");
-  await expect(links).toHaveCount(10);
-  for (const link of await links.all())
-    await expect(page.locator((await link.getAttribute("href"))!)).toHaveCount(1);
-  await links.filter({ hasText: "Materiais" }).click();
-  await expect(page).toHaveURL(/#materiais$/);
-  await expect
-    .poll(async () => {
-      const header = (await bar.boundingBox())!;
-      const title = (await page.locator("#materiais-titulo").boundingBox())!;
-      return title.y >= header.y + header.height && title.y < page.viewportSize()!.height;
-    })
-    .toBe(true);
+  // Sem a barra de atalhos; o cabeçalho do portal e a trilha continuam.
+  await expect(page.locator(".formation-bar")).toHaveCount(0);
+  await expect(page.locator(".site-header")).toBeVisible();
+  await expect(page.locator(".breadcrumb")).toBeVisible();
 
   const materials = page.locator("#materiais");
   await expect(materials).toContainText("PDF · 3,3 MB · 33 páginas");
@@ -335,11 +346,11 @@ test("Escola Sustentável: seções, inscrição, cartilha e blocos sem conteúd
   await expect(year("2026")).toHaveAttribute("aria-selected", "true");
   await expect(carousel).toContainText("Foto 1 de 11:");
 
-  // Exemplo aberto da base: inscrição na barra e na abertura.
+  // Exemplo aberto da base: inscrição na abertura.
   const target = "/entrar?proximo=%2Feventos%2Fterritorios-sustentaveis";
-  for (const area of [bar, page.locator("#apresentacao")])
-    await expect(area.getByRole("link", { name: "Inscrever-se" })).toHaveAttribute("href", target);
-  await expect(page.locator("#inscricoes .event-card")).toHaveCount(1);
+  await expect(
+    page.locator("#apresentacao").getByRole("link", { name: "Inscrever-se" }),
+  ).toHaveAttribute("href", target);
   for (const width of info.project.name === "mobile" ? [320, 390] : [768, 1010, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await expectAccessible(page);
@@ -351,8 +362,140 @@ test("Escola Sustentável: seções, inscrição, cartilha e blocos sem conteúd
   await archiveDemo(page.request);
   await page.reload();
   await expect(page.locator("#apresentacao").getByText("Inscrições em breve", { exact: true })).toBeVisible();
-  await expect(bar.getByText("Inscrições em breve", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Inscrever-se" })).toHaveCount(0);
+});
+
+test("Minha Escola é Antirracista: seções, edição de 2025, galeria, cartilha e inscrição", async ({
+  page,
+}, info) => {
+  await page.goto("/formacoes/antirracista");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Minha Escola é Antirracista");
+  const opening = page.locator("#apresentacao");
+  await expect(opening).toContainText("Educar para a diversidade. Transformar pela equidade.");
+  await expect(opening).toContainText("Construindo uma educação comprometida com a igualdade racial");
+  await expect(page.getByRole("img", { name: /^Arte oficial/ })).toHaveCount(0);
+  await expect(page.locator("#sobre header h2 + .theme-seal.theme-antirracista")).toBeVisible();
+  await expect(page.locator("main h2:not(dialog h2)")).toHaveText([
+    "Conheça a Minha Escola é Antirracista",
+    "Objetivos da formação",
+    "Pilares da educação antirracista",
+    "Educação antirracista na prática escolar",
+    "Histórico das edições",
+    "Galeria de fotos",
+    "Cartilhas e materiais pedagógicos",
+    "Realização e colaboração institucional",
+  ]);
+  for (const id of ["numeros", "avaliacoes", "inscricoes"])
+    await expect(page.locator(`#${id}`)).toHaveCount(0);
+  await expect(page.locator(".formation-bar")).toHaveCount(0);
+  await expect(
+    page.getByRole("img", { name: /Reconhecer, Valorizar e Transformar .* Educação Antirracista/ }),
+  ).toBeVisible();
+  // Uma só edição: o ano aparece em destaque, sem botões.
+  await expect(page.locator("#edicoes")).toContainText("2025");
+  await expect(page.locator("#edicoes, #galeria").getByRole("tab")).toHaveCount(0);
+  await expect(page.locator("#edicoes")).not.toContainText("Eixo temático");
+
+  const carousel = page.getByRole("region", { name: "Fotos da edição de 2025" });
+  await carousel.scrollIntoViewIfNeeded();
+  await expect(carousel.getByRole("button", { name: /^Mostrar foto/ })).toHaveCount(7);
+  await carousel.getByRole("button", { name: "Mostrar foto 7 de 7" }).click();
+  await expect(carousel).toContainText("Foto 7 de 7: Três participantes");
+  await carousel.getByRole("button", { name: "Ver galeria" }).click();
+  await expect(page.getByRole("dialog", { name: "Galeria de fotos" }).getByRole("img")).toHaveCount(7);
+  await page.keyboard.press("Escape");
+
+  const materials = page.locator("#materiais");
+  await expect(materials).toContainText("PDF · 8 MB · 46 páginas");
+  await expect(materials.getByRole("link", { name: /^Visualizar/ })).toHaveAttribute(
+    "href",
+    "/materiais/cartilha-minha-escola-e-antirracista-2025.pdf",
+  );
+  const download = page.waitForEvent("download");
+  await materials.getByRole("link", { name: /^Baixar/ }).click();
+  expect((await download).suggestedFilename()).toBe("cartilha-minha-escola-e-antirracista-2025.pdf");
+  await expect(page.locator("#realizacao")).toContainText("Mulher e da Diversidade Humana (SEMDH)");
+
+  for (const width of info.project.name === "mobile" ? [320, 390] : [768, 1010, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectAccessible(page);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.screenshot({ path: `tmp/antirracista-${width}.png`, fullPage: true });
+  }
+
+  await expect(opening.getByRole("link", { name: "Inscrever-se" })).toBeVisible();
+  await loginAdmin(page.request);
+  await archiveDemo(page.request);
+  await page.reload();
+  await expect(opening.getByText("Inscrições em breve", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Inscrever-se" })).toHaveCount(0);
+});
+
+test("Violência contra a Mulher: seções, avaliação de 2026, galeria e cartilha", async ({ page }, info) => {
+  await page.goto("/formacoes/mulher");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    /^Prevenção e Enfrentamento à Violência contra a Mulher$/i,
+  );
+  const opening = page.locator("#apresentacao");
+  await expect(opening).toContainText("Educar para o respeito. Transformar para proteger.");
+  await expect(opening).toContainText("Fortalecendo o papel da educação na prevenção");
+  await expect(page.getByRole("img", { name: /^Arte oficial/ })).toHaveCount(0);
+  await expect(page.locator("#sobre header h2 + .theme-seal.theme-mulher")).toBeVisible();
+  await expect(page.locator("main h2:not(dialog h2)")).toHaveText([
+    "Conheça a formação",
+    "Objetivos da formação",
+    "Pilares da formação",
+    "Da formação à prática escolar",
+    "Histórico das edições",
+    "Galeria de fotos",
+    "Cartilhas e materiais pedagógicos",
+    "Realização institucional",
+  ]);
+  for (const id of ["numeros", "inscricoes"])
+    await expect(page.locator(`#${id}`)).toHaveCount(0);
+  await expect(page.locator(".formation-bar")).toHaveCount(0);
+  await expect(
+    page.getByRole("img", { name: /Prevenir, Acolher e Enfrentar .* Educação para.o.respeito/ }),
+  ).toBeVisible();
+
+  const history = page.locator("#edicoes");
+  await expect(history).toContainText("2026");
+  await expect(page.locator("#edicoes, #galeria").getByRole("tab")).toHaveCount(0);
+  await expect(history).not.toContainText("Eixo temático");
+  const ratings = history.locator("#avaliacoes");
+  await expect(ratings).toContainText("511 participantes no evento");
+  await expect(ratings).not.toContainText("responderam");
+  await expect(ratings.locator("dd")).toHaveText(["97%", "9,67de 0 a 10", "9,44de 0 a 10"]);
+  await expect(ratings).toContainText("A formação apresentou resultados positivos");
+
+  const carousel = page.getByRole("region", { name: "Fotos da edição de 2026" });
+  await carousel.scrollIntoViewIfNeeded();
+  await expect(carousel.getByRole("button", { name: /^Mostrar foto/ })).toHaveCount(15);
+  await carousel.getByRole("button", { name: "Mostrar foto 15 de 15" }).click();
+  await expect(carousel).toContainText("Foto 15 de 15: Palestrante de casaco vermelho");
+
+  const materials = page.locator("#materiais");
+  for (const text of ["2ª edição", "· 2025", "PDF · 1,3 MB · 28 páginas"])
+    await expect(materials).toContainText(text);
+  const file = "cartilha-prevencao-violencia-contra-a-mulher-2025.pdf";
+  await expect(materials.getByRole("link", { name: /^Visualizar/ })).toHaveAttribute(
+    "href",
+    `/materiais/${file}`,
+  );
+  const download = page.waitForEvent("download");
+  await materials.getByRole("link", { name: /^Baixar/ }).click();
+  expect((await download).suggestedFilename()).toBe(file);
+  await expect(page.locator("#realizacao")).toContainText("SEE/PB");
+  await expect(page.locator("#realizacao")).toContainText("GEFDP");
+
+  // Exemplo lotado da base: sem acesso à inscrição.
+  await expect(opening.getByText("Inscrições em breve", { exact: true })).toBeVisible();
+  for (const width of info.project.name === "mobile" ? [320, 390] : [768, 1010, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectAccessible(page);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.screenshot({ path: `tmp/mulher-${width}.png`, fullPage: true });
+  }
 });
 
 test("agenda separa as três categorias e a gestão filtra por categoria e formação", async ({

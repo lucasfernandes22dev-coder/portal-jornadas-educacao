@@ -1005,20 +1005,203 @@
 }
 
 /* Avaliações */
+/* Avaliação: respondentes à esquerda; a satisfação geral manda na composição, com as demais abaixo. */
 .evaluation {
   display: grid;
-  grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr);
-  gap: 48px;
-  align-items: center;
+  grid-template-columns: minmax(230px, 1fr) minmax(0, 2.8fr);
+  gap: 16px;
 }
-.evaluation + .evaluation,
-.evaluation + .testimonials {
+.evaluationYear > h3 {
+  width: fit-content;
+  margin: 0 0 20px;
+  padding: 8px 20px;
+  color: white;
+  background: var(--portal-ink);
+  border-radius: 999px;
+  font-size: 1rem;
+}
+.evaluationYear + .evaluationYear,
+.evaluationYear + .testimonials {
   margin-top: 40px;
   padding-top: 40px;
   border-top: 1px solid var(--portal-tint-strong);
 }
-.evaluation .indicatorValue {
-  color: var(--purple);
+.respondents {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--portal-on-primary);
+  background: var(--portal-primary);
+  border-radius: 24px;
+  text-align: center;
+}
+.respondentsArt {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: end center;
+  min-height: 84px;
+}
+/* A onda separa a arte do número. */
+.respondentsArt::after {
+  content: "";
+  position: absolute;
+  inset: auto -20% -42px;
+  height: 72px;
+  background: var(--portal-primary);
+  border-radius: 50% 50% 0 0;
+}
+.respondentsArt > :global(.theme-seal) {
+  width: 76px;
+  margin-bottom: -12px;
+}
+.respondentsText {
+  position: relative;
+  padding: 16px 20px 18px;
+}
+.respondents p {
+  margin: 0;
+  color: inherit;
+  text-wrap: balance;
+}
+.respondents strong {
+  display: block;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.respondents p + p {
+  margin-top: 6px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.respondents .indicatorValue {
+  font-size: 3.75rem;
+  line-height: 1.1;
+}
+.scores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+/* Nome e nota na mesma linha; a barra embaixo. */
+.scores > div {
+  --bar: var(--ribbon-2, var(--purple));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-content: center;
+  align-items: center;
+  column-gap: 8px;
+  padding: 16px 24px 20px;
+  background: white;
+  border-radius: 24px;
+}
+.scores > div:last-child {
+  --bar: var(--ribbon-3, var(--portal-primary));
+}
+.scores dt {
+  font-weight: 700;
+  line-height: 1.3;
+}
+.scores dd {
+  display: contents;
+}
+.scoreValue {
+  font-family: var(--font-title);
+  font-size: 2.25rem;
+  line-height: 1.3;
+}
+.scores small {
+  font-size: 0.8125rem;
+}
+/* Dez partes, uma por ponto da escala. */
+.scoreTrack {
+  grid-column: 1 / -1;
+  display: block;
+  height: 14px;
+  margin-top: 6px;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: 6px;
+  mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 3px), transparent calc(10% - 3px) 10%);
+}
+.scoreTrack > span {
+  display: block;
+  height: 100%;
+  background: var(--bar);
+  transform-origin: left;
+}
+.scores > .overall {
+  --bar: linear-gradient(
+    90deg,
+    var(--ribbon-3, var(--portal-primary)),
+    var(--ribbon-1, var(--portal-primary)) 55%,
+    var(--ribbon-4, var(--portal-primary))
+  );
+  grid-column: 1 / -1;
+  padding: 16px 28px 24px;
+  color: white;
+  background: var(--portal-ink);
+}
+.overall dt {
+  font-size: 1.25rem;
+}
+.overall .scoreValue {
+  font-size: 3.75rem;
+  line-height: 1.2;
+}
+.overall small {
+  font-size: 0.9375rem;
+}
+.overall .scoreTrack {
+  height: 20px;
+  background: rgb(255 255 255 / 18%);
+}
+@keyframes fillScore {
+  from {
+    transform: scaleX(0);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .scoreTrack > span {
+      animation: fillScore linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+  }
+}
+@media (max-width: 700px) {
+  .scores > div:not(.overall) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 360px) {
+  .scores > div {
+    grid-template-columns: auto 1fr;
+  }
+  .scores dt {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 480px) {
+  /* Nome em cima, para não encostar na nota. */
+  .scores > .overall {
+    grid-template-columns: auto 1fr;
+  }
+  .overall dt {
+    grid-column: 1 / -1;
+  }
+  .scores > div,
+  .scores > .overall {
+    padding: 14px 18px 18px;
+  }
+}
+.evaluationNote {
+  grid-column: 1 / -1;
+  max-width: 90ch;
+  margin: 0;
 }
 .testimonials {
   display: grid;
@@ -1353,8 +1536,7 @@
     gap: 36px;
     padding: 40px 36px;
   }
-  .overview,
-  .evaluation {
+  .overview {
     gap: 36px;
   }
   .pillars {

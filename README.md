@@ -8,7 +8,7 @@ As cores do portal acompanham a jornada: as do evento aberto exibido na home ou,
 
 O **Mapa de Alcance** da home usa a planilha de `Dados das Formações/` (fora do Git). Depois de alterá-la, rode `node scripts/gerar-mapa-escolas.mjs` com internet, pois o contorno dos municípios vem do IBGE.
 
-A **Escola Sustentável** tem página própria completa em `/formacoes/sustentavel`, modelo para as demais jornadas. Edite textos, edições, resultados, fotos e materiais em `src/data/institutional/formations/sustentavel.ts`; ano ou bloco sem informação fica oculto. Arquivos para baixar ficam em `public/materiais/`.
+A **Escola Sustentável** tem página própria completa em `/formacoes/sustentavel`, modelo para as demais jornadas. Edite textos, edições, resultados, fotos e materiais em `src/data/institutional/formations/sustentavel.ts`; ano ou bloco sem informação fica oculto. A **Minha Escola é Antirracista** segue o mesmo modelo em `/formacoes/antirracista`, com o conteúdo em `antirracista.ts`, na mesma pasta, e a **Prevenção e Enfrentamento à Violência Contra a Mulher**, em `/formacoes/mulher`, com `mulher.ts`. Arquivos para baixar ficam em `public/materiais/`.
 
 ## Segurança, desempenho e pacote visual 1 — 14/12/2026
 

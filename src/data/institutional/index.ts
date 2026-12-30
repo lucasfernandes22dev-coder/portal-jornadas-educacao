@@ -4,6 +4,8 @@ import {
 } from "@/lib/institutional";
 import type { FormationProfile } from "@/lib/formation-content";
 import type { CategoryId, FormationId } from "../formations";
+import { antirracista } from "./formations/antirracista";
+import { mulher } from "./formations/mulher";
 import { sustentavel } from "./formations/sustentavel";
 
 /**
@@ -21,5 +23,9 @@ export const formationContent = (id: FormationId) =>
   institutionalContent(formations[id]);
 
 /** Formações com página própria completa; as demais usam `formationContent`. */
-const profiles: Partial<Record<FormationId, FormationProfile>> = { sustentavel };
+const profiles: Partial<Record<FormationId, FormationProfile>> = {
+  antirracista,
+  mulher,
+  sustentavel,
+};
 export const formationProfile = (id: FormationId) => profiles[id];

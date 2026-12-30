@@ -1,5 +1,51 @@
 # Histórico
 
+## 2026-12-30 — Página própria da Violência contra a Mulher
+
+A pedido do usuário. Entrega local, sem commit ou push.
+
+- **Página** (`/formacoes/mulher`): mesma estrutura e componentes das outras duas, nas cores e com o selo oficiais. Conteúdo em `src/data/institutional/formations/mulher.ts`.
+- **Pilares**: Prevenir, Acolher e Enfrentar, com Educação para o respeito ao centro. É adaptação editorial da cartilha para o portal.
+- **Edições**: só 2026, ano confirmado pelo usuário. 2024 (planejamento) e 2025 (cartilha) não aparecem como edições sem confirmação; faltam também período, carga horária e eixo temático.
+- **Avaliação de 2026**: satisfação de 97%, média pedagógica 9,67 e logística 9,44, nas escalas originais. Os 511 aparecem como participantes no evento, não como respondentes: `attendees` e o texto complementar (`note`) são campos novos e opcionais da avaliação.
+- **Galeria 2026**: as 15 fotos da pasta oficial, em WebP de 1600 × 1131 px, sem metadados. Na foto 7, telefone e e-mail exibidos no telão foram desfocados, com aprovação do usuário; o original não mudou.
+- **Cartilha 2025, 2ª edição**: PDF original (28 páginas) e capa, com Visualizar e Baixar.
+- **Só nesta página**: título da abertura menor, por ser longo, e círculos dos pilares mais claros, para o contraste do texto.
+- **Testes**: resultados em VALIDACAO.md.
+
+## 2026-12-30 — Avaliação dos participantes na Escola Sustentável
+
+A pedido do usuário, com dados oficiais e ano (2026) confirmados por ele. Entrega local, sem commit ou push.
+
+- **A formação na visão dos participantes**, dentro do Histórico das edições, no painel do ano escolhido: 383 respondentes em destaque e três notas em barras, na escala de 0 a 10: satisfação geral 9,45, pedagógica 9,46 e logística 9,19. Some ao escolher 2024, sem avaliação.
+- **Respondentes** não entram como inscritos ou credenciados; o cartão diz isso.
+- **Visual**, refeito depois da primeira versão: respondentes com as ondas e o selo da formação; satisfação geral em cartão escuro, com a nota em destaque; barras divididas em dez partes, que se preenchem com a rolagem. Depois compactado, para o painel do ano caber na tela do computador.
+- **Componente**: `evaluation-results.tsx`, já existente, foi redesenhado. `Média pedagógica` e `Média logística` são critérios novos em `formation-content.ts`; a fonte passou a ser opcional. Nenhuma outra página tem avaliações, então nada mudou nelas.
+- **Testes**: unidade 15/15; E2E `formations` 16/16; lint, tipos e build. Repetidos com o visual final; depois deles, só um ajuste para telas de até 360 px, conferido em captura.
+
+## 2026-12-30 — Página própria da Minha Escola é Antirracista
+
+A pedido do usuário. Entrega local, sem commit ou push.
+
+- **Página** (`/formacoes/antirracista`): mesma estrutura e componentes da Escola Sustentável, já com os últimos ajustes, nas cores e com o selo oficiais da formação. Conteúdo em `src/data/institutional/formations/antirracista.ts`.
+- **Abertura**: aceita uma descrição curta abaixo do subtítulo (`intro`, opcional). A Escola Sustentável não usa e não mudou.
+- **Pilares**: Reconhecer, Valorizar e Transformar, com Educação Antirracista ao centro. É organização editorial da cartilha para o portal, não metodologia oficial.
+- **Edições**: só 2025. Período, eixo temático e outros anos aguardam a equipe. Resultados e avaliações ficam ocultos enquanto não houver dados.
+- **Galeria 2025**: as 7 fotos da pasta oficial, em WebP de 1600 × 1131 px, sem metadados. Com um só ano, os botões de ano não aparecem.
+- **Práticas**: cartões só com ícone, porque as fotos oficiais mostram o encontro, não as práticas.
+- **Cartilha 2025**: cópia otimizada de 8 MB no lugar dos 68 MB, com capa, Visualizar e Baixar. O original não foi alterado e fica fora do Git.
+- **Código**: `photos.ts` reúne a montagem dos caminhos das fotos, antes só na Escola Sustentável; novos ícones em `step-icon.tsx`.
+- **Testes**: resultados em VALIDACAO.md.
+
+## 2026-12-30 — Selo e inscrições na página da Escola Sustentável
+
+A pedido do usuário. Entrega local, sem commit ou push. Só esta página mudou.
+
+- **Conheça a Escola Sustentável**: o selo oficial da formação no lugar da logo da Jornada Formativa, abaixo do título.
+- **Inscrições**: saiu a seção inferior. "Inscrever-se" ou "Inscrições em breve" continua na abertura, com as mesmas regras.
+- **Segundo cabeçalho**: saiu a barra com os atalhos das seções. As demais formações mantêm a delas.
+- **Testes**: unidade `formations` 9/9 e E2E `formations` 14/14, com acessibilidade e rolagem horizontal de 320 a 1440 px; lint, tipos e build aprovados. Na última rodada, uma falha isolada de conexão (`ECONNRESET`) no login de teste; o cenário passou nas 6 repetições.
+
 ## 2026-12-30 — Ajustes na página da Escola Sustentável
 
 A pedido do usuário. Entrega local, sem commit ou push.

@@ -45,7 +45,20 @@ export type StepIcon =
   | "horta"
   | "residuos"
   | "agua"
-  | "projetos";
+  | "projetos"
+  | "equidade"
+  | "representatividade"
+  | "enfrentamento"
+  | "reconhecer"
+  | "valorizar"
+  | "transformar"
+  | "literatura"
+  | "ciencia"
+  | "arte"
+  | "conscientizacao"
+  | "prevencao"
+  | "acolhimento"
+  | "direitos";
 /** Pilar da formação ou etapa do fluxo de implementação. */
 export type Step = { icon: StepIcon; title: string; text: string };
 
@@ -85,14 +98,20 @@ export type Milestone = {
 export type Score = {
   label: string;
   value: number;
-  scale: { min: number; max: number; unit?: string };
+  /** `decimals`: casas decimais sempre exibidas (ex.: 2 em 9,50). */
+  scale: { min: number; max: number; unit?: string; decimals?: number };
 };
 export type Evaluation = {
   year: number;
-  respondents: number;
+  /** Quem respondeu à avaliação; não é o total de inscritos nem de credenciados. */
+  respondents?: number;
+  /** Participantes no evento, quando não se sabe quantos responderam. */
+  attendees?: number;
   overall?: Score;
   criteria: Score[];
-  source: string;
+  /** Texto que acompanha os resultados. */
+  note?: string;
+  source?: string;
 };
 /** Somente depoimentos com autorização de publicação. */
 export type Testimonial = { quote: string; author: string; role?: string; year: number };
@@ -180,10 +199,18 @@ export function materialGroups(items: Material[]): { year?: number; items: Mater
   ];
 }
 
-export const scoreText = ({ value, scale }: Score) =>
-  scale.unit
-    ? `${formatNumber(value)}${scale.unit}`
-    : `${formatNumber(value)} em escala de ${scale.min} a ${scale.max}`;
+/** Só a nota, com a unidade e as casas decimais da escala. */
+export const scoreValue = ({ value, scale }: Score) =>
+  (scale.decimals === undefined
+    ? formatNumber(value)
+    : value.toLocaleString("pt-BR", {
+        minimumFractionDigits: scale.decimals,
+        maximumFractionDigits: scale.decimals,
+      })) + (scale.unit ?? "");
+export const scoreText = (score: Score) =>
+  score.scale.unit
+    ? scoreValue(score)
+    : `${scoreValue(score)} em escala de ${score.scale.min} a ${score.scale.max}`;
 
 /** Ex.: "PDF · 14 MB · 31 páginas". */
 export function fileSummary({ type, bytes, pages }: NonNullable<Material["file"]>) {

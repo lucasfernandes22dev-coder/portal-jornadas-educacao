@@ -1,18 +1,9 @@
 import type { Edition, FormationProfile } from "@/lib/formation-content";
 import { gefdp, see } from "../institutions";
+import { photosOf } from "./photos";
 
-/**
- * Fotos oficiais das pastas "Fotos da Jornada Sustentavel/<ano>", com o número do original
- * (1.png → 01.webp). Textos alternativos descrevem a cena, sem nomear pessoas.
- */
-const photosOf = (year: number, scenes: Record<number, string>) =>
-  Object.entries(scenes).map(([number, alt]) => ({
-    src: `/formacoes/sustentavel/${year}/${number.padStart(2, "0")}.webp`,
-    alt,
-    width: 1600,
-    height: 1131,
-  }));
-const photos2024 = photosOf(2024, {
+/** Fotos oficiais das pastas "Fotos da Jornada Sustentavel/<ano>". */
+const photos2024 = photosOf("sustentavel", 2024, {
   1: "Convidados e integrantes do projeto Porto Cidade posam no palco, atrás de uma fileira de mudas de plantas.",
   2: "Convidado fala ao microfone diante do telão da Jornada Formativa Educação Sem Barreiras; outros convidados acompanham sentados.",
   3: "Grupo com roupas de materiais reaproveitados segura placas dos Objetivos de Desenvolvimento Sustentável; à frente, mudas de plantas.",
@@ -22,7 +13,7 @@ const photos2024 = photosOf(2024, {
   7: "Mudas de plantas em embalagens de papel, com cartões da Jornada Formativa, ao lado de placas dos Objetivos de Desenvolvimento Sustentável.",
 });
 // O original 11.png é a mesma foto 3 de 2024, tirada naquela edição; por isso o número não aparece aqui.
-const photos2026 = photosOf(2026, {
+const photos2026 = photosOf("sustentavel", 2026, {
   1: "Palestrante com crachá da Jornada fala ao microfone no palco, diante do telão da Jornada Formativa Escola Sustentável.",
   2: "Participantes e equipe posam juntos no auditório lotado, a maioria com a camiseta da Jornada Formativa.",
   3: "Palestrante fala ao microfone em um púlpito de acrílico, diante do telão da Escola Sustentável.",
@@ -35,6 +26,8 @@ const photos2026 = photosOf(2026, {
   10: "Palestrante gesticula ao microfone diante do telão com o tema Minha Escola é Sustentável.",
   12: "Apresentação de projeto no palco, com uma jovem usando vestido feito de embalagens reaproveitadas.",
 });
+
+const tenPoints = { min: 0, max: 10, decimals: 2 };
 
 /**
  * Histórico da Escola Sustentável. Preencher somente com registros confirmados pela equipe: a
@@ -49,6 +42,15 @@ const editions: Edition[] = [
     description:
       "A proposta formativa aproxima a sustentabilidade das práticas cotidianas da comunidade escolar, incentivando hábitos conscientes de consumo, reaproveitamento de materiais e destinação adequada de resíduos.",
     photos: photos2026,
+    // Dados oficiais e ano confirmados pela equipe em 30/12/2026.
+    evaluation: {
+      respondents: 383,
+      scores: {
+        geral: { value: 9.45, scale: tenPoints },
+        pedagogica: { value: 9.46, scale: tenPoints },
+        logistica: { value: 9.19, scale: tenPoints },
+      },
+    },
     materials: [
       {
         category: "Cartilha",
@@ -179,10 +181,9 @@ export const sustentavel: FormationProfile = {
   },
   history: { eyebrow: "NOSSA TRAJETÓRIA", title: "Histórico das edições" },
   results: { eyebrow: "RESULTADOS", title: "Escola Sustentável em números" },
-  evaluations: { eyebrow: "QUEM PARTICIPA, AVALIA", title: "Avaliação dos participantes" },
+  evaluations: { eyebrow: "QUEM PARTICIPA, AVALIA", title: "A formação na visão dos participantes" },
   materials: { eyebrow: "MATERIAIS DE APOIO", title: "Cartilhas e materiais pedagógicos" },
   gallery: { eyebrow: "REGISTROS DA EDIÇÃO", title: "Galeria de fotos" },
-  registrations: { eyebrow: "PARTICIPE", title: "Inscrições" },
   commitment: {
     eyebrow: "QUEM REALIZA",
     title: "Realização institucional",

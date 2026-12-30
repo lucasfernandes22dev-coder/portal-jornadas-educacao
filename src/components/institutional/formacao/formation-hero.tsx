@@ -9,11 +9,13 @@ import styles from "./formation-profile.module.css";
 export function FormationHero({
   formation,
   tagline,
+  intro,
   open,
   soonLabel,
 }: {
   formation: Formation;
   tagline: string;
+  intro?: string;
   open: PortalEvent[];
   soonLabel: string;
 }) {
@@ -25,6 +27,7 @@ export function FormationHero({
           <p className="eyebrow">{categoryOf(formation.id).label}</p>
           <h1 id="apresentacao-titulo">{formation.title}</h1>
           <p className={styles.tagline}>{tagline}</p>
+          {intro && <p className={styles.intro}>{intro}</p>}
           <div className={styles.heroAction}>
             <RegistrationAction
               open={open}

@@ -13,12 +13,10 @@ export function FormationBar({
   formation,
   sections,
   open,
-  soonLabel,
 }: {
   formation: Formation;
   sections: { id: string; label: string }[];
   open: PortalEvent[];
-  soonLabel?: string;
 }) {
   return (
     <div className="formation-bar">
@@ -31,7 +29,7 @@ export function FormationBar({
             </a>
           ))}
         </nav>
-        <RegistrationAction open={open} soonLabel={soonLabel} />
+        <RegistrationAction open={open} />
       </div>
     </div>
   );

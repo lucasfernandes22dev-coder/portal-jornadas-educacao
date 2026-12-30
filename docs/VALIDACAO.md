@@ -1,5 +1,31 @@
 # Validação local
 
+## Página da Violência contra a Mulher — 30/12/2026
+
+| Verificação | Resultado real |
+|---|---|
+| Unidade `formations`, `jornadas-institutional` | 16/16 aprovados |
+| E2E `formations` | 18/18 aprovados, computador e celular |
+| E2E `portal-theme` e acessibilidade das telas principais (`portal`) | 12/12 aprovados, computador e celular |
+| Lint (`src` e `tests`), tipos e build | Aprovados; build e E2E em cópia isolada |
+| Acessibilidade automatizada e rolagem horizontal | Sem falhas em 320, 390, 768, 1010 e 1440 px |
+
+SHA-256 da cartilha, igual ao original: `34ce629c7e950e387e1565504a1c259d6de017679b3396d2464ee78889f3fb5e`. O PDF guarda, invisível sob a página atual, o texto do expediente e da equipe técnica anteriores; aparece em buscas e leitores de tela. Suíte completa não executada; sem aparelho físico nem leitor de tela humano.
+
+## Página da Minha Escola é Antirracista — 30/12/2026
+
+| Verificação | Resultado real |
+|---|---|
+| Unidade `formations`, `jornadas-institutional` | 15/15 aprovados |
+| E2E `formations` | 16/16 aprovados, computador e celular |
+| Lint (`src` e `tests`), tipos e build | Aprovados; build e E2E em cópia isolada |
+| Acessibilidade automatizada e rolagem horizontal | Sem falhas em 320, 390, 768, 1010 e 1440 px |
+| Cartilha otimizada | 46 páginas; texto extraído idêntico ao original em todas; diferença de cor desprezível em MuPDF e PDFium (motor do Chrome) |
+
+Cartilha: saíram os dados internos de edição do Illustrator, os metadados XMP e as miniaturas; as 8 imagens grandes passaram de 300 para 200 pontos por polegada. O original não tem links clicáveis, só endereços escritos no texto. No renderizador de PDF do Windows, as páginas com imagens CMYK, como a capa, ficam em tom um pouco mais claro que o original. SHA-256 do original: `df9c7fc6c5b67925981529612b4b997980c888902867abf8035941baded74a94`; da cópia: `fa2e7fdb05b7b94f27fe922444385550c345d74fd4c4e04b28b7993365be1ff6`.
+
+Suíte completa não executada; sem aparelho físico nem leitor de tela humano.
+
 ## Ajustes na página da Escola Sustentável — 30/12/2026
 
 | Verificação | Resultado real |

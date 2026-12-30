@@ -20,6 +20,8 @@ import type {
  */
 export type FormationProfile = {
   tagline: string;
+  /** Descrição curta na abertura, abaixo do subtítulo. */
+  intro?: string;
   about: Heading & { paragraphs: string[] };
   objectives: Heading & { items: Step[] };
   /** Três pilares, no diagrama com `center` ao meio. */
@@ -30,7 +32,6 @@ export type FormationProfile = {
   evaluations: Heading;
   materials: Heading;
   gallery: Heading;
-  registrations: Heading;
   commitment: JornadasContent["commitment"];
   editions: Edition[];
 };
@@ -49,7 +50,7 @@ export type Edition = {
   indicators?: Partial<Record<IndicatorKey, EditionIndicator>>;
   /** Participação por GRE e outras distribuições, em barras. */
   breakdowns?: Breakdown[];
-  evaluation?: Pick<Evaluation, "respondents" | "source"> & {
+  evaluation?: Pick<Evaluation, "respondents" | "attendees" | "note" | "source"> & {
     scores: Partial<Record<CriterionKey, Omit<Score, "label">>>;
   };
 };
@@ -67,9 +68,11 @@ export const indicatorLabels = {
 } as const;
 export type IndicatorKey = keyof typeof indicatorLabels;
 
-/** Critérios de avaliação previstos; a satisfação geral aparece em destaque. */
+/** Critérios de avaliação previstos, na ordem de exibição. */
 export const criterionLabels = {
-  geral: "Satisfação geral",
+  geral: "Satisfação geral do evento",
+  pedagogica: "Média pedagógica",
+  logistica: "Média logística",
   palestras: "Qualidade das palestras",
   organizacao: "Organização do evento",
   relevancia: "Relevância da temática",
@@ -128,24 +131,3 @@ export const profileMaterials = (editions: Edition[]) =>
   publishedEditions(editions).flatMap(({ year, materials = [] }) =>
     materials.map((item) => ({ ...item, year: item.year ?? year })),
   );
-
-/** Atalhos da barra: só as seções presentes na página com a edição selecionada. */
-export function profileSections(profile: FormationProfile, edition?: Edition) {
-  const results =
-    edition &&
-    (editionIndicators(edition).length || edition.breakdowns?.some(({ rows }) => rows.length));
-  return [
-    { id: "apresentacao", label: "Apresentação" },
-    { id: "sobre", label: "Sobre" },
-    { id: "objetivos", label: "Objetivos" },
-    { id: "pilares", label: "Pilares" },
-    { id: "praticas", label: "Na escola" },
-    edition && { id: "edicoes", label: "Edições" },
-    results && { id: "numeros", label: "Resultados" },
-    edition && editionEvaluations(edition).length && { id: "avaliacoes", label: "Avaliações" },
-    galleryEditions(profile.editions).length && { id: "galeria", label: "Galeria" },
-    profileMaterials(profile.editions).length && { id: "materiais", label: "Materiais" },
-    { id: "inscricoes", label: "Inscrições" },
-    { id: "realizacao", label: "Realização" },
-  ].filter((section) => !!section);
-}

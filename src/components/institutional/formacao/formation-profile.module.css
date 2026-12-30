@@ -45,6 +45,11 @@
   margin-top: 12px;
   font-size: clamp(2.6rem, 6vw, 5.4rem);
 }
+/* Título longo: menor, com espaço entre as linhas para os acentos. */
+:global(.theme-mulher) .heroCard h1 {
+  font-size: clamp(2.2rem, 1.2rem + 3.2vw, 4rem);
+  line-height: 1.22;
+}
 .heroCard :global(.eyebrow) {
   margin: 0;
 }
@@ -57,6 +62,13 @@
   font-weight: 700;
   line-height: 1.45;
   text-wrap: balance;
+}
+.intro {
+  max-width: 62ch;
+  margin-top: 12px;
+  color: inherit;
+  font-size: 1.0625rem;
+  line-height: 1.6;
 }
 .heroAction {
   display: flex;
@@ -94,26 +106,8 @@
 .about header {
   margin: 0;
 }
-/* Logo da Jornada Formativa, na proporção do componente oficial. */
-.aboutBrand {
+.about header > :global(.theme-seal) {
   margin-top: 32px;
-  color: var(--purple);
-}
-.aboutBrand :global(.journey-brand) {
-  gap: 16px;
-}
-.aboutBrand :global(.journey-brand) > svg {
-  width: 84px;
-  height: auto;
-}
-.aboutBrand :global(.journey-wordmark) > span {
-  font-size: 1.6rem;
-}
-.aboutBrand :global(.journey-wordmark) > strong {
-  font-size: 2rem;
-}
-.aboutBrand :global(.journey-wordmark) > small {
-  font-size: 0.97rem;
 }
 .aboutText p {
   font-size: 1.0625rem;
@@ -222,6 +216,10 @@
 .circles circle:nth-child(3) {
   fill: var(--ribbon-4);
 }
+/* Magenta e roxo mais claros, para o nome escuro do pilar ter contraste também no celular. */
+:global(.theme-mulher) .circles circle {
+  fill-opacity: 0.7;
+}
 .core {
   fill: #fff;
 }
@@ -284,9 +282,9 @@
 .edition {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 24px 56px;
+  gap: 20px 40px;
   align-items: center;
-  padding: 44px 48px;
+  padding: 28px 36px;
   color: var(--portal-ink);
   background: #fff;
   border-radius: 28px;
@@ -295,7 +293,7 @@
 .editionYear {
   margin: 0;
   font-family: var(--font-title);
-  font-size: clamp(4rem, 9vw, 7.5rem);
+  font-size: clamp(3.5rem, 6vw, 5rem);
   line-height: 1;
   color: var(--purple);
 }
@@ -307,6 +305,27 @@
   margin-bottom: 8px;
   color: var(--portal-eyebrow);
   text-transform: uppercase;
+}
+/* Avaliação da edição, no mesmo painel. */
+.editionEvaluation {
+  grid-column: 1 / -1;
+  padding-top: 20px;
+  border-top: 1px solid var(--portal-tint-strong);
+}
+.editionEvaluation > :global(.eyebrow) {
+  margin: 0;
+}
+.editionEvaluation > h3 {
+  margin: 4px 0 16px;
+  font-family: var(--font-title);
+  font-size: 1.75rem;
+  font-weight: 400;
+  color: var(--purple);
+  text-transform: uppercase;
+}
+.editionEvaluation dl > div:not(:first-child) {
+  background: var(--portal-tint);
+  box-shadow: none;
 }
 .facts {
   display: grid;
@@ -380,7 +399,7 @@
   }
   .edition {
     grid-template-columns: minmax(0, 1fr);
-    padding: 32px 28px;
+    padding: 24px 20px;
   }
 }
 @media (max-width: 640px) {
@@ -398,10 +417,8 @@
     order: -1;
     width: 112px;
   }
-}
-/* A logo inteira cabe na coluna das telas mais estreitas. */
-@media (max-width: 360px) {
-  .aboutBrand :global(.journey-brand) {
-    zoom: 0.9;
+  .about header > :global(.theme-seal) {
+    width: 160px;
+    margin-top: 24px;
   }
 }
