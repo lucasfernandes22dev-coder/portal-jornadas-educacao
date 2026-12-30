@@ -9,7 +9,7 @@ Ordem definida em ESPECIFICACAO_REESTRUTURACAO_FORMACOES.md e complementada por 
 | 1. Categorias, formações e eventos | Entregue localmente |
 | 2. Página inicial dinâmica | Entregue localmente; desde 17/12/2026, com a abertura e as seções institucionais das Jornadas Formativas |
 | 3. Login com retorno à inscrição | Entregue localmente |
-| 4. Páginas institucionais das formações | Estrutura entregue localmente, aguardando aprovação; faltam os conteúdos da equipe |
+| 4. Páginas institucionais das formações | Escola Sustentável entregue localmente em 30/12/2026, aguardando aprovação; as demais dependem dos conteúdos da equipe |
 | 5. Ampliação da Gestão de Formações | Parcial: nome, filtros e criação por categoria |
 | 6. Materiais e galerias | Exibição preparada; faltam arquivos e envio pela gestão |
 | 7. Gestão de inscritos e credenciamento | Pendente |

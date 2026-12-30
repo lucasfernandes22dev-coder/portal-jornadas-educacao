@@ -16,7 +16,13 @@ const INTERVAL = 5000;
  * esmaece) e a próxima (pré-carregada) ficam montadas. Nas telas largas, a anterior e a próxima
  * aparecem esmaecidas nas laterais. Ver galeria abre todas em grade para escolher a foto em destaque.
  */
-export function TrajectoryCarousel({ photos }: { photos: Picture[] }) {
+export function TrajectoryCarousel({
+  photos,
+  label = "Fotos da Jornada Formativa",
+}: {
+  photos: Picture[];
+  label?: string;
+}) {
   const total = photos.length;
   const [index, setIndex] = useState(0);
   const [previous, setPrevious] = useState<number>();
@@ -99,7 +105,7 @@ export function TrajectoryCarousel({ photos }: { photos: Picture[] }) {
       className={styles.trajectory}
       role="region"
       aria-roledescription="carrossel"
-      aria-label="Fotos da Jornada Formativa"
+      aria-label={label}
       onMouseEnter={() => setHeld((h) => ({ ...h, hover: true }))}
       onMouseLeave={() => setHeld((h) => ({ ...h, hover: false }))}
       onFocus={() => setHeld((h) => ({ ...h, focus: true }))}

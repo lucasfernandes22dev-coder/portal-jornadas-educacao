@@ -206,14 +206,16 @@ test("Jornada: a aba Jornadas Formativas traz somente as Temáticas Transversais
   await expect(page.locator("#painel-jornadas h2")).toHaveText([
     "Diferentes temáticas, um mesmo propósito",
   ]);
-  // Percorre a página para carregar as artes antes da análise e da captura.
-  const arts = page.locator("#tematicas img");
-  for (let i = 0; i < 4; i++) {
-    await arts.nth(i).scrollIntoViewIfNeeded();
-    await expect
-      .poll(() => arts.nth(i).evaluate((img: HTMLImageElement) => img.naturalWidth))
-      .toBeGreaterThan(0);
-  }
+  await expect(page.locator("#tematicas .eyebrow")).toHaveText("JORNADAS FORMATIVAS");
+  // No computador, o título cabe em uma linha.
+  if (info.project.name === "desktop")
+    expect((await page.locator("#tematicas h2").boundingBox())!.height).toBeLessThan(80);
+  await expect(page.locator("#tematicas .theme-seal")).toHaveCount(4);
+  // O fundo dos filtros mantém as cores da Jornada Formativa em qualquer tema.
+  await expect(page.locator('main svg[data-portal-theme="institucional"] path').first()).toHaveCSS(
+    "fill",
+    "rgb(102, 195, 169)",
+  );
   await expectAccessible(page);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.screenshot({ path: `tmp/jornadas-${info.project.name}.png`, fullPage: true });

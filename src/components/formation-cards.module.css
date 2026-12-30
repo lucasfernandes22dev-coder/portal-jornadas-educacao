@@ -1,0 +1,120 @@
+/* Cartões das formações: arte à esquerda e texto à direita; em telas estreitas, arte em cima. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cards > li {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  min-height: 290px;
+  overflow: hidden;
+  background: var(--theme-soft);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+  transition:
+    translate 0.3s var(--ease),
+    box-shadow 0.3s var(--ease);
+}
+.cards > li:hover {
+  translate: 0 -5px;
+  box-shadow: 0 22px 36px -14px color-mix(in srgb, var(--theme) 60%, transparent);
+}
+/* Chegando por "Detalhes" da página inicial: contorno na cor da jornada aberta. */
+.cards > li:target {
+  outline: 4px solid var(--theme);
+  outline-offset: 6px;
+}
+.art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 24px;
+  background: var(--theme);
+}
+.art > :global(.theme-seal),
+.icon {
+  transition: scale 0.4s var(--ease);
+}
+.cards > li:hover :is(.art > :global(.theme-seal), .icon) {
+  scale: 1.06;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 116px;
+  height: 116px;
+  color: var(--theme-text);
+  background: color-mix(in srgb, var(--theme-text) 12%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--theme-text) 45%, transparent);
+  border-radius: 50%;
+}
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  padding: 28px;
+  color: #252535;
+}
+.copy h3 {
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: 1.6rem;
+  /* Acentos e cedilha não encostam na linha vizinha. */
+  line-height: 1.36;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.copy p {
+  margin: 10px 0 0;
+  font-size: 0.9375rem;
+}
+.copy :global(.button),
+.copy :global(.button):hover {
+  margin-top: 22px;
+  color: var(--theme-text);
+  background: var(--theme);
+  border-color: var(--theme);
+}
+.copy :global(.button):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.copy svg {
+  transition: translate 0.25s var(--ease);
+}
+.copy :global(.button):hover svg {
+  translate: 4px 0;
+}
+@media (max-width: 1100px) {
+  .cards > li {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 190px 1fr;
+  }
+  .art {
+    padding: 18px;
+  }
+  .copy {
+    justify-content: start;
+  }
+  .copy :global(.button) {
+    margin-top: auto;
+  }
+  .copy p {
+    margin-bottom: 22px;
+  }
+  .copy h3:has(+ a) {
+    margin-bottom: 22px;
+  }
+}
+@media (max-width: 700px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}

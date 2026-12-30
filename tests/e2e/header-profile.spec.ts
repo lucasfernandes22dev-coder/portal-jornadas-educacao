@@ -8,7 +8,7 @@ test("cabeçalho de visitante e senha obrigatória antes do perfil autenticado",
   const header = page.locator(".site-header");
   await expect(header.locator("#menu-principal > a")).toHaveText([
     "Início",
-    "Jornada",
+    "Jornadas",
     "Eventos",
     "Área do participante",
   ]);
@@ -216,7 +216,7 @@ test("sair trata falha, revoga sessão e restaura o cabeçalho público na home"
   await expect(trigger).toHaveCount(0);
   await expect(header.locator("#menu-principal > a")).toHaveText([
     "Início",
-    "Jornada",
+    "Jornadas",
     "Eventos",
     "Área do participante",
   ]);
@@ -292,7 +292,7 @@ test("nome extenso vem da conta e perfil cabe em celulares e tablets sem alterar
   ).toHaveCount(5);
   await expect(header.locator("#menu-principal > a")).toHaveText([
     "Início",
-    "Jornada",
+    "Jornadas",
     "Eventos",
   ]);
 });

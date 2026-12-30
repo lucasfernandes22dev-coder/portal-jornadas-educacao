@@ -1,24 +1,11 @@
-import type { Institution, JornadasContent, ThemeFact } from "@/lib/jornadas-content";
+import type { JornadasContent, ThemeFact } from "@/lib/jornadas-content";
+import { gefdp, see, semdh } from "./institutions";
+
 /**
  * Fonte única das Jornadas Formativas: `themes` aparece em Como Funciona e o restante na página
  * inicial, conforme docs/ESPECIFICACAO_HOME_JORNADAS.md. Listas vazias ficam ocultas na página pública:
  * preencher somente com números, resultados, fotos e documentos oficiais.
  */
-const see: Institution = {
-  icon: "secretaria",
-  acronym: "SEE/PB",
-  name: "Secretaria de Estado da Educação",
-};
-const gefdp: Institution = {
-  icon: "formacao",
-  acronym: "GEFDP",
-  name: "Gerência Executiva de Formação e Desenvolvimento dos Profissionais da Educação",
-};
-const semdh: Institution = {
-  icon: "diversidade",
-  acronym: "SEMDH",
-  name: "Secretaria da Mulher e da Diversidade Humana",
-};
 
 /**
  * Informações de cada jornada no cartão aberto de Nossas formações. Preencher `value` somente com
@@ -150,7 +137,7 @@ export const jornadasContent: JornadasContent = {
       "Fontes: planilha “Escolas da Paraíba”, da equipe de formação; limites municipais do IBGE.",
   },
   themes: {
-    eyebrow: "TEMÁTICAS TRANSVERSAIS",
+    eyebrow: "JORNADAS FORMATIVAS",
     title: "Diferentes temáticas, um mesmo propósito",
     items: [
       {

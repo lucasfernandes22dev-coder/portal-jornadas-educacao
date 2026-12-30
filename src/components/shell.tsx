@@ -25,7 +25,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const profile = account && !account.mustChange ? account : null;
   const links = [
     { href: "/", label: "Início" },
-    { href: "/como-funciona", label: "Jornada" },
+    { href: "/como-funciona", label: "Jornadas" },
     { href: "/eventos", label: "Eventos" },
   ];
   return (

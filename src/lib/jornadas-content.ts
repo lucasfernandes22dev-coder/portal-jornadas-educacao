@@ -33,7 +33,19 @@ export type StepIcon =
   | "regionais"
   | "escolas"
   | "estudantes"
-  | "diversidade";
+  | "diversidade"
+  | "consciencia"
+  | "praticas"
+  | "consumo"
+  | "engajamento"
+  | "ods"
+  | "protagonismo"
+  | "ambiental"
+  | "economico"
+  | "horta"
+  | "residuos"
+  | "agua"
+  | "projetos";
 /** Pilar da formação ou etapa do fluxo de implementação. */
 export type Step = { icon: StepIcon; title: string; text: string };
 
@@ -120,7 +132,12 @@ export type JornadasContent = {
   gallery: Heading & { photos: Photo[] };
   materials: Heading & { items: Material[] };
   /** `values` completa a última frase de `text`. */
-  commitment: Heading & { text: string; values: string[]; institutions: Institution[] };
+  commitment: Heading & {
+    text: string;
+    values: string[];
+    institutions: Institution[];
+    credits?: { title: string; names: string[] };
+  };
   /** Suporte e Dúvidas; `action` fica desativada até existir a central de atendimento. */
   support: Heading & {
     text: string;
@@ -150,6 +167,16 @@ export function indicatorGroups(items: Indicator[]) {
   return [
     ...(general.length ? [{ label: "Geral", items: general }] : []),
     ...byYear(yearly).map((group) => ({ label: String(group.year), items: group.items })),
+  ];
+}
+
+/** Materiais por ano, do mais recente ao mais antigo; um só grupo, sem ano, quando não há o que separar. */
+export function materialGroups(items: Material[]): { year?: number; items: Material[] }[] {
+  if (new Set(items.map(({ year }) => year)).size < 2) return [{ items }];
+  const undated = items.filter(({ year }) => !year);
+  return [
+    ...byYear(items.flatMap((item) => (item.year ? [{ ...item, year: item.year }] : []))),
+    ...(undated.length ? [{ items: undated }] : []),
   ];
 }
 

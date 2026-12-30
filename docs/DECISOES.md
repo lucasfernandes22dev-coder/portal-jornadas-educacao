@@ -1,5 +1,16 @@
 # Registro de decisões
 
+## Página própria das formações — 30/12/2026
+
+- Uma formação com conteúdo fornecido ganha uma ficha (`FormationProfile`) em `src/data/institutional/formations/<id>.ts`, registrada em `index.ts`. Sem ficha, vale a página anterior.
+- A ficha separa conteúdo permanente e edições. Inscrições nunca entram nela: vêm dos eventos da base. Nenhuma mudança no banco.
+- Indicadores e critérios têm nomes e ordem definidos no modelo. Informação ausente fica de fora; não usar zero.
+- Com uma só edição pública, o ano aparece em destaque, sem abas. Os materiais de todas as edições ficam sempre visíveis; resultados e avaliações seguem o ano do histórico.
+- A galeria tem escolha de ano própria e começa no ano mais recente com fotos, calculado a partir dos dados. Para incluir 2027, basta acrescentar a edição com `photos`.
+- Cada foto pertence a um só ano.
+- Arquivos para baixar ficam em `public/materiais/`; fotos das edições, em `public/formacoes/<id>/<ano>/`. Só entram arquivos oficiais, nunca os de `referencias/`.
+- O ano das fotos segue as pastas `2024` e `2026` fornecidas pelo usuário. A foto repetida nas duas ficou em 2024, porque mostra o mesmo auditório e as mesmas mudas das demais daquele ano.
+
 ## Identidade visual dinâmica — 17/12/2026
 
 - A preferência fica no cookie de sessão `portal-tema`, e não no armazenamento do navegador, para o servidor já entregar a página na cor certa. Guarda só o identificador da jornada, validado contra o catálogo.

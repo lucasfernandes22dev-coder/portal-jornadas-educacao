@@ -18,7 +18,20 @@ import {
 import {
   categoryContent,
   formationContent,
+  formationProfile,
 } from "../src/data/institutional";
+import {
+  editionEvaluations,
+  editionFacts,
+  editionIndicators,
+  galleryEditions,
+  profileMaterials,
+  profileSections,
+  publishedEditions,
+  type Edition,
+} from "../src/lib/formation-content";
+import { materialGroups } from "../src/lib/jornadas-content";
+import { readFileSync } from "node:fs";
 import { InstitutionalSections } from "../src/components/institutional-sections";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -134,6 +147,89 @@ test("conteúdo institucional: exibe somente os blocos preenchidos, por ano", ()
   assert.match(html, /id="teste-sobre"/);
   assert.match(html, /1\.234/);
   assert.doesNotMatch(html, /Fotografias|Cartilhas|Histórico e origem/);
+});
+
+test("Escola Sustentável: edições de 2024 e 2026, sem resultados, com cartilha e fotos existentes", () => {
+  const profile = formationProfile("sustentavel")!;
+  const editions = publishedEditions(profile.editions);
+  assert.deepEqual(editions.map((item) => item.year), [2026, 2024]);
+  const [current] = editions;
+  assert.deepEqual(editionFacts(current), []);
+  assert.deepEqual(editionIndicators(current), []);
+  assert.deepEqual(editionEvaluations(current), []);
+  assert.ok(profile.practices.items.every((item) => !item.photo));
+  // Cada foto pertence a um só ano, também quando o arquivo é o mesmo.
+  const gallery = galleryEditions(profile.editions);
+  assert.deepEqual(gallery.map(({ year, photos }) => [year, photos.length]), [[2026, 11], [2024, 7]]);
+  const files = gallery.flatMap(({ year, photos }) =>
+    photos.map(({ src, alt }) => {
+      assert.ok(alt.trim() && src.includes(`/${year}/`), src);
+      return readFileSync(`public${src}`).toString("base64");
+    }),
+  );
+  assert.equal(new Set(files).size, 18);
+  assert.deepEqual(
+    [profile.objectives, profile.pillars, profile.practices].map(({ items }) => items.length),
+    [6, 3, 4],
+  );
+  const ids = profileSections(profile, current).map((section) => section.id);
+  for (const id of ["numeros", "avaliacoes"]) assert.ok(!ids.includes(id));
+  assert.equal(ids.indexOf("materiais"), ids.indexOf("galeria") + 1);
+  // Botões e capa só apontam para arquivos publicados, com o tamanho informado.
+  const [booklet] = profileMaterials(profile.editions);
+  const pdf = readFileSync(`public${booklet.file!.href}`);
+  assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
+  assert.equal(pdf.length, booklet.file!.bytes);
+  assert.ok(readFileSync(`public${booklet.cover!.src}`).length);
+  assert.equal(formationProfile("paz"), undefined);
+});
+test("galeria e materiais: ano novo com fotos vem primeiro e materiais se separam por ano (dados sintéticos)", () => {
+  const photo = { src: "/a.webp", alt: "Sintética", width: 1, height: 1 };
+  const { editions } = formationProfile("sustentavel")!;
+  const later = [...editions, { year: 2027, photos: [photo] }, { year: 2028, axis: "Sem fotos" }];
+  assert.deepEqual(galleryEditions(later).map(({ year }) => year), [2027, 2026, 2024]);
+  const [booklet] = profileMaterials(editions);
+  assert.deepEqual(materialGroups([booklet]), [{ items: [booklet] }]);
+  const older = { ...booklet, title: "Antiga", year: 2024 };
+  assert.deepEqual(
+    materialGroups([older, booklet]).map(({ year, items }) => [year, items.length]),
+    [[2026, 1], [2024, 1]],
+  );
+});
+test("edições: ano sem informação fica oculto; resultados seguem a edição (dados sintéticos)", () => {
+  const scale = { min: 1, max: 5 };
+  const editions: Edition[] = [
+    { year: 2028, axis: "  ", photos: [], indicators: {} },
+    {
+      year: 2029,
+      workload: "Sintética",
+      indicators: {
+        satisfacao: { value: 90, suffix: "%", source: "Teste" },
+        inscritos: { value: 12, source: "Teste" },
+      },
+      evaluation: {
+        respondents: 3,
+        source: "Teste",
+        scores: { relevancia: { value: 4, scale }, geral: { value: 5, scale } },
+      },
+    },
+    { year: 2030, axis: "Eixo sintético" },
+  ];
+  const [recent, previous, ...rest] = publishedEditions(editions);
+  assert.deepEqual([recent.year, previous.year, rest.length], [2030, 2029, 0]);
+  assert.deepEqual(editionFacts(previous), [{ label: "Carga horária", value: "Sintética" }]);
+  // Ordem prevista, sem os indicadores não informados.
+  assert.deepEqual(
+    editionIndicators(previous).map(({ title, year }) => [title, year]),
+    [["Inscritos", 2029], ["Índice de satisfação", 2029]],
+  );
+  const [evaluation] = editionEvaluations(previous);
+  assert.equal(evaluation.overall?.label, "Satisfação geral");
+  assert.deepEqual(evaluation.criteria.map((item) => item.label), ["Relevância da temática"]);
+  const profile = { ...formationProfile("sustentavel")!, editions };
+  const ids = (edition: Edition) => profileSections(profile, edition).map(({ id }) => id);
+  assert.ok(ids(previous).includes("numeros") && ids(previous).includes("avaliacoes"));
+  assert.ok(!ids(recent).includes("numeros"));
 });
 
 test("inscrição: visitante e senha provisória passam pelo acesso; demais vão ao evento", () => {

@@ -1,5 +1,9 @@
 # Direção visual — paleta inicial aprovada em 01/12/2026
 
+## Página própria das formações — 30/12/2026
+
+A abertura segue a capa da cartilha: faixas da jornada ao fundo e cartão na cor principal, com selo e arte oficial. As seções alternam os fundos das Jornadas Formativas nas cores da formação. O diagrama dos pilares usa as cores das faixas (`--ribbon-*`), com texto escuro. Títulos com entrelinha 1,22, para acentos e cedilha não se tocarem.
+
 ## Identidade visual dinâmica — 17/12/2026
 
 Com uma jornada ativa, a cor principal oficial vira fundo de botões e faixas, com texto escuro. Títulos, links e ícones usam a cor secundária escurecida até 4,5:1 sobre branco e sobre os fundos claros do tema: verde na Escola Sustentável, coral na Antirracista e magenta no Enfrentamento à Violência. As ondas usam as cores da paleta sem alteração. Contrastes conferidos em teste.

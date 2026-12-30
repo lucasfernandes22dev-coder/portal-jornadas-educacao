@@ -3,16 +3,19 @@ import Image from "next/image";
 import { categoryOf, type Formation } from "@/data/formations";
 import { openEvents } from "@/lib/highlights";
 import { filledSections, type InstitutionalContent } from "@/lib/institutional";
-import { EventCard } from "./event-card";
 import { FormationBar } from "./formation-bar";
 import { InstitutionalSections } from "./institutional-sections";
 import { JourneyArtwork } from "./journey-artwork";
 import { JourneyPattern } from "./journey-pattern";
+import { OpenEditions } from "./open-editions";
 import { usePortal } from "./portal-provider";
 import { ThemeSeal } from "./theme-seal";
 import { Breadcrumb } from "./ui";
 
-/** Página institucional permanente; independe de haver evento ou inscrição aberta. */
+/**
+ * Página institucional permanente; independe de haver evento ou inscrição aberta. Formações com
+ * ficha própria em data/institutional/formations usam FormationProfilePage.
+ */
 export function FormationPage({
   formation,
   content,
@@ -41,7 +44,7 @@ export function FormationPage({
         <Breadcrumb
           parent={{
             href: `/como-funciona?aba=${category.id}`,
-            label: "Jornada",
+            label: "Jornadas",
           }}
           current={formation.title}
         />
@@ -95,17 +98,7 @@ export function FormationPage({
           aria-labelledby="inscricoes-titulo"
         >
           <h2 id="inscricoes-titulo">Inscrições</h2>
-          {open.length ? (
-            <div className="event-grid">
-              {open.map((event) => (
-                <EventCard key={event.id} event={event} />
-              ))}
-            </div>
-          ) : (
-            <p className="muted">
-              Em breve. Não há edições com inscrições abertas no momento.
-            </p>
-          )}
+          <OpenEditions open={open} />
         </section>
       </div>
     </div>

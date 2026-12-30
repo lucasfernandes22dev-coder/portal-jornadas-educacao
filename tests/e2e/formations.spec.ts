@@ -128,7 +128,7 @@ test("sem inscrições abertas, a home mantém a abertura institucional e a form
   await expect(page.locator(".event-card")).toHaveCount(0);
 });
 
-test("Como Funciona: três abas por clique, teclado e endereço levam às oito formações", async ({
+test("Jornadas: três abas por clique, teclado e endereço levam às oito formações", async ({
   page,
 }, info) => {
   await page.goto("/");
@@ -136,10 +136,12 @@ test("Como Funciona: três abas por clique, teclado e endereço levam às oito f
     await page.getByRole("button", { name: "Abrir menu" }).click();
   await page
     .getByRole("navigation", { name: "Navegação principal" })
-    .getByRole("link", { name: "Jornada", exact: true })
+    .getByRole("link", { name: "Jornadas", exact: true })
     .click();
-  const tab = (name: string) => page.getByRole("tab", { name, exact: true });
-  const cards = page.getByRole("tabpanel").locator(".theme-card");
+  await expect(page.getByText("Conheça nossos projetos e formações")).toHaveCount(0);
+  await expect(page.getByRole("tab")).toContainText(["4 formações", "2 formações", "2 formações"]);
+  const tab = (name: string) => page.getByRole("tab", { name });
+  const cards = page.getByRole("tabpanel").locator("[data-formation]");
   await expect(tab("Jornadas Formativas")).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#tematicas").getByRole("link")).toHaveCount(4);
   await tab("Jornadas Formativas").press("ArrowRight");
@@ -152,13 +154,12 @@ test("Como Funciona: três abas por clique, teclado e endereço levam às oito f
   await expect(page).toHaveURL(/aba=talk-learn$/);
   await page.reload();
   await expect(tab("Talk & Learn")).toHaveAttribute("aria-selected", "true");
-  await cards.filter({ hasText: "Espanhol" }).click();
+  await cards.getByRole("link", { name: /Espanhol/ }).click();
   await expect(page).toHaveURL(/\/formacoes\/espanhol$/);
 
   for (const id of [
     "paz",
     "antirracista",
-    "sustentavel",
     "mulher",
     "diretores",
     "gerencias-regionais",
@@ -174,7 +175,7 @@ test("Como Funciona: três abas por clique, teclado e endereço levam às oito f
       "Inscrições",
     ]);
   }
-  await page.getByRole("link", { name: "Jornada", exact: true }).last().click();
+  await page.getByRole("link", { name: "Jornadas", exact: true }).last().click();
   await expect(tab("Talk & Learn")).toHaveAttribute("aria-selected", "true");
   for (const id of ["nova-jornada", "inexistente"])
     expect((await page.goto(`/formacoes/${id}`))!.status(), id).toBe(404);
@@ -228,6 +229,130 @@ test("página da formação: cabeçalho fixo, identidade e escolha entre ediçõ
   // Evento lotado não dá acesso à inscrição.
   await page.goto("/formacoes/mulher");
   await expect(bar.getByText("Em breve", { exact: true })).toBeVisible();
+});
+
+test("Escola Sustentável: seções, inscrição, cartilha e blocos sem conteúdo ocultos", async ({
+  page,
+}, info) => {
+  await page.goto("/formacoes/sustentavel");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Escola Sustentável");
+  await expect(page.getByText("Educar no presente. Transformar o futuro.")).toBeVisible();
+  await expect(page.getByRole("img", { name: /^Arte oficial/ })).toHaveCount(0);
+  await expect(page.locator("#sobre header .journey-brand")).toHaveText(/Jornada Formativa Educação Sem Barreiras/);
+  await expect(page.locator("main h2:not(dialog h2)")).toHaveText([
+    "Conheça a Escola Sustentável",
+    "Objetivos da formação",
+    "Os três pilares da sustentabilidade",
+    "Sustentabilidade na prática escolar",
+    "Histórico das edições",
+    "Galeria de fotos",
+    "Cartilhas e materiais pedagógicos",
+    "Inscrições",
+    "Realização institucional",
+  ]);
+  for (const id of ["numeros", "avaliacoes"])
+    await expect(page.locator(`#${id}`)).toHaveCount(0);
+  // Edições de 2024 e 2026, a mais recente primeiro à vista.
+  const history = page.locator("#edicoes");
+  await expect(history.getByRole("tab")).toHaveText(["2024", "2026"]);
+  await expect(history).toContainText("Consumo, descarte e cultura ambiental");
+  await history.getByRole("tab", { name: "2024" }).click();
+  await expect(history.getByRole("tabpanel")).toContainText("Edição realizada em 2024");
+  await expect(history).not.toContainText("Consumo, descarte");
+  await expect(page.locator("#praticas img")).toHaveCount(0);
+  await expect(page.locator("#realizacao")).toContainText("Universidade Federal da Paraíba (UFPB)");
+
+  // Todo atalho da barra leva a uma seção existente, abaixo da barra fixa.
+  const bar = page.locator(".formation-bar");
+  const links = bar.getByRole("navigation").getByRole("link");
+  await expect(links).toHaveCount(10);
+  for (const link of await links.all())
+    await expect(page.locator((await link.getAttribute("href"))!)).toHaveCount(1);
+  await links.filter({ hasText: "Materiais" }).click();
+  await expect(page).toHaveURL(/#materiais$/);
+  await expect
+    .poll(async () => {
+      const header = (await bar.boundingBox())!;
+      const title = (await page.locator("#materiais-titulo").boundingBox())!;
+      return title.y >= header.y + header.height && title.y < page.viewportSize()!.height;
+    })
+    .toBe(true);
+
+  const materials = page.locator("#materiais");
+  await expect(materials).toContainText("PDF · 3,3 MB · 33 páginas");
+  const href = "/materiais/cartilha-escola-sustentavel-2026.pdf";
+  await expect(materials.getByRole("link", { name: /^Visualizar/ })).toHaveAttribute("href", href);
+  const download = page.waitForEvent("download");
+  await materials.getByRole("link", { name: /^Baixar/ }).click();
+  expect((await download).suggestedFilename()).toBe("cartilha-escola-sustentavel-2026.pdf");
+  const file = await page.request.get(href);
+  expect(file.headers()["content-type"]).toContain("application/pdf");
+
+  // Galeria: começa em 2026, com miniaturas, pausa e escolha pela grade.
+  const gallery = page.locator("#galeria");
+  const year = (value: string) => gallery.getByRole("tab", { name: value });
+  await expect(gallery.getByRole("tab")).toHaveText(["2024", "2026"]);
+  await expect(year("2026")).toHaveAttribute("aria-selected", "true");
+  expect(await gallery.locator('img[src*="2024"]').count()).toBe(0);
+  const carousel = page.getByRole("region", { name: "Fotos da edição de 2026" });
+  await carousel.scrollIntoViewIfNeeded();
+  // Com movimento reduzido começa parada; o botão alterna entre reproduzir e pausar.
+  await carousel.getByRole("button", { name: "Reproduzir" }).click();
+  await carousel.getByRole("button", { name: "Pausar" }).click();
+  await expect(carousel.getByRole("button", { name: "Reproduzir" })).toBeVisible();
+  await expect(carousel.getByRole("button", { name: /^Mostrar foto/ })).toHaveCount(11);
+  await carousel.getByRole("button", { name: "Mostrar foto 8 de 11" }).click();
+  await expect(carousel).toContainText("Foto 8 de 11: Vista da plateia");
+  await carousel.getByRole("button", { name: "Ver galeria" }).click();
+  const picker = page.getByRole("dialog", { name: "Galeria de fotos" });
+  await expect(picker.getByRole("img")).toHaveCount(11);
+  await picker.getByRole("img").first().click();
+  await expect(picker).toBeHidden();
+  await expect(carousel).toContainText("Foto 1 de 11:");
+  await expect
+    .poll(() =>
+      carousel
+        .locator('img[data-active="true"]')
+        .evaluate((image) => (image as HTMLImageElement).naturalWidth),
+    )
+    .toBeGreaterThan(0);
+  await carousel.screenshot({ path: `tmp/sustentavel-galeria-${info.project.name}.png` });
+  // Trocar o ano substitui todas as fotos e volta à primeira, também pelo teclado.
+  await carousel.getByRole("button", { name: "Mostrar foto 5 de 11" }).click();
+  await year("2024").click();
+  const older = page.getByRole("region", { name: "Fotos da edição de 2024" });
+  await expect(older).toContainText("Foto 1 de 7:");
+  await expect(older.getByRole("button", { name: /^Mostrar foto/ })).toHaveCount(7);
+  await expect(gallery.locator('img[src*="2026"]')).toHaveCount(0);
+  await expectAccessible(page);
+  await gallery.screenshot({ path: `tmp/sustentavel-2024-${info.project.name}.png` });
+  await year("2024").press("ArrowRight");
+  await expect(year("2026")).toBeFocused();
+  await expect(carousel).toContainText("Foto 1 de 11:");
+  await expect(gallery.locator('img[src*="2024"]')).toHaveCount(0);
+  await year("2024").click();
+  await page.reload();
+  await expect(year("2026")).toHaveAttribute("aria-selected", "true");
+  await expect(carousel).toContainText("Foto 1 de 11:");
+
+  // Exemplo aberto da base: inscrição na barra e na abertura.
+  const target = "/entrar?proximo=%2Feventos%2Fterritorios-sustentaveis";
+  for (const area of [bar, page.locator("#apresentacao")])
+    await expect(area.getByRole("link", { name: "Inscrever-se" })).toHaveAttribute("href", target);
+  await expect(page.locator("#inscricoes .event-card")).toHaveCount(1);
+  for (const width of info.project.name === "mobile" ? [320, 390] : [768, 1010, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectAccessible(page);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.screenshot({ path: `tmp/sustentavel-${width}.png`, fullPage: true });
+  }
+
+  await loginAdmin(page.request);
+  await archiveDemo(page.request);
+  await page.reload();
+  await expect(page.locator("#apresentacao").getByText("Inscrições em breve", { exact: true })).toBeVisible();
+  await expect(bar.getByText("Inscrições em breve", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Inscrever-se" })).toHaveCount(0);
 });
 
 test("agenda separa as três categorias e a gestão filtra por categoria e formação", async ({

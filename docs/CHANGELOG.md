@@ -1,5 +1,55 @@
 # Histórico
 
+## 2026-12-30 — Ajustes na página da Escola Sustentável
+
+A pedido do usuário. Entrega local, sem commit ou push.
+
+- **Abertura**: sem a arte principal; título maior à esquerda e selo ampliado à direita. Sem inscrições abertas, a abertura e a barra desta página mostram "Inscrições em breve". O botão de inscrição não mudou.
+- **Sobre**: logo da Jornada Formativa Educação Sem Barreiras abaixo do título, com o componente já usado no portal.
+- **Edições**: 2024 e 2026. Não houve edição em 2025. Falta o eixo temático de 2024.
+- **Galeria por ano** (`edition-gallery.tsx`): botões 2024 e 2026, começando pelo ano mais recente com fotos. A troca recomeça na primeira foto, e só as fotos do ano escolhido são carregadas. São 7 fotos de 2024 e 11 de 2026; a foto dos estudantes com placas dos ODS estava nas duas pastas e ficou só em 2024.
+- **Materiais**: logo abaixo da galeria, separados por ano quando houver mais de um. A galeria ganhou fundo claro, para não emendar com o histórico.
+- **Barra da formação**: atalhos mais próximos e rolagem discreta, no lugar da barra branca que aparecia no computador. Vale para todas as formações.
+- **Testes**: resultados em VALIDACAO.md.
+
+## 2026-12-30 — Página própria da Escola Sustentável
+
+A pedido do usuário. Entrega local, sem commit ou push.
+
+- **Página** (`/formacoes/sustentavel`): abertura com arte, selo, subtítulo e inscrição; sobre; seis objetivos; diagrama dos três pilares; quatro práticas; histórico; cartilha; inscrições; realização e créditos. A barra da formação lista só as seções presentes.
+- **Modelo reutilizável**: `src/lib/formation-content.ts` e `src/components/institutional/formacao/`. O conteúdo fica em `src/data/institutional/formations/sustentavel.ts`. As demais formações continuam com a página anterior até receberem conteúdo.
+- **Edições**: só 2026 aparece. 2024 e 2025 estão preparados e ocultos, sem confirmação dos registros. Resultados e avaliações existem no código, acompanham o ano escolhido e ficam ocultos enquanto não houver dados.
+- **Galeria 2026**: as 12 fotos da pasta "Fotos da Jornada Sustentavel", no carrossel da home, com miniaturas, pausa e grade completa. Cópias WebP de 1600 × 1131 px, sem metadados, em `public/formacoes/sustentavel/2026/` (2,7 MB no total), com textos alternativos que não nomeiam pessoas.
+- **Cartilha 2026**: PDF original (33 páginas) e capa em `public/materiais/`, com Visualizar e Baixar.
+- **Carrossel, também na home**: o número da foto passou a ser branco, legível em qualquer jornada; no celular, contador e botões ficam em uma linha, sem ícones, longe das setas.
+- **Descrições das quatro práticas**: a especificação trazia só os títulos; os textos resumem os capítulos 4 e 5 da cartilha e precisam da revisão da equipe.
+- **Componentes compartilhados**: carrossel com rótulo próprio, créditos na realização institucional e material único com capa ao lado do texto. A pasta `Detalhes das Jornadas/` ficou fora do Git, como as demais de originais.
+- **Testes**: unidade 17/17; E2E de `formations`, `jornadas-institutional` e `portal-theme` com 36 aprovados e 2 pulados; lint, tipos e build. Depois da galeria, repetidos unidade `formations` e `jornadas-institutional` (13/13), E2E `formations` (14/14) e `jornadas-institutional` (12 aprovados, 2 pulados), lint, tipos e build. Detalhes em VALIDACAO.md.
+## 2026-12-29 — Título da página Jornadas em uma linha
+
+A pedido do usuário. Entrega local, sem commit ou push.
+
+- **Página Jornadas**: o sobretítulo "Temáticas Transversais" virou "Jornadas Formativas", e "Diferentes temáticas, um mesmo propósito" fica em uma linha quando a largura permite.
+
+## 2026-12-29 — Filtros da página Jornadas menores e com as ondas
+
+A pedido do usuário. Entrega local, sem commit ou push.
+
+- **Filtros**: cartões mais baixos, com nome e símbolos na mesma linha.
+- **Fundo**: as ondas da Jornada Formativa, iguais às da abertura da página inicial, sempre nas cores originais (laranja, lilás, verde e azul), mesmo com outra jornada em destaque. O desenho passou para `journey-waves.tsx`, usado nos dois lugares.
+- **Testes**: E2E de `formations`, `jornadas-institutional` e `portal-theme` com 34 aprovados e 2 pulados; lint, tipos e build.
+
+## 2026-12-29 — Página Jornadas: filtros em destaque e novos cartões
+
+A pedido do usuário. Entrega local, sem commit ou push.
+
+- **Nome**: "Jornada" virou "Jornadas" no menu, no título da página e no caminho das formações. O endereço `/como-funciona` não mudou.
+- **Topo**: saíram "Educação sem Barreiras" e "Conheça nossos projetos e formações". Ficam os filtros, agora cartões com os símbolos e a quantidade de formações.
+- **Formações**: o mesmo cartão nas três categorias, com faixas e selo oficiais ao lado do texto. Lideranças e Talk & Learn usam ícones comuns, por ainda não terem identidade oficial.
+- **Código**: `formation-cards.tsx` substitui `theme-cards.tsx`; estilos antigos retirados.
+- **Testes**: unitários aprovados; E2E de `formations`, `header-profile`, `jornadas-institutional`, `portal` e `portal-theme` com 60 aprovados e 2 pulados; lint, tipos e build.
+- **Registro**: as entregas abaixo de 2026-12-29 foram enviadas à main no commit 8e67fc4.
+
 ## 2026-12-29 — Suporte e Dúvidas no lugar de Sobre o Portal
 
 A pedido do usuário, a partir de uma imagem de referência. Entrega local, sem commit ou push.

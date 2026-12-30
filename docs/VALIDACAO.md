@@ -1,5 +1,32 @@
 # Validação local
 
+## Ajustes na página da Escola Sustentável — 30/12/2026
+
+| Verificação | Resultado real |
+|---|---|
+| Unidade `formations`, `jornadas-institutional`, `portal-theme` | 18/18 aprovados |
+| E2E `formations`, `jornadas-institutional`, `portal-theme` | 36 aprovados; 2 ignorados de propósito no celular |
+| Lint, tipos e build | Aprovados; build e E2E em cópia isolada |
+| Galeria | Abre e recarrega em 2026; troca de ano por clique e teclado volta à primeira foto; nenhuma foto de 2024 pedida antes da escolha |
+| Acessibilidade automatizada e rolagem horizontal | Sem falhas em 320, 390, 768, 1010 e 1440 px; com 2024 escolhido, conferido em uma largura de computador e uma de celular |
+| Barra da formação | Atalhos sem rolagem a partir de 1300 px, com "Inscrições em breve" |
+
+Suíte completa não executada; sem aparelho físico nem leitor de tela humano.
+
+## Página da Escola Sustentável — 30/12/2026
+
+| Verificação | Resultado real |
+|---|---|
+| Unidade `formations`, `jornadas-institutional`, `portal-theme` | 17/17 aprovados |
+| E2E `formations`, `jornadas-institutional`, `portal-theme` | 36 aprovados; 2 ignorados de propósito no celular |
+| Lint, tipos e build | Aprovados |
+| Acessibilidade automatizada e rolagem horizontal | Sem falhas em 320, 390, 768, 1010 e 1440 px |
+| Troca de ano, números, avaliações e galeria | Conferidos com dados sintéticos em rota temporária, fora do projeto |
+| Cartilha | Download no Chromium; abertura no leitor de PDF do Edge |
+| Galeria de 2026 (12 fotos), acrescentada depois | E2E `formations` 14/14 e `jornadas-institutional` 12 aprovados e 2 pulados, unidade 13/13, lint, tipos e build repetidos; acessibilidade e rolagem horizontal sem falhas nas mesmas larguras |
+
+Build e E2E rodaram em cópia isolada do mesmo código, sobre a versão compilada, para não interromper o servidor de desenvolvimento. Depois dessa rodada, dois ajustes de CSS; repetidos build, cenário da Escola Sustentável e conferência das edições. Suíte completa não executada; sem aparelho físico nem leitor de tela humano. SHA-256 da cartilha: `32ea319db75979ade8198665339600c9a36730d3106b2b690a1cc7cdcb524724`.
+
 ## Identidade visual dinâmica — 17/12/2026
 
 | Verificação | Resultado real |

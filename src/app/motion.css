@@ -89,8 +89,7 @@ dialog[open]::backdrop {
 /* Cartões surgem conforme a rolagem, onde o navegador oferece o recurso. */
 @supports (animation-timeline: view()) {
   @media screen {
-    .event-card,
-    .theme-card {
+    .event-card {
       animation: surge linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 55%;

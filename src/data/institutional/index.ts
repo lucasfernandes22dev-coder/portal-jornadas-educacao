@@ -2,7 +2,9 @@ import {
   institutionalContent,
   type InstitutionalContent,
 } from "@/lib/institutional";
+import type { FormationProfile } from "@/lib/formation-content";
 import type { CategoryId, FormationId } from "../formations";
+import { sustentavel } from "./formations/sustentavel";
 
 /**
  * Conteúdos fornecidos pela equipe. Sem entrada, ou com campo vazio, o bloco não aparece ao
@@ -17,3 +19,7 @@ export const categoryContent = (id: SimpleCategoryId) =>
   institutionalContent(categories[id]);
 export const formationContent = (id: FormationId) =>
   institutionalContent(formations[id]);
+
+/** Formações com página própria completa; as demais usam `formationContent`. */
+const profiles: Partial<Record<FormationId, FormationProfile>> = { sustentavel };
+export const formationProfile = (id: FormationId) => profiles[id];

@@ -40,7 +40,7 @@ async function checkTypography(page: Page) {
         );
     }
     for (const element of document.querySelectorAll(
-      "h1, h2, .art-caption strong, .theme-card h3 > strong, .stats-grid strong, .account-summary strong",
+      "h1, h2, .art-caption strong, .stats-grid strong, .account-summary strong",
     )) {
       const style = getComputedStyle(element);
       if (style.fontFamily !== titleFont || style.fontWeight !== "400")
@@ -80,7 +80,7 @@ test("home, navegação pública, eventos sem filtros, links e página inexisten
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.locator(".theme-card")).toHaveCount(0);
+  await expect(page.locator("[data-formation]")).toHaveCount(0);
   const footer = page.locator("footer");
   await expect(footer).toHaveCount(1);
   await expect(footer).toContainText("CEP: 58015-900 | João Pessoa/PB");
@@ -98,7 +98,7 @@ test("home, navegação pública, eventos sem filtros, links e página inexisten
   await expect(page.locator('a[href="/formacoes"]')).toHaveCount(0);
   await expect(page.locator("#menu-principal > a")).toHaveText([
     "Início",
-    "Jornada",
+    "Jornadas",
     "Eventos",
   ]);
   await expect(
@@ -130,7 +130,7 @@ test("home, navegação pública, eventos sem filtros, links e página inexisten
   });
   await page.goto("/formacoes");
   await expect(page).toHaveURL(/\/como-funciona$/);
-  await expect(page.locator(".theme-card")).toHaveCount(4);
+  await expect(page.locator("[data-formation]")).toHaveCount(8);
   await expect(page.locator("#tematicas").getByRole("link")).toHaveCount(4);
   await expect(page.locator('a[href="/formacoes"]')).toHaveCount(0);
   const navigation = page.getByRole("navigation", {
@@ -143,7 +143,7 @@ test("home, navegação pública, eventos sem filtros, links e página inexisten
     await page.getByRole("button", { name: "Abrir menu" }).click();
     await expect(page.locator("#menu-principal > a")).toHaveText([
       "Início",
-      "Jornada",
+      "Jornadas",
       "Eventos",
     ]);
     await page

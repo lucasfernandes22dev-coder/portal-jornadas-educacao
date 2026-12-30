@@ -1,0 +1,407 @@
+/*
+ * Página própria de uma formação. As faixas, os números, os materiais e o carrossel são os das
+ * Jornadas Formativas (jornadas-institutional.module.css); aqui fica só o que é desta página.
+ */
+.profile > section:not(.hero) {
+  padding-block: 92px;
+}
+/* A seção de números já tem o próprio espaço interno. */
+.profile > section:global(#numeros) {
+  padding-block: 0;
+}
+.profile :global(.breadcrumb) {
+  padding-block: 18px;
+}
+/* Acentos e cedilha não encostam na linha vizinha. */
+.profile > section h2 {
+  line-height: 1.22;
+}
+.profile h3 {
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+/* Abertura */
+.hero {
+  position: relative;
+  padding-block: 56px;
+  overflow: clip;
+  background: var(--theme);
+}
+.heroCard {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 56px;
+  align-items: center;
+  padding: 52px 64px;
+  color: var(--theme-text);
+  background: var(--theme);
+  border-radius: 40px;
+  box-shadow: 0 24px 48px -20px #25253580;
+  animation: surge 0.6s var(--ease);
+}
+.heroCard h1 {
+  margin-top: 12px;
+  font-size: clamp(2.6rem, 6vw, 5.4rem);
+}
+.heroCard :global(.eyebrow) {
+  margin: 0;
+}
+.heroCard > :global(.theme-seal) {
+  width: clamp(200px, 22vw, 280px);
+}
+.tagline {
+  margin-top: 16px;
+  font-size: clamp(1.1875rem, 1.8vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.heroAction {
+  display: flex;
+  margin-top: 28px;
+}
+.heroAction :global(.button),
+.heroAction :global(.button):hover {
+  color: var(--theme);
+  background: var(--theme-text);
+  border-color: var(--theme-text);
+}
+.heroAction :global(.button):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.heroAction :global(.formation-editions) > div {
+  right: auto;
+  left: 0;
+}
+.hero :focus-visible {
+  outline-color: currentColor;
+}
+/* A lista de edições abertas passa da abertura: só as faixas são cortadas. */
+.hero:has([aria-expanded="true"]) {
+  z-index: 2;
+  overflow: visible;
+}
+
+/* Sobre */
+.about > :global(.container) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 32px 64px;
+}
+.about header {
+  margin: 0;
+}
+/* Logo da Jornada Formativa, na proporção do componente oficial. */
+.aboutBrand {
+  margin-top: 32px;
+  color: var(--purple);
+}
+.aboutBrand :global(.journey-brand) {
+  gap: 16px;
+}
+.aboutBrand :global(.journey-brand) > svg {
+  width: 84px;
+  height: auto;
+}
+.aboutBrand :global(.journey-wordmark) > span {
+  font-size: 1.6rem;
+}
+.aboutBrand :global(.journey-wordmark) > strong {
+  font-size: 2rem;
+}
+.aboutBrand :global(.journey-wordmark) > small {
+  font-size: 0.97rem;
+}
+.aboutText p {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+.aboutText p:first-child {
+  margin-top: 0;
+}
+
+/* Ícone em círculo, comum aos blocos da página. */
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  color: var(--theme-text);
+  background: var(--theme);
+  border-radius: 50%;
+}
+
+/* Objetivos e práticas */
+.objectives,
+.practices,
+.pillars ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.objectives {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.objectives > li {
+  padding: 28px;
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+}
+.objectives h3,
+.practices h3 {
+  margin-top: 20px;
+}
+.objectives p,
+.practices p {
+  margin-top: 8px;
+  font-size: 0.9375rem;
+}
+.practices {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+.practices > li {
+  overflow: hidden;
+  background: #fff;
+  border-top: 8px solid var(--ribbon-2);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+}
+.practices > li:nth-child(2) {
+  border-color: var(--ribbon-3);
+}
+.practices > li:nth-child(3) {
+  border-color: var(--ribbon-1);
+}
+.practices > li:nth-child(4) {
+  border-color: var(--ribbon-4);
+}
+.practices img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+.practices > li > div {
+  padding: 26px 24px 30px;
+}
+
+/* Pilares */
+.pillars {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 64px;
+  align-items: center;
+}
+.diagram {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  margin-inline: auto;
+}
+.circles {
+  isolation: isolate;
+}
+.circles circle {
+  mix-blend-mode: multiply;
+  fill: var(--ribbon-2);
+  fill-opacity: 0.85;
+}
+.circles circle:nth-child(2) {
+  fill: var(--ribbon-3);
+}
+.circles circle:nth-child(3) {
+  fill: var(--ribbon-4);
+}
+.core {
+  fill: #fff;
+}
+.pillarName,
+.coreName {
+  font-weight: 700;
+  text-anchor: middle;
+  fill: #252535;
+}
+.pillarName {
+  font-size: 21px;
+}
+.coreName {
+  font-size: 14px;
+}
+.pillars ul {
+  gap: 28px;
+}
+.pillars li {
+  display: flex;
+  gap: 20px;
+}
+.pillars li:first-child .icon {
+  color: #252535;
+  background: var(--ribbon-2);
+}
+.pillars li:nth-child(2) .icon {
+  color: #252535;
+  background: var(--ribbon-3);
+}
+.pillars li:last-child .icon {
+  color: #252535;
+  background: var(--ribbon-4);
+}
+.pillars p {
+  margin-top: 6px;
+}
+
+/* Edições */
+.years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.years button {
+  min-width: 92px;
+  min-height: 48px;
+  padding: 8px 22px;
+  color: inherit;
+  background: transparent;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+}
+.years button[aria-selected="true"] {
+  color: var(--portal-primary);
+  background: var(--portal-on-primary);
+  border-color: var(--portal-on-primary);
+}
+.edition {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 24px 56px;
+  align-items: center;
+  padding: 44px 48px;
+  color: var(--portal-ink);
+  background: #fff;
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+}
+.editionYear {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: clamp(4rem, 9vw, 7.5rem);
+  line-height: 1;
+  color: var(--purple);
+}
+.edition h3 {
+  font-size: 1.5rem;
+}
+.edition h3 > span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--portal-eyebrow);
+  text-transform: uppercase;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 12px;
+  margin: 24px 0 0;
+}
+.facts > div {
+  padding: 14px 16px;
+  background: var(--portal-tint);
+  border-radius: 14px;
+}
+.facts dt {
+  font-size: 0.8125rem;
+}
+.facts dd {
+  margin: 4px 0 0;
+  font-weight: 700;
+}
+
+/* Entrada suave conforme a rolagem; desligada com movimento reduzido (globals.css). */
+@keyframes surge {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media screen {
+    .objectives > li,
+    .practices > li,
+    .pillars li,
+    .diagram {
+      animation: surge linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+@media (max-width: 1100px) {
+  .practices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1000px) {
+  .about > :global(.container),
+  .pillars {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .heroCard {
+    gap: 32px;
+    padding: 40px;
+  }
+  .heroCard > :global(.theme-seal) {
+    width: 180px;
+  }
+  .objectives {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pillars {
+    gap: 40px;
+  }
+}
+@media (max-width: 800px) {
+  .profile > section:not(.hero) {
+    padding-block: 64px;
+  }
+  .hero {
+    padding-block: 28px;
+  }
+  .edition {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 32px 28px;
+  }
+}
+@media (max-width: 640px) {
+  .heroCard {
+    gap: 20px;
+    padding: 28px 24px;
+    border-radius: 28px;
+  }
+  .heroCard,
+  .objectives,
+  .practices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .heroCard > :global(.theme-seal) {
+    order: -1;
+    width: 112px;
+  }
+}
+/* A logo inteira cabe na coluna das telas mais estreitas. */
+@media (max-width: 360px) {
+  .aboutBrand :global(.journey-brand) {
+    zoom: 0.9;
+  }
+}

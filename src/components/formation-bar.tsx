@@ -13,10 +13,12 @@ export function FormationBar({
   formation,
   sections,
   open,
+  soonLabel,
 }: {
   formation: Formation;
   sections: { id: string; label: string }[];
   open: PortalEvent[];
+  soonLabel?: string;
 }) {
   return (
     <div className="formation-bar">
@@ -29,17 +31,26 @@ export function FormationBar({
             </a>
           ))}
         </nav>
-        <RegistrationAction open={open} />
+        <RegistrationAction open={open} soonLabel={soonLabel} />
       </div>
     </div>
   );
 }
 
-function RegistrationAction({ open }: { open: PortalEvent[] }) {
+/** Inscrever-se, com escolha entre várias edições abertas, ou `soonLabel`. `listId` é único na página. */
+export function RegistrationAction({
+  open,
+  listId = "edicoes-abertas",
+  soonLabel = "Em breve",
+}: {
+  open: PortalEvent[];
+  listId?: string;
+  soonLabel?: string;
+}) {
   const { account } = usePortal();
   const [expanded, setExpanded] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  if (!open.length) return <span className="formation-soon">Em breve</span>;
+  if (!open.length) return <span className="formation-soon">{soonLabel}</span>;
   if (open.length === 1)
     return (
       <Link
@@ -66,13 +77,13 @@ function RegistrationAction({ open }: { open: PortalEvent[] }) {
         type="button"
         className="button button-small"
         aria-expanded={expanded}
-        aria-controls="edicoes-abertas"
+        aria-controls={listId}
         onClick={() => setExpanded(!expanded)}
       >
         Inscrever-se
         <ChevronDown size={16} aria-hidden="true" />
       </button>
-      <div id="edicoes-abertas" hidden={!expanded}>
+      <div id={listId} hidden={!expanded}>
         <p className="small">Escolha a edição</p>
         <ul>
           {open.map((event) => (

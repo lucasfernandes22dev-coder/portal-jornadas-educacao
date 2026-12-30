@@ -1,11 +1,16 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import { useEffect, type KeyboardEvent, type ReactNode } from "react";
-import { categories, type CategoryId } from "@/data/formations";
+import { categories, publicFormations, type CategoryId } from "@/data/formations";
 import { filledSections, type InstitutionalContent } from "@/lib/institutional";
 import { nextTab } from "@/lib/tabs";
+import { FormationCards } from "./formation-cards";
+import { FormationIcon } from "./formation-icon";
 import { InstitutionalSections } from "./institutional-sections";
-import { ThemeCards } from "./theme-cards";
+import { JourneyWaves } from "./journey-waves";
+import styles from "./category-tabs.module.css";
+
+const formationsOf = (id: CategoryId) => publicFormations.filter((item) => item.categoryId === id);
 
 /** A aba fica no endereço (`?aba=`), para permitir link direto e retorno pelo navegador. */
 export function CategoryTabs({
@@ -35,8 +40,9 @@ export function CategoryTabs({
   }
   return (
     <>
-      <div className="container">
-        <div className="category-tabs" role="tablist" aria-label="Categorias de formação">
+      <div className={styles.band}>
+        <JourneyWaves original />
+        <div className={`container ${styles.tabs}`} role="tablist" aria-label="Categorias de formação">
           {categories.map((category, index) => (
             <button
               key={category.id}
@@ -49,7 +55,19 @@ export function CategoryTabs({
               onClick={() => select(category.id)}
               onKeyDown={(event) => navigate(event, index)}
             >
-              {category.title}
+              <span className={styles.symbols} aria-hidden="true">
+                {formationsOf(category.id).map(({ id }) => (
+                  <span key={id} className={`theme-${id}`}>
+                    <FormationIcon id={id} size={18} />
+                  </span>
+                ))}
+              </span>
+              <span className={styles.title} id={`titulo-aba-${category.id}`}>
+                {category.title}
+              </span>{" "}
+              <span className={styles.count}>
+                {formationsOf(category.id).length} formações
+              </span>
             </button>
           ))}
         </div>
@@ -60,7 +78,7 @@ export function CategoryTabs({
           className={category.id === "jornadas" ? "panel-wide" : "container"}
           role="tabpanel"
           id={`painel-${category.id}`}
-          aria-labelledby={`aba-${category.id}`}
+          aria-labelledby={`titulo-aba-${category.id}`}
           tabIndex={0}
           hidden={category !== selected}
         >
@@ -83,7 +101,12 @@ export function CategoryTabs({
                 heading="h3"
                 idPrefix={`${category.id}-`}
               />
-              <ThemeCards categoryId={category.id} />
+              <FormationCards
+                items={formationsOf(category.id).map(({ id, description }) => ({
+                  formationId: id,
+                  text: description,
+                }))}
+              />
             </>
           )}
         </div>

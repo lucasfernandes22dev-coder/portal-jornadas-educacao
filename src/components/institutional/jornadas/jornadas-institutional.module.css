@@ -79,27 +79,11 @@
 .opening {
   padding-block: 64px;
   position: relative;
-  background: var(--portal-wave-1);
   /* Ocupa a tela abaixo do cabeçalho, sem faixa branca ao fim da abertura. */
   min-height: calc(100svh - var(--header-height));
   display: flex;
   flex-direction: column;
   justify-content: center;
-}
-.waves {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.waves path:nth-child(1) {
-  fill: var(--portal-wave-2);
-}
-.waves path:nth-child(2) {
-  fill: var(--portal-wave-3);
-}
-.waves path:nth-child(3) {
-  fill: var(--portal-wave-4);
 }
 .hero {
   position: relative;
@@ -602,6 +586,7 @@
   color: white;
 }
 .stageCount {
+  white-space: nowrap;
   font-size: 0.9375rem;
   letter-spacing: 0.08em;
 }
@@ -609,7 +594,6 @@
   font-family: var(--font-title);
   font-weight: 400;
   font-size: 1.9rem;
-  color: var(--portal-highlight);
 }
 .stagePlay {
   display: inline-flex;
@@ -1005,45 +989,19 @@
   }
 }
 
-.themes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px;
+/* Temáticas Transversais, na página Jornadas. */
+.section.thematic {
+  padding-bottom: 88px;
 }
-/* Chegando por "Detalhes" da página inicial: contorno na cor da jornada aberta. */
-.themes > li:target {
-  outline: 4px solid var(--theme);
-  outline-offset: 6px;
+.thematic .heading {
+  max-width: none;
+  margin-bottom: 36px;
 }
-.themes > li {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background: var(--theme-soft);
-  border-radius: 24px;
-  box-shadow: var(--shadow);
-}
-.themes > li > div {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: start;
-  padding: 28px;
-  color: #252535;
-}
-.themes p {
-  margin-block: 12px 24px;
-}
-.themes :global(.button),
-.themes :global(.button):hover {
-  margin-top: auto;
-  background: var(--theme);
-  border-color: var(--theme);
-  color: var(--theme-text);
-}
-.themes :global(.button):hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+/* Título em uma linha sempre que a largura permite. */
+.thematic .heading > h2 {
+  max-width: none;
+  line-height: 1.25;
+  text-wrap: wrap;
 }
 
 /* Avaliações */
@@ -1195,6 +1153,26 @@
   border-radius: 6px;
   box-shadow: 0 14px 28px -12px #25253566;
 }
+/* Um só material: capa ao lado do texto, na largura toda. */
+.materials > li:only-child {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 620px);
+  gap: 24px 48px;
+  align-items: center;
+}
+.materials > li:only-child img {
+  width: 240px;
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .materials > li:only-child {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .materials > li:only-child img {
+    width: 200px;
+  }
+}
 .materials p {
   font-size: 0.875rem;
 }
@@ -1203,8 +1181,16 @@
   color: var(--portal-eyebrow);
   font-size: 0.75rem;
 }
-.materials h3 {
+.materials :is(h3, h4) {
   font-size: 1.35rem;
+}
+.materialYear + .materialYear {
+  margin-top: 56px;
+}
+.materialYear > h3 {
+  margin-bottom: 24px;
+  color: var(--purple);
+  font-size: 1.5rem;
 }
 .materials .source {
   font-size: 0.75rem;
@@ -1270,7 +1256,7 @@
 .institutions {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
   gap: 20px;
   margin: 0;
   padding: 0;
@@ -1282,6 +1268,18 @@
   background: #fff;
   border-radius: 24px;
   box-shadow: var(--shadow);
+}
+.credits {
+  grid-column: 1 / -1;
+  padding-top: 28px;
+  border-top: 1px solid var(--portal-tint-strong);
+}
+.credits ul {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
 }
 .institutionIcon {
   display: grid;
@@ -1312,23 +1310,11 @@
 .mainPhoto img {
   animation: surge 0.4s var(--ease);
 }
-.hero :global(.button) svg,
-.themes :global(.button) svg {
+.hero :global(.button) svg {
   transition: translate 0.25s var(--ease);
 }
-.hero :global(.button):hover svg,
-.themes :global(.button):hover svg {
+.hero :global(.button):hover svg {
   translate: 4px 0;
-}
-.themes img {
-  transition: scale 0.5s var(--ease);
-}
-.themes > li:hover img {
-  scale: 1.03;
-}
-.themes > li > div {
-  position: relative;
-  background: var(--theme-soft);
 }
 @supports (animation-timeline: view()) {
   @media screen {
@@ -1336,7 +1322,6 @@
     .overview > div,
     .pillars > li,
     .flow > li,
-    .themes > li,
     .indicatorCards > li,
     .materials > li,
     .institutions > li {
@@ -1396,7 +1381,6 @@
   .heading {
     margin-bottom: 36px;
   }
-  .themes,
   .institutions {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1443,6 +1427,22 @@
   }
 }
 @media (max-width: 580px) {
+  /* Contador e botões em uma linha, longe das setas. */
+  .stageBar {
+    inset: auto 12px 12px;
+    gap: 8px;
+  }
+  .stageActions {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .stagePlay {
+    padding: 8px 10px;
+    font-size: 0.75rem;
+  }
+  .stagePlay svg {
+    display: none;
+  }
   .hero {
     padding: 32px 22px;
     border-radius: 24px;
@@ -1452,9 +1452,6 @@
   }
   .pillars {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .themes > li > div {
-    padding: 24px;
   }
   .numbersTitle,
   .numbersBody {

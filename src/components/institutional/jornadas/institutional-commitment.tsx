@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import { Check } from "lucide-react";
 import type { JornadasContent } from "@/lib/jornadas-content";
@@ -15,16 +16,21 @@ export function InstitutionalCommitment({
     <Section id="realizacao" heading={content} tone="soft" className={styles.commitment}>
       <div className={styles.commitmentText}>
         <p>{content.text}</p>
-        <ul>
-          {content.values.map((value) => (
-            <li key={value}>
-              <Check size={18} strokeWidth={2.5} aria-hidden="true" />
-              {value}
-            </li>
-          ))}
-        </ul>
+        {content.values.length > 0 && (
+          <ul>
+            {content.values.map((value) => (
+              <li key={value}>
+                <Check size={18} strokeWidth={2.5} aria-hidden="true" />
+                {value}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-      <ul className={styles.institutions}>
+      <ul
+        className={styles.institutions}
+        style={{ "--columns": content.institutions.length } as CSSProperties}
+      >
         {content.institutions.map((item) => (
           <li key={item.acronym}>
             {item.logo ? (
@@ -46,6 +52,16 @@ export function InstitutionalCommitment({
           </li>
         ))}
       </ul>
+      {content.credits && (
+        <div className={styles.credits}>
+          <h3>{content.credits.title}</h3>
+          <ul>
+            {content.credits.names.map((name) => (
+              <li key={name}>{name}</li>
+            ))}
+          </ul>
+        </div>
+      )}
     </Section>
   );
 }

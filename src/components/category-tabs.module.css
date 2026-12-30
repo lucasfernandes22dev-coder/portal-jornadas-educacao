@@ -1,0 +1,92 @@
+/* Filtros da página Jornadas: um cartão por categoria sobre as ondas da Jornada Formativa. */
+.band {
+  position: relative;
+  /* Encosta no cabeçalho, sem o espaço de .page-content. */
+  margin-top: -28px;
+  margin-bottom: 48px;
+  padding-block: 28px;
+}
+.tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.tabs button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+  align-items: center;
+  padding: 12px 18px;
+  text-align: left;
+  color: var(--purple);
+  background: #fff;
+  border: 2px solid #fff;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+.tabs button:hover {
+  border-color: var(--purple);
+}
+/* O contorno branco separa o cartão escolhido de qualquer cor das ondas. */
+.tabs button[aria-selected="true"] {
+  color: var(--portal-on-primary);
+  background: var(--portal-primary);
+  border-color: #fff;
+}
+.tabs button:focus-visible {
+  outline-color: var(--portal-ink);
+}
+/* Símbolos das formações, sobrepostos como em uma fila. */
+.symbols {
+  grid-area: 1 / 2 / 3 / 3;
+  display: flex;
+}
+.symbols > span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: #fff;
+  background: var(--seal-color);
+  border: 2px solid #fff;
+  border-radius: 50%;
+}
+.symbols > span + span {
+  margin-left: -8px;
+}
+.title {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.count {
+  font-size: 0.8125rem;
+}
+@media (max-width: 1000px) {
+  .tabs button {
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .symbols {
+    grid-area: auto;
+    margin-bottom: 8px;
+  }
+}
+@media (max-width: 700px) {
+  .band {
+    margin-bottom: 36px;
+    padding-block: 20px;
+  }
+  .tabs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .tabs button {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 10px 16px;
+  }
+  .symbols {
+    grid-area: 1 / 2 / 3 / 3;
+    margin: 0;
+  }
+}

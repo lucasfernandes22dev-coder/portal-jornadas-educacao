@@ -8,13 +8,16 @@ As cores do portal acompanham a jornada: as do evento aberto exibido na home ou,
 
 O **Mapa de Alcance** da home usa a planilha de `Dados das Formações/` (fora do Git). Depois de alterá-la, rode `node scripts/gerar-mapa-escolas.mjs` com internet, pois o contorno dos municípios vem do IBGE.
 
+A **Escola Sustentável** tem página própria completa em `/formacoes/sustentavel`, modelo para as demais jornadas. Edite textos, edições, resultados, fotos e materiais em `src/data/institutional/formations/sustentavel.ts`; ano ou bloco sem informação fica oculto. Arquivos para baixar ficam em `public/materiais/`.
+
 ## Segurança, desempenho e pacote visual 1 — 14/12/2026
 
 Na branch `melhorias/seguranca-desempenho-visual` (sem commit, aguardando aprovação): limites de login que não bloqueiam o portal inteiro, CSP/Permissions-Policy, proteções condicionadas a `PORTAL_ORIGIN` para uma futura implantação, ocupação pública agregada sem dados pessoais, cache das artes publicadas e botões em pílula/títulos em caixa alta/texto arroxeado. O uso local e as contas de teste abaixo não mudam. Variáveis novas e opcionais: `PORTAL_CLIENT_IP_HEADER` (cabeçalho do proxy confiável com o IP do cliente). Detalhes em [CHANGELOG](docs/CHANGELOG.md) e [DESIGN](docs/DESIGN.md).
 
 ## Capas, abas e palestrantes — V1.4
 
-A capa principal agora é compartilhada entre Eventos, Gestão de Jornadas e Minhas Inscrições, com a arte original aprovada da temática quando não há personalização. Basta substituir/restaurar **Capa do evento** uma vez em Identidade Visual; o banner interno continua independente.
+A capa principal agora é compartilhada entre Eventos, Gestão de Jornadas e Minhas Inscrições, com a arte original aprovada da temática quando não há personalização. Basta substituir/
+restaurar **Capa do evento** uma vez em Identidade Visual; o banner interno continua independente.
 
 Editar evento abre em **Informações gerais**, com quatro abas: Informações gerais, Identidade Visual, Programação e Palestrantes e Equipe. Os dados não salvos permanecem ao alternar; salvar valida também as abas fechadas e indica pendências. Editar inscrição continua separado.
 

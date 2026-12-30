@@ -1,0 +1,17 @@
+/* Fundo da Jornada Formativa, nas cores do tema ou nas da própria arte. */
+.waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--portal-wave-1);
+}
+.waves path:nth-child(1) {
+  fill: var(--portal-wave-2);
+}
+.waves path:nth-child(2) {
+  fill: var(--portal-wave-3);
+}
+.waves path:nth-child(3) {
+  fill: var(--portal-wave-4);
+}
